@@ -50,7 +50,7 @@ public class OpenGLES20GLRenderer implements GLSurfaceView.Renderer {
     public void onSurfaceChanged(GL10 unused, int width, int height) {
         setWindowData(width, height);
         GLES20.glViewport(0, 0, width, height);
-        recalcView();
+        recalculateView();
     }
 
     /**
@@ -67,17 +67,17 @@ public class OpenGLES20GLRenderer implements GLSurfaceView.Renderer {
 
     public void zoomBy(float dzf) {
         zoomFactor = Math.max(minZoomFactor, Math.min(zoomFactor * dzf, maxZoomFactor));
-        recalcView();
+        recalculateView();
     }
 
 
     public void panBy(float dx, float dy) {
         eyeX -= 2 * zoomFactor * ratio * dx * iWidth;
         eyeY -= 2 * zoomFactor * dy * iHeight;
-        recalcView();
+        recalculateView();
     }
 
-    private void recalcView() {
+    private void recalculateView() {
         float[] mProjectionMatrix = new float[16];
         float[] mViewMatrix = new float[16];
         Matrix.orthoM(mProjectionMatrix, 0, -zoomFactor * ratio, zoomFactor * ratio, zoomFactor, -zoomFactor, 3, 7);
