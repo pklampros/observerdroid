@@ -61,9 +61,9 @@ public class OpenGLES20Square {
         drawListBuffer.put(drawOrder);
         drawListBuffer.position(0);
 
-        int vertexShader = OpenGLES20GLRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
+        int vertexShader = GLRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
                 vertexShaderCode);
-        int fragmentShader = OpenGLES20GLRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
+        int fragmentShader = GLRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
                 fragmentShaderCode);
 
         // create empty OpenGL ES Program

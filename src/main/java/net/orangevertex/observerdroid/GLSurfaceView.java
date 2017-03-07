@@ -9,18 +9,18 @@ import android.view.MotionEvent;
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class OpenGLES20SurfaceView extends GLSurfaceView {
+public class GLSurfaceView extends GLSurfaceView {
 
-    private final OpenGLES20GLRenderer mRenderer;
+    private final GLRenderer mRenderer;
     private float mPreviousX;
     private float mPreviousY;
     private float mPrevious2PointerDistance;
     private int prevPointerCount;
 
-    public OpenGLES20SurfaceView(Context context) {
+    public GLSurfaceView(Context context) {
         super(context);
         setEGLContextClientVersion(2);
-        mRenderer = new OpenGLES20GLRenderer();
+        mRenderer = new GLRenderer();
         setRenderer(mRenderer);
         this.requestFocus();
         this.setFocusableInTouchMode(true);

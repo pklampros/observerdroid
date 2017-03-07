@@ -7,7 +7,7 @@ import android.os.Bundle;
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class OpenGLES20Activity extends Activity {
+public class GLActivity extends Activity {
 
     private GLSurfaceView mGLView;
 
@@ -17,7 +17,7 @@ public class OpenGLES20Activity extends Activity {
 
         // Create a GLSurfaceView instance and set it
         // as the ContentView for this Activity.
-        mGLView = new OpenGLES20SurfaceView(this);
+        mGLView = new GLSurfaceView(this);
         setContentView(mGLView);
     }
 }

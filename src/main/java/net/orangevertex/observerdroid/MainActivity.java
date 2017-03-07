@@ -2,10 +2,8 @@ package net.orangevertex.observerdroid;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.database.Cursor;
 import android.os.Bundle;
 import android.os.Environment;
-import android.util.Log;
 import android.view.View;
 import net.orangevertex.observerdroid.model.ActiveEntityDataSource;
 import net.orangevertex.observerdroid.model.Database;
@@ -37,7 +35,7 @@ public class MainActivity extends Activity {
     }
 
     public void sendMessage(View view) {
-        Intent intent = new Intent(this, OpenGLES20Activity.class);
+        Intent intent = new Intent(this, GLActivity.class);
 //        intent.putExtra(EXTRA_MESSAGE, message);
         startActivity(intent);
     }

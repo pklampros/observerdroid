@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class OpenGLES20GLRenderer implements GLSurfaceView.Renderer {
+public class GLRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];

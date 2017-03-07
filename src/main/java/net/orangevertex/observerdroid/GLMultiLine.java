@@ -5,7 +5,6 @@ import android.opengl.GLES20;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
-import java.nio.ShortBuffer;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
@@ -47,9 +46,9 @@ public class GLMultiLine {
         vertexBuffer.position(0);
 
 
-        int vertexShader = OpenGLES20GLRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
+        int vertexShader = GLRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
                 vertexShaderCode);
-        int fragmentShader = OpenGLES20GLRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
+        int fragmentShader = GLRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
                 fragmentShaderCode);
 
         // create empty OpenGL ES Program
