@@ -1,0 +1,72 @@
+package net.orangevertex.observerdroid.model;
+
+/**
+ * Created by Petros Koutsolampros on 16/02/2017.
+ */
+
+import android.util.SparseArray;
+
+import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+class Snapshot {
+    final Space space;
+    int idInDB = -1, day = -1, round = -1;
+    Date startDate;
+    private final List<ActiveEntity> entities;
+    private final SparseArray<List<ActiveEntity>> interactions;
+
+    Snapshot(int idInDB, Space space, int day, int round) {
+        this.idInDB = idInDB;
+        this.space = space;
+        this.day = day;
+        this.round = round;
+        entities = new CopyOnWriteArrayList<>();
+        interactions = new SparseArray<>();
+    }
+
+    ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntity.Type type) {
+        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.id, state, 0, -1, 0, idInDB, space.idInDB);
+        entities.add(activeEntity);
+        return activeEntity;
+    }
+
+    void setNextEntityState(ActiveEntity e) {
+        setState(e, e.getNextState());
+    }
+
+    private void setState(ActiveEntity e, int newState) {
+        e.setStateTo(newState);
+        ActiveEntityDataSource.INSTANCE.updateEntity(e);
+        if (e.getState() == 0) {
+            for (int i = 0; i < interactions.size(); i++) {
+                int key = interactions.keyAt(i);
+                List<ActiveEntity> interaction = interactions.get(key);
+                if (interaction.contains(e)) {
+                    interaction.remove(e);
+                    ActiveEntityDataSource.INSTANCE.updateEntityInteraction(e.getPrimaryIDAsStringArray(), -1);
+                    if (interaction.size() == 1) {
+                        ActiveEntityDataSource.INSTANCE.updateEntityInteraction(interaction.get(0).getPrimaryIDAsStringArray(), -1);
+                        interactions.remove(key);
+                    }
+                }
+            }
+        }
+    }
+
+    void addInteraction(int id, List<ActiveEntity> interaction) {
+        interactions.put(id, interaction);
+    }
+
+    void removeInteraction(int id) {
+        interactions.remove(id);
+    }
+
+    List<ActiveEntity> getEntities() {
+        return entities;
+    }
+
+    SparseArray<List<ActiveEntity>> getInteractions() {
+        return interactions;
+    }
+}

@@ -1,0 +1,92 @@
+package net.orangevertex.observerdroid;
+
+import android.content.Context;
+import android.opengl.GLSurfaceView;
+import android.view.InputDevice;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+
+/**
+ * Created by Petros Koutsolampros on 16/02/2017.
+ */
+public class OpenGLES20SurfaceView extends GLSurfaceView {
+
+    private final OpenGLES20GLRenderer mRenderer;
+    private float mPreviousX;
+    private float mPreviousY;
+    private float mPrevious2PointerDistance;
+    private int prevPointerCount;
+
+    public OpenGLES20SurfaceView(Context context) {
+        super(context);
+        setEGLContextClientVersion(2);
+        mRenderer = new OpenGLES20GLRenderer();
+        setRenderer(mRenderer);
+        this.requestFocus();
+        this.setFocusableInTouchMode(true);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent e) {
+        switch (e.getAction()) {
+            case MotionEvent.ACTION_MOVE:
+                int pointerCount = e.getPointerCount();
+                if (pointerCount == 1) {
+                    float x = e.getX();
+                    float y = e.getY();
+                    if (prevPointerCount != 1) {
+                        mPreviousX = x;
+                        mPreviousY = y;
+                    }
+                    float dx = x - mPreviousX;
+                    float dy = y - mPreviousY;
+                    mRenderer.panBy(dx, dy);
+                    mPreviousX = x;
+                    mPreviousY = y;
+                } else if (pointerCount == 2) {
+                    float x1 = e.getX(0);
+                    float y1 = e.getY(0);
+                    float x2 = e.getX(1);
+                    float y2 = e.getY(1);
+                    float dist = (float) Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+                    if (prevPointerCount != 2) mPrevious2PointerDistance = dist;
+                    mRenderer.zoomBy(mPrevious2PointerDistance / dist);
+                    mPrevious2PointerDistance = dist;
+                }
+                prevPointerCount = pointerCount;
+                break;
+            case MotionEvent.ACTION_UP:
+                prevPointerCount = 0;
+                break;
+        }
+        return true;
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent e) {
+
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DPAD_DOWN:
+                mRenderer.zoomBy(2f);
+                break;
+            case KeyEvent.KEYCODE_DPAD_UP:
+                mRenderer.zoomBy(0.5f);
+                break;
+        }
+        return true;
+    }
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if (0 != (event.getSource() & InputDevice.SOURCE_CLASS_POINTER)) {
+            switch (event.getAction()) {
+                case MotionEvent.ACTION_SCROLL:
+                    if (event.getAxisValue(MotionEvent.AXIS_VSCROLL) < 0.0f)
+                        mRenderer.zoomBy(2f);
+                    else
+                        mRenderer.zoomBy(0.5f);
+                    return true;
+            }
+        }
+        return super.onGenericMotionEvent(event);
+    }
+}
