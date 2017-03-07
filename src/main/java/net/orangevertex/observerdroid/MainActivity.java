@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         File restore = new File(localDirectory, "data.db");
         if (restore.exists())
             Database.INSTANCE.loadFromFile(this, restore);
-//        restore.delete();
+        restore.delete();
     }
 
     @Override
