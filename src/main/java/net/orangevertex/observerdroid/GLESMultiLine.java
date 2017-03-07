@@ -9,7 +9,7 @@ import java.nio.FloatBuffer;
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class GLMultiLine {
+public class GLESMultiLine {
 
     // number of coordinates per vertex in this array
     private static final int COORDINATES_PER_VERTEX = 2;
@@ -34,7 +34,7 @@ public class GLMultiLine {
     private int mColorHandle;
     private int mMVPMatrixHandle;
 
-    public GLMultiLine(float [] coordinates) {
+    public GLESMultiLine(float [] coordinates) {
         vertexCount = coordinates.length / COORDINATES_PER_VERTEX;
         // initialize vertex byte buffer for shape coordinates
         ByteBuffer bb = ByteBuffer.allocateDirect(
@@ -46,9 +46,9 @@ public class GLMultiLine {
         vertexBuffer.position(0);
 
 
-        int vertexShader = GLRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
+        int vertexShader = GLESRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
                 vertexShaderCode);
-        int fragmentShader = GLRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
+        int fragmentShader = GLESRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
                 fragmentShaderCode);
 
         // create empty OpenGL ES Program

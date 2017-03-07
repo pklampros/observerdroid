@@ -1,15 +1,14 @@
 package net.orangevertex.observerdroid;
 
 import android.app.Activity;
-import android.opengl.GLSurfaceView;
 import android.os.Bundle;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class GLActivity extends Activity {
+public class GLESActivity extends Activity {
 
-    private GLSurfaceView mGLView;
+    private GLESSurfaceView mGLView;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -17,7 +16,7 @@ public class GLActivity extends Activity {
 
         // Create a GLSurfaceView instance and set it
         // as the ContentView for this Activity.
-        mGLView = new GLSurfaceView(this);
+        mGLView = new GLESSurfaceView(this);
         setContentView(mGLView);
     }
 }

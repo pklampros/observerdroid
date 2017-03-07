@@ -7,13 +7,13 @@ import static org.junit.Assert.*;
 /**
  * Created by Petros Koutsolampros on 20/02/2017.
  */
-public class GLRendererTest {
+public class GLESRendererTest {
 
     @Test
     public void getOrthographicTouch() throws Exception {
         int width = 1200;
         int height = 1662;
-        GLRenderer renderer = new GLRenderer();
+        GLESRenderer renderer = new GLESRenderer();
         renderer.setWindowData(width, height);
         int x, y;
         float[] xy;

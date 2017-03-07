@@ -4,7 +4,6 @@ import android.database.Cursor;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
-import android.util.Log;
 import net.orangevertex.observerdroid.model.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
@@ -15,14 +14,14 @@ import java.util.List;
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class GLRenderer implements GLSurfaceView.Renderer {
+public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
     private int /* width,*/ height;
-    private GLMultiLine mSquare;
+    private GLESMultiLine mSquare;
 
     public static int loadShader(int type, String shaderCode) {
 
@@ -54,22 +53,22 @@ public class GLRenderer implements GLSurfaceView.Renderer {
             float posX = cursor.getFloat(2);
             float posY = cursor.getFloat(3);
             if (index != 0) {
-                coordsList.add(prevPosX*1f);
-                coordsList.add(-prevPosY*1f);
-                coordsList.add(posX*1f);
-                coordsList.add(-posY*1f);
+                coordsList.add(prevPosX * 1f);
+                coordsList.add(-prevPosY * 1f);
+                coordsList.add(posX * 1f);
+                coordsList.add(-posY * 1f);
             }
             cursor.moveToNext();
         }
         coordsList.add(0f);
         coordsList.add(0f);
-        coordsList.add(prevPosX*0.1f);
-        coordsList.add(prevPosY*0.1f);
+        coordsList.add(prevPosX * 0.1f);
+        coordsList.add(prevPosY * 0.1f);
         cursor.close();
         float[] coords = new float[coordsList.size()];
         for (int i = 0; i < coords.length; i++)
             coords[i] = coordsList.get(i);
-        mSquare = new GLMultiLine(coords);
+        mSquare = new GLESMultiLine(coords);
     }
 
     @Override
