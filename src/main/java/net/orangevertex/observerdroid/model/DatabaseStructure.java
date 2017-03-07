@@ -73,6 +73,7 @@ public final class DatabaseStructure {
         LINE_STRINGS_SPACE_ID("space_id", "INTEGER NOT NULL"),
 
         LINE_STRING_VERTICES_LINE_STRING_ID("line_string_id", "INTEGER NOT NULL"),
+        LINE_STRING_VERTICES_ORDER("order", "INTEGER NOT NULL"),
         LINE_STRING_VERTICES_POS_X("pos_x", "REAL NOT NULL"),
         LINE_STRING_VERTICES_POS_Y("pos_y", "REAL NOT NULL");
 
@@ -163,6 +164,7 @@ public final class DatabaseStructure {
                 Column.LINE_STRINGS_SPACE_ID),
         LINE_STRING_VERTICES("line_string_verts",
                 Column.LINE_STRING_VERTICES_LINE_STRING_ID,
+                Column.LINE_STRING_VERTICES_ORDER,
                 Column.LINE_STRING_VERTICES_POS_X,
                 Column.LINE_STRING_VERTICES_POS_Y);
 
