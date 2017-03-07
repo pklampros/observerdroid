@@ -1,23 +1,28 @@
 package net.orangevertex.observerdroid;
 
+import android.database.Cursor;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
+import android.util.Log;
+import net.orangevertex.observerdroid.model.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class OpenGLES20GLRenderer implements GLSurfaceView.Renderer {
 
-    private static final float minZoomFactor = 0.1f, maxZoomFactor = 200f;
+    private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
-    private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 2;
+    private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
     private int /* width,*/ height;
-    private OpenGLES20Octagon mSquare;
+    private GLMultiLine mSquare;
 
     public static int loadShader(int type, String shaderCode) {
 
@@ -36,7 +41,35 @@ public class OpenGLES20GLRenderer implements GLSurfaceView.Renderer {
     public void onSurfaceCreated(GL10 unused, EGLConfig config) {
         // Set the background frame color
         GLES20.glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
-        mSquare = new OpenGLES20Octagon();
+        Database.INSTANCE.open();
+        Cursor cursor = Database.INSTANCE
+                .getDatabase().rawQuery("SELECT line_string_id, idx, pos_x, pos_y" +
+                        " FROM line_string_verts ORDER BY line_string_id, idx", null);
+        cursor.moveToFirst();
+        List<Float> coordsList = new ArrayList<>();
+        float prevPosX = 0;
+        float prevPosY = 0;
+        while (!cursor.isAfterLast()) {
+            int index = cursor.getInt(1);
+            float posX = cursor.getFloat(2);
+            float posY = cursor.getFloat(3);
+            if (index != 0) {
+                coordsList.add(prevPosX*1f);
+                coordsList.add(-prevPosY*1f);
+                coordsList.add(posX*1f);
+                coordsList.add(-posY*1f);
+            }
+            cursor.moveToNext();
+        }
+        coordsList.add(0f);
+        coordsList.add(0f);
+        coordsList.add(prevPosX*0.1f);
+        coordsList.add(prevPosY*0.1f);
+        cursor.close();
+        float[] coords = new float[coordsList.size()];
+        for (int i = 0; i < coords.length; i++)
+            coords[i] = coordsList.get(i);
+        mSquare = new GLMultiLine(coords);
     }
 
     @Override
