@@ -7,127 +7,6 @@ import java.util.List;
  * Created by Petros Koutsolampros on 23/02/2017.
  */
 public final class DatabaseStructure {
-    enum Table {
-        SNAPSHOT_ENTITIES("snapshot_entities",
-                Column.SNAPSHOT_ENTITIES_ID,
-                Column.SNAPSHOT_ENTITIES_PREDEFINED_ID,
-                Column.SNAPSHOT_ENTITIES_SNAPSHOT_ID,
-                Column.SNAPSHOT_ENTITIES_TYPE,
-                Column.SNAPSHOT_ENTITIES_STATE,
-                Column.SNAPSHOT_ENTITIES_FLAG_BIT,
-                Column.SNAPSHOT_ENTITIES_ANGLE,
-                Column.SNAPSHOT_ENTITIES_POS_X,
-                Column.SNAPSHOT_ENTITIES_POS_Y,
-                Column.SNAPSHOT_ENTITIES_TIMESTAMP,
-                Column.SNAPSHOT_ENTITIES_USER_COMMENT,
-                Column.SNAPSHOT_ENTITIES_SYSTEM_COMMENT),
-        INTERACTIONS("interactions",
-                Column.INTERACTIONS_ID,
-                Column.INTERACTIONS_SNAPSHOT_ID,
-                Column.INTERACTIONS_TYPE),
-        INTERACTION_ENTITIES("interaction_entities",
-                Column.INTERACTION_ENTITIES_INTERACTION_ID,
-                Column.INTERACTION_ENTITIES_ENTITY_ID),
-        SPACES("spaces",
-                Column.SPACES_ID,
-                Column.SPACES_ALIAS,
-                Column.SPACES_SPACE_NAME,
-                Column.SPACES_FLOOR_NAME,
-                Column.SPACES_BUILDING_NAME,
-                Column.SPACES_DISPLAY_ORDER),
-        PREDEFINED_ENTITIES("predefined",
-                Column.PREDEFINED_ENTITIES_ID,
-                Column.PREDEFINED_ENTITIES_ORIGINAL_ID,
-                Column.PREDEFINED_ENTITIES_SPACE_ID,
-                Column.PREDEFINED_ENTITIES_TYPE,
-                Column.PREDEFINED_ENTITIES_STATE,
-                Column.PREDEFINED_ENTITIES_ANGLE,
-                Column.PREDEFINED_ENTITIES_POS_X,
-                Column.PREDEFINED_ENTITIES_POS_Y),
-        SNAPSHOTS("snapshots",
-                Column.SNAPSHOTS_ID,
-                Column.SNAPSHOTS_DAY_ID,
-                Column.SNAPSHOTS_ROUND_ID,
-                Column.SNAPSHOTS_SPACE_ID,
-                Column.SNAPSHOTS_START_TIMESTAMP,
-                Column.SNAPSHOTS_END_TIMESTAMP),
-        ENTITY_FLAGS("entity_flags",
-                Column.ENTITY_FLAGS_ID,
-                Column.ENTITY_FLAGS_DESCRIPTION),
-        ENTITY_TYPES("entity_types",
-                Column.ENTITY_TYPES_ID,
-                Column.ENTITY_TYPES_NAME),
-        ENTITY_TYPE_STATES("entity_type_states",
-                Column.ENTITY_TYPE_STATES_TYPE_ID,
-                Column.ENTITY_TYPE_STATES_STATE_NAME,
-                Column.ENTITY_TYPE_STATES_IS_DEFAULT_TYPE_STATE,
-                Column.ENTITY_TYPE_STATES_IS_DEFAULT_INTERACT_TYPE_STATE,
-                Column.ENTITY_TYPE_STATES_STATE_ORDER,
-                Column.ENTITY_TYPE_STATES_CAN_INTERACT,
-                Column.ENTITY_TYPE_STATES_COLOR),
-        INTERACTION_TYPES("interaction_types",
-                Column.INTERACTION_TYPES_ID,
-                Column.INTERACTION_TYPES_NAME);
-
-        private final String name;
-        private final List<Column> columns;
-        private String[] columnStrings;
-        private String queryStatement;
-
-        Table(String name, Column... columns) {
-            this.name = name;
-            this.columns = Arrays.asList(columns);
-        }
-
-        String[] getColumnStrings() {
-            if (null == columnStrings) {
-                columnStrings = new String[columns.size()];
-                for (int i = 0; i < columns.size(); i++) {
-                    columnStrings[i] = columns.get(i).toString();
-                }
-            }
-            return columnStrings;
-        }
-
-        int getColumnIndex(Column column) {
-            return columns.indexOf(column);
-        }
-
-        String getAllColumnQueryStatement() {
-            if (null == queryStatement) {
-                queryStatement = "SELECT ";
-                for (Column column : columns) {
-                    if (column != columns.get(0)) {
-                        queryStatement += ", ";
-                    }
-                    queryStatement += column.name + " " + column.type;
-                }
-                queryStatement += " FROM " + name;
-            }
-            return queryStatement;
-        }
-
-        @Override
-        public String toString() {
-            return name;
-        }
-
-        String getCreateStatement() {
-            String DATABASE_CREATE = "CREATE TABLE "
-                    + name + "( ";
-            for (DatabaseStructure.Column column : columns) {
-                if (column != columns.get(0)) {
-                    DATABASE_CREATE += ", ";
-                }
-                DATABASE_CREATE += column.getName() + " " + column.getType();
-            }
-            return DATABASE_CREATE;
-        }
-
-        String getDeleteStatement() {
-            return "DROP TABLE IF EXISTS " + name;
-        }
-    }
 
     enum Column {
         SNAPSHOT_ENTITIES_ID("snapshot_entity_id", "INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL"),
@@ -188,7 +67,14 @@ public final class DatabaseStructure {
         ENTITY_TYPE_STATES_COLOR("color", "INTEGER NOT NULL"),
 
         INTERACTION_TYPES_ID("interaction_type_id", "INTEGER PRIMARY KEY"),
-        INTERACTION_TYPES_NAME("name", "TEXT NOT NULL");
+        INTERACTION_TYPES_NAME("name", "TEXT NOT NULL"),
+
+        LINE_STRINGS_ID("line_string_id", "INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL"),
+        LINE_STRINGS_SPACE_ID("space_id", "INTEGER NOT NULL"),
+
+        LINE_STRING_VERTICES_LINE_STRING_ID("line_string_id", "INTEGER NOT NULL"),
+        LINE_STRING_VERTICES_POS_X("pos_x", "REAL NOT NULL"),
+        LINE_STRING_VERTICES_POS_Y("pos_y", "REAL NOT NULL");
 
         private final String name, type;
 
@@ -208,6 +94,135 @@ public final class DatabaseStructure {
         @Override
         public String toString() {
             return name;
+        }
+    }
+
+    enum Table {
+        SNAPSHOT_ENTITIES("snapshot_entities",
+                Column.SNAPSHOT_ENTITIES_ID,
+                Column.SNAPSHOT_ENTITIES_PREDEFINED_ID,
+                Column.SNAPSHOT_ENTITIES_SNAPSHOT_ID,
+                Column.SNAPSHOT_ENTITIES_TYPE,
+                Column.SNAPSHOT_ENTITIES_STATE,
+                Column.SNAPSHOT_ENTITIES_FLAG_BIT,
+                Column.SNAPSHOT_ENTITIES_ANGLE,
+                Column.SNAPSHOT_ENTITIES_POS_X,
+                Column.SNAPSHOT_ENTITIES_POS_Y,
+                Column.SNAPSHOT_ENTITIES_TIMESTAMP,
+                Column.SNAPSHOT_ENTITIES_USER_COMMENT,
+                Column.SNAPSHOT_ENTITIES_SYSTEM_COMMENT),
+        INTERACTIONS("interactions",
+                Column.INTERACTIONS_ID,
+                Column.INTERACTIONS_SNAPSHOT_ID,
+                Column.INTERACTIONS_TYPE),
+        INTERACTION_ENTITIES("interaction_entities",
+                Column.INTERACTION_ENTITIES_INTERACTION_ID,
+                Column.INTERACTION_ENTITIES_ENTITY_ID),
+        SPACES("spaces",
+                Column.SPACES_ID,
+                Column.SPACES_ALIAS,
+                Column.SPACES_SPACE_NAME,
+                Column.SPACES_FLOOR_NAME,
+                Column.SPACES_BUILDING_NAME,
+                Column.SPACES_DISPLAY_ORDER),
+        PREDEFINED_ENTITIES("predefined",
+                Column.PREDEFINED_ENTITIES_ID,
+                Column.PREDEFINED_ENTITIES_ORIGINAL_ID,
+                Column.PREDEFINED_ENTITIES_SPACE_ID,
+                Column.PREDEFINED_ENTITIES_TYPE,
+                Column.PREDEFINED_ENTITIES_STATE,
+                Column.PREDEFINED_ENTITIES_ANGLE,
+                Column.PREDEFINED_ENTITIES_POS_X,
+                Column.PREDEFINED_ENTITIES_POS_Y),
+        SNAPSHOTS("snapshots",
+                Column.SNAPSHOTS_ID,
+                Column.SNAPSHOTS_DAY_ID,
+                Column.SNAPSHOTS_ROUND_ID,
+                Column.SNAPSHOTS_SPACE_ID,
+                Column.SNAPSHOTS_START_TIMESTAMP,
+                Column.SNAPSHOTS_END_TIMESTAMP),
+        ENTITY_FLAGS("entity_flags",
+                Column.ENTITY_FLAGS_ID,
+                Column.ENTITY_FLAGS_DESCRIPTION),
+        ENTITY_TYPES("entity_types",
+                Column.ENTITY_TYPES_ID,
+                Column.ENTITY_TYPES_NAME),
+        ENTITY_TYPE_STATES("entity_type_states",
+                Column.ENTITY_TYPE_STATES_TYPE_ID,
+                Column.ENTITY_TYPE_STATES_STATE_NAME,
+                Column.ENTITY_TYPE_STATES_IS_DEFAULT_TYPE_STATE,
+                Column.ENTITY_TYPE_STATES_IS_DEFAULT_INTERACT_TYPE_STATE,
+                Column.ENTITY_TYPE_STATES_STATE_ORDER,
+                Column.ENTITY_TYPE_STATES_CAN_INTERACT,
+                Column.ENTITY_TYPE_STATES_COLOR),
+        INTERACTION_TYPES("interaction_types",
+                Column.INTERACTION_TYPES_ID,
+                Column.INTERACTION_TYPES_NAME),
+        LINE_STRINGS("line_strings",
+                Column.LINE_STRINGS_ID,
+                Column.LINE_STRINGS_SPACE_ID),
+        LINE_STRING_VERTICES("line_string_verts",
+                Column.LINE_STRING_VERTICES_LINE_STRING_ID,
+                Column.LINE_STRING_VERTICES_POS_X,
+                Column.LINE_STRING_VERTICES_POS_Y);
+
+        private final String name;
+        private final List<Column> columns;
+        private String[] columnStrings;
+        private String queryStatement;
+
+        Table(String name, Column... columns) {
+            this.name = name;
+            this.columns = Arrays.asList(columns);
+        }
+
+        String[] getColumnStrings() {
+            if (null == columnStrings) {
+                columnStrings = new String[columns.size()];
+                for (int i = 0; i < columns.size(); i++) {
+                    columnStrings[i] = columns.get(i).toString();
+                }
+            }
+            return columnStrings;
+        }
+
+        int getColumnIndex(Column column) {
+            return columns.indexOf(column);
+        }
+
+        String getAllColumnQueryStatement() {
+            if (null == queryStatement) {
+                queryStatement = "SELECT ";
+                for (Column column : columns) {
+                    if (column != columns.get(0)) {
+                        queryStatement += ", ";
+                    }
+                    queryStatement += column.name + " " + column.type;
+                }
+                queryStatement += " FROM " + name;
+            }
+            return queryStatement;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+
+        String getCreateStatement() {
+            String DATABASE_CREATE = "CREATE TABLE "
+                    + name + "( ";
+            for (DatabaseStructure.Column column : columns) {
+                if (column != columns.get(0)) {
+                    DATABASE_CREATE += ", ";
+                }
+                DATABASE_CREATE += column.getName() + " " + column.getType();
+            }
+            return DATABASE_CREATE;
+        }
+
+        String getDeleteStatement() {
+            return "DROP TABLE IF EXISTS " + name;
         }
     }
 }
