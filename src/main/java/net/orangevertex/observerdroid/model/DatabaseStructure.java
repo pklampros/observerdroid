@@ -218,6 +218,7 @@ public final class DatabaseStructure {
                 }
                 DATABASE_CREATE += column.getName() + " " + column.getType();
             }
+            DATABASE_CREATE += ")";
             return DATABASE_CREATE;
         }
 

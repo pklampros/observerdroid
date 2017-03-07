@@ -1,26 +1,34 @@
 package net.orangevertex.observerdroid.model;
 
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
+import java.io.File;
+import java.io.IOException;
+
 /**
- * Created by Petros Koutsolampros on 16/02/2017.
+ * Created by petros on 16/02/2017.
  */
 
 class DatabaseHelper extends SQLiteOpenHelper {
-
     private static final String DATABASE_NAME = "observation.db";
     private static final int DATABASE_VERSION = 1;
 
 
-    public DatabaseHelper(Context context) {
+    DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
     }
 
     @Override
     public void onCreate(SQLiteDatabase database) {
+
+        // the "android_metadata" table is required
+
+        Log.v("Database", "Creating database...");
         for (DatabaseStructure.Table table : DatabaseStructure.Table.values()) {
             database.execSQL(table.getCreateStatement());
         }
@@ -37,4 +45,7 @@ class DatabaseHelper extends SQLiteOpenHelper {
         onCreate(db);
     }
 
+    public static int getDatabaseVersion() {
+        return DATABASE_VERSION;
+    }
 }

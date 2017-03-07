@@ -11,10 +11,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 class Snapshot {
     final Space space;
-    int idInDB = -1, day = -1, round = -1;
-    Date startDate;
     private final List<ActiveEntity> entities;
     private final SparseArray<List<ActiveEntity>> interactions;
+    int idInDB = -1, day = -1, round = -1;
+    Date startDate;
 
     Snapshot(int idInDB, Space space, int day, int round) {
         this.idInDB = idInDB;

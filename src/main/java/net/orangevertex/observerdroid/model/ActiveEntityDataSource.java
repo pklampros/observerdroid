@@ -20,25 +20,19 @@ public class ActiveEntityDataSource {
             + ") FROM " + DatabaseStructure.Table.SNAPSHOT_ENTITIES.toString() + "),(SELECT max(" + DatabaseStructure.Column.PREDEFINED_ENTITIES_ID
             + ") FROM " + DatabaseStructure.Table.PREDEFINED_ENTITIES + ")) AS max_id";
     private final String findNextInteractionIDQuery = "SELECT max(" + DatabaseStructure.Column.INTERACTIONS_ID + ") FROM " + DatabaseStructure.Table.INTERACTIONS;
+
     // Database fields
-    private SQLiteDatabase database;
-    private final DatabaseHelper dbHelper;
+    SQLiteDatabase database;
 
-    private ActiveEntityDataSource(Context context) {
-        dbHelper = new DatabaseHelper(context);
+
+    private ActiveEntityDataSource(Database database) {
+        this.database = database.getDatabase();
     }
 
-    void createDataSource(Context context) {
-        INSTANCE = new ActiveEntityDataSource(context);
+    public static void createInstance(Database database) {
+        if (null == INSTANCE) INSTANCE = new ActiveEntityDataSource(database);
     }
 
-    public void open() throws SQLException {
-        database = dbHelper.getWritableDatabase();
-    }
-
-    public void close() {
-        dbHelper.close();
-    }
 
     public ActiveEntity createActiveEntity(Integer id, float x, float y, int type, int state, int flagbit, int interaction, float angle, int snapshotID, int spaceID) {
         database.beginTransaction();

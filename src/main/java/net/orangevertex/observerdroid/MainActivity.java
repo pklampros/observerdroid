@@ -2,15 +2,38 @@ package net.orangevertex.observerdroid;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
+import android.os.Environment;
+import android.util.Log;
 import android.view.View;
+import net.orangevertex.observerdroid.model.ActiveEntityDataSource;
+import net.orangevertex.observerdroid.model.Database;
+
+import java.io.File;
 
 public class MainActivity extends Activity {
+    File localDirectory;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        localDirectory = new File(Environment.getExternalStorageDirectory().getAbsolutePath(), getResources().getString(R.string.app_name));
+        if (!localDirectory.exists()) {
+            localDirectory.mkdirs();
+        }
+
+
+        // Initialise database and data sources
+        Database.createInstance(this);
+        Database.INSTANCE.open();
+        ActiveEntityDataSource.createInstance(Database.INSTANCE);
+
+        // Restore local file if it exists
+        restoreLocalFileIfExists();
+
+
     }
 
     public void sendMessage(View view) {
@@ -19,4 +42,22 @@ public class MainActivity extends Activity {
         startActivity(intent);
     }
 
+    public void restoreLocalFileIfExists() {
+        File restore = new File(localDirectory, "data.db");
+        if (restore.exists())
+            Database.INSTANCE.loadFromFile(this, restore);
+//        restore.delete();
+    }
+
+    @Override
+    protected void onResume() {
+        Database.INSTANCE.open();
+        super.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        Database.INSTANCE.close();
+        super.onPause();
+    }
 }
