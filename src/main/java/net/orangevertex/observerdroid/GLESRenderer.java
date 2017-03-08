@@ -22,6 +22,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private float ratio, iWidth, iHeight;
     private int /* width,*/ height;
     private GLESMultiLine mSquare;
+    private GLESOctagon octa;
+    private float[] ents;
 
     public static int loadShader(int type, String shaderCode) {
 
@@ -43,7 +45,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         Database.INSTANCE.open();
         Cursor cursor = Database.INSTANCE
                 .getDatabase().rawQuery("SELECT line_string_id, idx, pos_x, pos_y" +
-                        " FROM line_string_verts ORDER BY line_string_id, idx", null);
+                        " FROM line_string_vertices ORDER BY line_string_id, idx", null);
         cursor.moveToFirst();
         List<Float> coordsList = new ArrayList<>();
         float prevPosX = 0;
@@ -53,28 +55,54 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
             float posX = cursor.getFloat(2);
             float posY = cursor.getFloat(3);
             if (index != 0) {
-                coordsList.add(prevPosX * 1f);
-                coordsList.add(-prevPosY * 1f);
-                coordsList.add(posX * 1f);
-                coordsList.add(-posY * 1f);
+                coordsList.add(prevPosX);
+                coordsList.add(-prevPosY);
+                coordsList.add(posX);
+                coordsList.add(-posY);
             }
+            prevPosX = posX;
+            prevPosY = posY;
             cursor.moveToNext();
         }
         coordsList.add(0f);
         coordsList.add(0f);
-        coordsList.add(prevPosX * 0.1f);
-        coordsList.add(prevPosY * 0.1f);
+//        coordsList.add(39100.0f);
+//        coordsList.add(124370.787021809f);
+        coordsList.add(11867.6820229414f);
+        coordsList.add(109363.368648766f);
+
         cursor.close();
         float[] coords = new float[coordsList.size()];
         for (int i = 0; i < coords.length; i++)
             coords[i] = coordsList.get(i);
         mSquare = new GLESMultiLine(coords);
+
+
+        cursor = Database.INSTANCE
+                .getDatabase().rawQuery("SELECT pos_x, pos_y" +
+                        " FROM predefined", null);
+        cursor.moveToFirst();
+        ents = new float[cursor.getCount() * 2];
+        int counter = -1;
+        while (!cursor.isAfterLast()) {
+            counter++;
+            ents[counter * 2] = cursor.getFloat(0);
+            ents[counter * 2 + 1] = -cursor.getFloat(1);
+            cursor.moveToNext();
+        }
+        cursor.close();
+
+
+        octa = new GLESOctagon();
     }
 
     @Override
     public void onDrawFrame(GL10 unused) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
 
+        for (int i = 0; i < ents.length; i += 2) {
+            octa.draw(mMVPMatrix, new float[]{ents[i], ents[i + 1]});
+        }
         mSquare.draw(mMVPMatrix);
     }
 
