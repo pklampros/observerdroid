@@ -17,8 +17,8 @@ import android.database.sqlite.SQLiteDatabase;
 public class ActiveEntityDataSource {
     public static ActiveEntityDataSource INSTANCE;
     private final String findNextEntityIDQuery = "SELECT max((SELECT max(" + DatabaseStructure.Column.SNAPSHOT_ENTITIES_ID.toString()
-            + ") FROM " + DatabaseStructure.Table.SNAPSHOT_ENTITIES.toString() + "),(SELECT max(" + DatabaseStructure.Column.PREDEFINED_ENTITIES_ID
-            + ") FROM " + DatabaseStructure.Table.PREDEFINED_ENTITIES + ")) AS max_id";
+            + ") FROM " + DatabaseStructure.Table.SNAPSHOT_ENTITIES.toString() + "),(SELECT max(" + DatabaseStructure.Column.PERSISTENT_ENTITIES_ID
+            + ") FROM " + DatabaseStructure.Table.PERSISTENT_ENTITIES + ")) AS max_id";
     private final String findNextInteractionIDQuery = "SELECT max(" + DatabaseStructure.Column.INTERACTIONS_ID + ") FROM " + DatabaseStructure.Table.INTERACTIONS;
 
     // Database fields
@@ -43,9 +43,9 @@ public class ActiveEntityDataSource {
         ContentValues values = new ContentValues();
         values.put(DatabaseStructure.Column.SNAPSHOT_ENTITIES_ID.toString(), newEntityPrimaryID);
         if (null != id) {
-            values.put(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PREDEFINED_ID.toString(), id);
+            values.put(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PERSISTENT_ID.toString(), id);
         } else {
-            values.putNull(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PREDEFINED_ID.toString());
+            values.putNull(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PERSISTENT_ID.toString());
         }
         values.put(DatabaseStructure.Column.SNAPSHOT_ENTITIES_SNAPSHOT_ID.toString(), snapshotID);
         values.put(DatabaseStructure.Column.SNAPSHOT_ENTITIES_TYPE.toString(), type);
@@ -74,7 +74,7 @@ public class ActiveEntityDataSource {
         activeEntity.primaryID = (
                 cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_ID)));
         activeEntity.idInDB = (
-                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PREDEFINED_ID)));
+                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PERSISTENT_ID)));
         activeEntity.setType(
                 cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_TYPE)));
         activeEntity.setStateTo(
