@@ -1,4 +1,4 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.util;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -8,7 +8,7 @@ import java.security.MessageDigest;
 /**
  * Taken from https://stackoverflow.com/questions/13152736/how-to-generate-an-md5-checksum-for-a-file-in-android
  */
-class MD5 {
+public class MD5 {
     public static String fileToMD5(File file) {
         InputStream inputStream = null;
         try {

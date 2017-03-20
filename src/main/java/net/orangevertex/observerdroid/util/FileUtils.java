@@ -1,11 +1,11 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.util;
 
 import java.io.*;
 
 /**
  * Created by Petros Koutsolampros on 07/03/2017.
  */
-public class Utils {
+public class FileUtils {
     public static void copyFile(File src, File dst) throws IOException {
         InputStream in = new FileInputStream(src);
         OutputStream out = new FileOutputStream(dst);

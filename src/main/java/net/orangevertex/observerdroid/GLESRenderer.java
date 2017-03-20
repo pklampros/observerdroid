@@ -4,7 +4,8 @@ import android.database.Cursor;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
-import net.orangevertex.observerdroid.model.Database;
+import net.orangevertex.observerdroid.model.datasource.Database;
+import net.orangevertex.observerdroid.model.Snapshot;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -24,6 +25,11 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private GLESMultiLine mSquare;
     private GLESOctagon octa;
     private float[] ents;
+    private Snapshot snapshot;
+
+    public GLESRenderer(Snapshot snapshot) {
+        this.snapshot = snapshot;
+    }
 
     public static int loadShader(int type, String shaderCode) {
 

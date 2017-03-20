@@ -1,14 +1,9 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.model.datasource;
 
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
-
-import java.io.File;
-import java.io.IOException;
 
 /**
  * Created by petros on 16/02/2017.

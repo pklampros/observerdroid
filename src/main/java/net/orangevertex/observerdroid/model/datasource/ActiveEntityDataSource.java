@@ -1,4 +1,4 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.model.datasource;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
@@ -9,10 +9,9 @@ import java.util.Date;
 import java.util.List;
 
 import android.content.ContentValues;
-import android.content.Context;
 import android.database.Cursor;
-import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
+import net.orangevertex.observerdroid.model.ActiveEntity;
 
 public class ActiveEntityDataSource {
     public static ActiveEntityDataSource INSTANCE;
@@ -21,7 +20,6 @@ public class ActiveEntityDataSource {
             + ") FROM " + DatabaseStructure.Table.PERSISTENT_ENTITIES + ")) AS max_id";
     private final String findNextInteractionIDQuery = "SELECT max(" + DatabaseStructure.Column.INTERACTIONS_ID + ") FROM " + DatabaseStructure.Table.INTERACTIONS;
 
-    // Database fields
     SQLiteDatabase database;
 
 
@@ -71,31 +69,58 @@ public class ActiveEntityDataSource {
 
     private ActiveEntity cursorToActiveEntity(Cursor cursor) {
         ActiveEntity activeEntity = new ActiveEntity();
-        activeEntity.primaryID = (
-                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_ID)));
-        activeEntity.idInDB = (
-                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_PERSISTENT_ID)));
-        activeEntity.setType(
-                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_TYPE)));
-        activeEntity.setStateTo(
-                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_STATE)));
-        activeEntity.setFlagBit(
-                cursor.getInt(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_FLAG_BIT)));
-        activeEntity.a = (
-                cursor.getFloat(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_ANGLE)));
-        activeEntity.x = (
-                cursor.getFloat(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_POS_X)));
-        activeEntity.y = (
-                cursor.getFloat(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_POS_Y)));
-        activeEntity.setTimestamp(
-                cursor.getLong(DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(DatabaseStructure.Column.SNAPSHOT_ENTITIES_TIMESTAMP)));
+        activeEntity.setPrimaryID(cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_ID
+                )
+        ));
+        activeEntity.setIdInDB(cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_PERSISTENT_ID
+                )
+        ));
+        activeEntity.setType(cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_TYPE
+                )
+        ));
+        activeEntity.setStateTo(cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_STATE
+                )
+        ));
+        activeEntity.setFlagBit(cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_FLAG_BIT
+                )
+        ));
+        activeEntity.setA(cursor.getFloat(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_ANGLE
+                )
+        ));
+        activeEntity.setX(cursor.getFloat(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_POS_X
+                )
+        ));
+        activeEntity.setY(cursor.getFloat(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_POS_Y
+                )
+        ));
+        activeEntity.setTimestamp(cursor.getLong(
+                DatabaseStructure.Table.SNAPSHOT_ENTITIES.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOT_ENTITIES_TIMESTAMP
+                )
+        ));
 
 
         return activeEntity;
     }
 
-    void updateEntity(ActiveEntity ae) {
-        updateEntity(ae.getPrimaryIDAsStringArray(), ae.x, ae.y, ae.getTypeID(), ae.getState(), 0, 0, ae.comment);
+    public void updateEntity(ActiveEntity ae) {
+        updateEntity(ae.getPrimaryIDAsStringArray(), ae.getX(), ae.getY(), ae.getTypeID(), ae.getState(), 0, 0, ae.getComment());
     }
 
     private void updateEntity(String[] primaryIDAsStringArray, float x, float y, int type, int state, int flagbit, float angle, String comment) {
@@ -112,7 +137,7 @@ public class ActiveEntityDataSource {
                 primaryIDAsStringArray);
     }
 
-    void updateEntityInteraction(String[] primaryIDAsStringArray, int interactionID) {
+    public void updateEntityInteraction(String[] primaryIDAsStringArray, int interactionID) {
         ContentValues values = new ContentValues();
         values.put(DatabaseStructure.Column.INTERACTION_ENTITIES_INTERACTION_ID.toString(), interactionID);
         database.update(DatabaseStructure.Table.INTERACTION_ENTITIES.toString(), values,
@@ -137,7 +162,7 @@ public class ActiveEntityDataSource {
         for (ActiveEntity entity : entities) {
             values = new ContentValues();
             values.put(DatabaseStructure.Column.INTERACTION_ENTITIES_INTERACTION_ID.toString(), newInteractionID);
-            values.put(DatabaseStructure.Column.INTERACTION_ENTITIES_ENTITY_ID.toString(), entity.primaryID);
+            values.put(DatabaseStructure.Column.INTERACTION_ENTITIES_ENTITY_ID.toString(), entity.getPrimaryID());
 
             database.insert(DatabaseStructure.Table.INTERACTION_ENTITIES.toString(), null,
                     values);

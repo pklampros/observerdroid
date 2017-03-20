@@ -5,12 +5,14 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
-import net.orangevertex.observerdroid.model.ActiveEntityDataSource;
-import net.orangevertex.observerdroid.model.Database;
+import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
+import net.orangevertex.observerdroid.model.datasource.Database;
+import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
+import net.orangevertex.observerdroid.model.datasource.SpaceDataSource;
 
 import java.io.File;
 
-public class MainActivity extends Activity {
+public class OverviewActivity extends Activity {
     File localDirectory;
 
     @Override
@@ -27,6 +29,8 @@ public class MainActivity extends Activity {
         Database.createInstance(this);
         Database.INSTANCE.open();
         ActiveEntityDataSource.createInstance(Database.INSTANCE);
+        SnapshotDataSource.createInstance(Database.INSTANCE);
+        SpaceDataSource.createInstance(Database.INSTANCE);
 
         // Restore local file if it exists
         restoreLocalFileIfExists();
@@ -35,8 +39,8 @@ public class MainActivity extends Activity {
     }
 
     public void sendMessage(View view) {
-        Intent intent = new Intent(this, GLESActivity.class);
-//        intent.putExtra(EXTRA_MESSAGE, message);
+        Intent intent = new Intent(this, SnapshotActivity.class);
+        intent.putExtra("snapshot_id", 1);
         startActivity(intent);
     }
 
@@ -55,7 +59,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        Database.INSTANCE.close();
+        //Database.INSTANCE.close();
         super.onPause();
     }
 }

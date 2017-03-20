@@ -1,4 +1,4 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.model.datasource;
 
 import java.util.Arrays;
 import java.util.List;

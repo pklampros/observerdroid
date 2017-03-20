@@ -8,22 +8,24 @@ package net.orangevertex.observerdroid.model;
  */
 public class ActiveEntity {
     static final float activeEntityRadius = 0.225f;
-    Integer idInDB = null;
-    float x, y, a;
-    int primaryID;
+    private Integer idInDB = null;
+    private float x;
+    private float y;
+    private float a;
+    private int primaryID;
     int[] states = new int[]{0, 1, 2, 3};
-    String comment;
+    private String comment;
     private int state = 0, flagBit;
     private Type type = Type.PERSON;
     private long timestamp;
     private String[] primaryIDAsStringArray;
 
-    ActiveEntity() {
+    public ActiveEntity() {
     }
 
     ActiveEntity(int primaryID, Integer idInDB, Type type) {
-        this.primaryID = primaryID;
-        this.idInDB = idInDB;
+        this.setPrimaryID(primaryID);
+        this.setIdInDB(idInDB);
         setType(type);
     }
 
@@ -62,11 +64,11 @@ public class ActiveEntity {
 //        }
 //    }
 
-    int getState() {
+    public int getState() {
         return state;
     }
 
-    void setStateTo(int state) {
+    public void setStateTo(int state) {
         this.state = state;
     }
 
@@ -80,13 +82,13 @@ public class ActiveEntity {
         else if (type == Type.COMMENT_POINT) states = new int[]{0};
     }
 
-    void setType(int typeID) {
+    public void setType(int typeID) {
         this.type = Type.fromID(typeID);
         if (this.type == Type.SEAT) states = new int[]{0, 1};
         else if (this.type == Type.COMMENT_POINT) states = new int[]{0};
     }
 
-    int getTypeID() {
+    public int getTypeID() {
         return type.id;
     }
 
@@ -104,9 +106,57 @@ public class ActiveEntity {
 
     public String[] getPrimaryIDAsStringArray() {
         if (null == primaryIDAsStringArray) {
-            primaryIDAsStringArray = new String[]{String.valueOf(primaryID)};
+            primaryIDAsStringArray = new String[]{String.valueOf(getPrimaryID())};
         }
         return primaryIDAsStringArray;
+    }
+
+    public Integer getIdInDB() {
+        return idInDB;
+    }
+
+    public void setIdInDB(Integer idInDB) {
+        this.idInDB = idInDB;
+    }
+
+    public float getX() {
+        return x;
+    }
+
+    public void setX(float x) {
+        this.x = x;
+    }
+
+    public float getY() {
+        return y;
+    }
+
+    public void setY(float y) {
+        this.y = y;
+    }
+
+    public float getA() {
+        return a;
+    }
+
+    public void setA(float a) {
+        this.a = a;
+    }
+
+    public int getPrimaryID() {
+        return primaryID;
+    }
+
+    public void setPrimaryID(int primaryID) {
+        this.primaryID = primaryID;
+    }
+
+    public String getComment() {
+        return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 
     public enum Type {

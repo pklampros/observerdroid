@@ -5,18 +5,19 @@ package net.orangevertex.observerdroid.model;
  */
 
 import android.util.SparseArray;
+import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-class Snapshot {
+public class Snapshot {
     final Space space;
     private final List<ActiveEntity> entities;
     private final SparseArray<List<ActiveEntity>> interactions;
     int idInDB = -1, day = -1, round = -1;
     Date startDate;
 
-    Snapshot(int idInDB, Space space, int day, int round) {
+    public Snapshot(int idInDB, Space space, int day, int round) {
         this.idInDB = idInDB;
         this.space = space;
         this.day = day;

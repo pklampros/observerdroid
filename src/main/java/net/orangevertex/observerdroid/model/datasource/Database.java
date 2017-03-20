@@ -1,10 +1,12 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.model.datasource;
 
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.SQLException;
 import android.database.sqlite.SQLiteDatabase;
+import net.orangevertex.observerdroid.util.FileUtils;
+import net.orangevertex.observerdroid.util.MD5;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,7 +46,7 @@ public class Database {
         String lastMD5 = prefs.getString("lastMD5", "");
         if (!lastMD5.equals(newMD5)) {
             try {
-                Utils.copyFile(file, context.getDatabasePath(dbHelper.getDatabaseName()));
+                FileUtils.copyFile(file, context.getDatabasePath(dbHelper.getDatabaseName()));
                 editor.putString("lastMD5", newMD5);
             } catch (IOException e) {
                 e.printStackTrace();

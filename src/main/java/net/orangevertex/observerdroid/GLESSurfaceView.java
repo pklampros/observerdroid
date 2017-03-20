@@ -5,6 +5,7 @@ import android.opengl.GLSurfaceView;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import net.orangevertex.observerdroid.model.Snapshot;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
@@ -16,14 +17,16 @@ public class GLESSurfaceView extends GLSurfaceView {
     private float mPreviousY;
     private float mPrevious2PointerDistance;
     private int prevPointerCount;
+    private Snapshot snapshot;
 
-    public GLESSurfaceView(Context context) {
+    public GLESSurfaceView(Context context, Snapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
-        mRenderer = new GLESRenderer();
+        mRenderer = new GLESRenderer(snapshot);
         setRenderer(mRenderer);
         this.requestFocus();
         this.setFocusableInTouchMode(true);
+        this.snapshot = snapshot;
     }
 
     @Override
