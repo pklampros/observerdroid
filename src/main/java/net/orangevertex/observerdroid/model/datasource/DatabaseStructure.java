@@ -126,7 +126,7 @@ public final class DatabaseStructure {
                 Column.SPACES_FLOOR_NAME,
                 Column.SPACES_BUILDING_NAME,
                 Column.SPACES_DISPLAY_ORDER),
-        PERSISTENT_ENTITIES("persistent",
+        PERSISTENT_ENTITIES("persistent_entities",
                 Column.PERSISTENT_ENTITIES_ID,
                 Column.PERSISTENT_ENTITIES_ORIGINAL_ID,
                 Column.PERSISTENT_ENTITIES_SPACE_ID,
