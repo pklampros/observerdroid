@@ -29,13 +29,15 @@ class GLESMultiLine {
                     "}";
     private final int vertexCount;
     private final int mProgram;
+    private final int drawMode;
     private final float[] color = new float[]{0, 0, 0, 1};
     private final FloatBuffer vertexBuffer;
     private int mPositionHandle;
     private int mColorHandle;
     private int mMVPMatrixHandle;
 
-    GLESMultiLine(float[] coordinates) {
+    GLESMultiLine(float[] coordinates, int drawMode) {
+        this.drawMode = drawMode;
         vertexCount = coordinates.length / COORDINATES_PER_VERTEX;
         // initialize vertex byte buffer for shape coordinates
         ByteBuffer bb = ByteBuffer.allocateDirect(
@@ -91,7 +93,7 @@ class GLESMultiLine {
         GLES20.glUniform4fv(mColorHandle, 1, color, 0);
 
         // Draw the triangle
-        GLES20.glDrawArrays(GLES20.GL_LINES, 0, vertexCount);
+        GLES20.glDrawArrays(drawMode, 0, vertexCount);
 
         // Disable vertex array
         GLES20.glDisableVertexAttribArray(mPositionHandle);

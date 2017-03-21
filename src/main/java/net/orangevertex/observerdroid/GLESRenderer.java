@@ -54,7 +54,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         // Set the background frame color
         GLES20.glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
         Database.INSTANCE.open();
-        mSquare = new GLESMultiLine(snapshot.getSpace().getLineCoords());
+        mSquare = new GLESMultiLine(snapshot.getSpace().getLineCoords(), GLES20.GL_LINES);
 
         persistentEntities = snapshot.getSpace().getPersistentEntities();
 
