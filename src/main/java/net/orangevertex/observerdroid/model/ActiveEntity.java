@@ -9,10 +9,11 @@ package net.orangevertex.observerdroid.model;
 public class ActiveEntity {
     public static final float activeEntityRadius = 0.225f;
     private static final float touchFactor = 2;
+    public float[] colour;
     int[] states = new int[]{0, 1, 2, 3};
+    float x;
+    float y;
     private Integer idInDB = null;
-    private float x;
-    private float y;
     private float a;
     private int primaryID;
     private String comment;
@@ -162,8 +163,8 @@ public class ActiveEntity {
 
     public boolean isAtPoint(float x, float y) {
 //        System.out.println(x + " " + y + ", " + this.x + " " + this.y);
-        return this.x - activeEntityRadius * touchFactor*1000 < x && x < this.x + activeEntityRadius * touchFactor*1000
-                && this.y - activeEntityRadius * touchFactor*1000 < y && y < this.y + activeEntityRadius * touchFactor*1000;
+        return this.x - activeEntityRadius * touchFactor * 1000 < x && x < this.x + activeEntityRadius * touchFactor * 1000
+                && this.y - activeEntityRadius * touchFactor * 1000 < y && y < this.y + activeEntityRadius * touchFactor * 1000;
 
     }
 

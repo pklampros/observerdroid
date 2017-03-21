@@ -3,7 +3,9 @@ package net.orangevertex.observerdroid.model.datasource;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import net.orangevertex.observerdroid.model.ActivitySnapshot;
+import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.Space;
+import net.orangevertex.observerdroid.model.TraceSnapshot;
 
 /**
  * Provides data in relation to Snapshots
@@ -21,7 +23,7 @@ public class SnapshotDataSource {
         if (null == INSTANCE) INSTANCE = new SnapshotDataSource(database);
     }
 
-    public ActivitySnapshot getSnapshotFromID(Integer snapshotID) {
+    public Snapshot getSnapshotFromID(Integer snapshotID) {
         Cursor cursor = database.query(DatabaseStructure.Table.SNAPSHOTS.toString(),
                 DatabaseStructure.Table.SNAPSHOTS.getColumnStrings(),
                 DatabaseStructure.Column.SNAPSHOTS_ID.toString() + " = " + snapshotID,
@@ -45,6 +47,6 @@ public class SnapshotDataSource {
         );
         cursor.close();
         Space space = SpaceDataSource.INSTANCE.getSpaceFromID(spaceID);
-        return new ActivitySnapshot(snapshotID, space, day, round);
+        return new TraceSnapshot(snapshotID, space, day, round);
     }
 }

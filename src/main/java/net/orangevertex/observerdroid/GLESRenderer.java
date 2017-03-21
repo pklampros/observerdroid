@@ -3,8 +3,9 @@ package net.orangevertex.observerdroid;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
-import net.orangevertex.observerdroid.model.ActivitySnapshot;
+import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.PersistentEntity;
+import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
@@ -24,10 +25,10 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private float ratio, iWidth, iHeight;
     private GLESMultiLine mSquare;
     private GLESOctagon octa;
-    private ActivitySnapshot snapshot;
+    private Snapshot snapshot;
     private List<PersistentEntity> persistentEntities;
 
-    GLESRenderer(ActivitySnapshot snapshot) {
+    GLESRenderer(Snapshot snapshot) {
         this.snapshot = snapshot;
     }
 
@@ -68,7 +69,10 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         for (PersistentEntity persistentEntity : persistentEntities) {
             octa.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
         }
-        octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});
+        for (ActiveEntity entity : snapshot.entities) {
+            octa.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+        }
+//        octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});
         mSquare.draw(mMVPMatrix);
     }
 

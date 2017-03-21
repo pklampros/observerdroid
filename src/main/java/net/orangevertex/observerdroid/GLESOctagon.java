@@ -78,18 +78,18 @@ class GLESOctagon {
         GLES20.glLinkProgram(mProgram);
         // get handle to vertex shader's vPosition member
         mPositionHandle = GLES20.glGetAttribLocation(mProgram, "vPosition");
-        System.out.println("mPositionHandle " + mPositionHandle);
         mOffsetHandle = GLES20.glGetUniformLocation(mProgram, "wOffset");
-        System.out.println("mOffsetHandle " + mOffsetHandle);
         // get handle to shape's transformation matrix
         mMVPMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uMVPMatrix");
-        System.out.println("mMVPMatrixHandle " + mMVPMatrixHandle);
         // get handle to fragment shader's vColor member
         mColorHandle = GLES20.glGetUniformLocation(mProgram, "vColor");
-        System.out.println("mColorHandle " + mColorHandle);
     }
 
     void draw(float[] mvpMatrix, float[] offset) {
+        draw(mvpMatrix, offset, color);
+    }
+
+    void draw(float[] mvpMatrix, float[] offset, float[] color) {
         // Add program to OpenGL ES environment
         GLES20.glUseProgram(mProgram);
 

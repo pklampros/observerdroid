@@ -6,7 +6,8 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import net.orangevertex.observerdroid.model.ActiveEntity;
-import net.orangevertex.observerdroid.model.ActivitySnapshot;
+import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.TraceSnapshot;
 
 /**
  * Provides an OpenGL ES view to render a scene on
@@ -21,9 +22,9 @@ public class GLESSurfaceView extends GLSurfaceView {
     private float mPreviousY;
     private float mPrevious2PointerDistance;
     private int prevPointerCount;
-    private ActivitySnapshot snapshot;
+    private Snapshot snapshot;
 
-    GLESSurfaceView(Context context, ActivitySnapshot snapshot) {
+    GLESSurfaceView(Context context, Snapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
         mRenderer = new GLESRenderer(snapshot);
@@ -64,32 +65,36 @@ public class GLESSurfaceView extends GLSurfaceView {
                 break;
             case MotionEvent.ACTION_UP:
                 prevPointerCount = 0;
+                if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
                 break;
             case MotionEvent.ACTION_DOWN:
                 if (pointerCount == 1) {
                     float x = e.getX();
                     float y = e.getY();
-                    float[] worldXY = mRenderer.getOrthographicTouch(x, y);
+                    final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
                     mRenderer.mouseX = worldXY[0];
                     mRenderer.mouseY = worldXY[1];
                     ActiveEntity tapped = snapshot.getEntityAt(worldXY[0], worldXY[1]);
-                    System.out.println("Tapped: " + tapped);
-//                    final float[] newEntityPosition = new float[]{x, y};
-//                    newMoveableEntityThread = new Thread() {
-//                        public void run() {
-//                            try {
-//                                this.sleep(newMovableEntityWaitTime);
-//                            } catch (InterruptedException e) {
-//                                return;
-//                            }
-//                            if (Math.sqrt(Math.pow(x - newEntityPosition.x) + Math.pow(y - newEntityPosition.y, 2))
-//                                    < ActiveEntity.activeEntityRadius) {
-//                                 currPathEntity = new MovableEntity(newEntityPosition.x, newEntityPosition.y, colours[currCol++ % colours.length]);
-//                                movingEntities.add(currPathEntity);
-//                            }
-//                        }
-//                    };
-//                    newMoveableEntityThread.start();
+                    System.out.println(tapped);
+                    if (null != tapped) {
+                        final float[] newEntityPosition = worldXY.clone();
+                        if (snapshot instanceof TraceSnapshot) {
+                            newMoveableEntityThread = new Thread() {
+                                public void run() {
+                                    try {
+                                        this.sleep(newMovableEntityWaitTime);
+                                    } catch (InterruptedException e) {
+                                        return;
+                                    }
+                                    if (Math.sqrt(Math.pow(worldXY[0] - newEntityPosition[0], 2) + Math.pow(worldXY[1] - newEntityPosition[1], 2))
+                                            < ActiveEntity.activeEntityRadius*2000) {
+                                        ((TraceSnapshot) snapshot).createNewMovableEntityAt(newEntityPosition[0], newEntityPosition[1]);
+                                    }
+                                }
+                            };
+                            newMoveableEntityThread.start();
+                        }
+                    }
                 }
                 break;
         }

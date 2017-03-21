@@ -12,18 +12,16 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class ActivitySnapshot extends Snapshot {
-    private final List<ActiveEntity> entities;
     private final SparseArray<List<ActiveEntity>> interactions;
     Date startDate;
 
     public ActivitySnapshot(int idInDB, Space space, int day, int round) {
         super(idInDB, space, day, round);
-        entities = new CopyOnWriteArrayList<>();
         interactions = new SparseArray<>();
     }
 
     ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntity.Type type) {
-        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.id, state, 0, -1, 0, idInDB, space.getID());
+        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.id, state, 0, -1, 0, getID(), getSpace().getID());
         entities.add(activeEntity);
         return activeEntity;
     }
@@ -67,18 +65,4 @@ public class ActivitySnapshot extends Snapshot {
         return interactions;
     }
 
-    public Space getSpace() {
-        return space;
-    }
-
-    public ActiveEntity getEntityAt(float x, float y) {
-        ActiveEntity requestedEntity = null;
-        for (PersistentEntity ae : space.getPersistentEntities()) {
-            if (ae.isAtPoint(x, y)) {
-                requestedEntity = ae;
-                break;
-            }
-        }
-        return requestedEntity;
-    }
 }
