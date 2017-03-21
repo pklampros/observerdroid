@@ -6,6 +6,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import net.orangevertex.observerdroid.model.ActiveEntity;
+import net.orangevertex.observerdroid.model.MovableEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.TraceSnapshot;
 
@@ -37,6 +38,7 @@ public class GLESSurfaceView extends GLSurfaceView {
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int pointerCount = e.getPointerCount();
+        if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
         switch (e.getAction()) {
             case MotionEvent.ACTION_MOVE:
                 if (pointerCount == 1) {
@@ -48,7 +50,9 @@ public class GLESSurfaceView extends GLSurfaceView {
                     }
                     float dx = x - mPreviousX;
                     float dy = y - mPreviousY;
-                    mRenderer.panBy(dx, dy);
+                    if (!snapshot.actionMove(mRenderer.getOrthographicTouch(x, y))) {
+                        mRenderer.panBy(dx, dy);
+                    }
                     mPreviousX = x;
                     mPreviousY = y;
                 } else if (pointerCount == 2) {
@@ -65,7 +69,7 @@ public class GLESSurfaceView extends GLSurfaceView {
                 break;
             case MotionEvent.ACTION_UP:
                 prevPointerCount = 0;
-                if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
+                snapshot.actionUp();
                 break;
             case MotionEvent.ACTION_DOWN:
                 if (pointerCount == 1) {
@@ -87,7 +91,7 @@ public class GLESSurfaceView extends GLSurfaceView {
                                         return;
                                     }
                                     if (Math.sqrt(Math.pow(worldXY[0] - newEntityPosition[0], 2) + Math.pow(worldXY[1] - newEntityPosition[1], 2))
-                                            < ActiveEntity.activeEntityRadius*2000) {
+                                            < ActiveEntity.activeEntityRadius * 2000) {
                                         ((TraceSnapshot) snapshot).createNewMovableEntityAt(newEntityPosition[0], newEntityPosition[1]);
                                     }
                                 }

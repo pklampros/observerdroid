@@ -1,8 +1,5 @@
 package net.orangevertex.observerdroid.model;
 
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
-
 /**
  * A trace snapshot is a snapshot that contains a set of traces for a specific day/time/floor
  * Created by Petros Koutsolampros on 21/03/2017.
@@ -27,15 +24,29 @@ public class TraceSnapshot extends Snapshot {
             new float[]{0.502f, 0.110f, 0.000f, 1f}, //	128	28	0
     };
     private int currCol;
-    private MovableEntity currPathEntity;
+    private MovableEntity currentPathEntity;
 
     public TraceSnapshot(int idInDB, Space space, int day, int round) {
         super(idInDB, space, day, round);
     }
 
     public void createNewMovableEntityAt(float x, float y) {
-        currPathEntity = new MovableEntity(x, y, colours[currCol++ % colours.length].clone());
-        entities.add(currPathEntity);
+        currentPathEntity = new MovableEntity(x, y, colours[currCol++ % colours.length].clone());
+        entities.add(currentPathEntity);
         System.out.println("Creating new entity " + entities.size());
+    }
+
+    public void actionUp() {
+        currentPathEntity = null;
+    }
+
+    public boolean actionMove(float x, float y) {
+        if (null != currentPathEntity) {
+            currentPathEntity.setX(x);
+            currentPathEntity.setY(y);
+            currentPathEntity.addToPath(x, y);
+            return true;
+        }
+        return false;
     }
 }

@@ -21,7 +21,7 @@ public class MovableEntity extends ActiveEntity {
         path.add(new float[]{x, y});
     }
 
-    void addToPath(float x, float y) {
+    public void addToPath(float x, float y) {
         path.add(new float[]{x, y});
     }
 
