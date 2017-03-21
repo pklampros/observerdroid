@@ -34,13 +34,7 @@ class GLESUpdatableLinestrip {
     private int mMVPMatrixHandle;
 
     GLESUpdatableLinestrip(float[] coordinates) {
-        vertexCount = coordinates.length / COORDINATES_PER_VERTEX;
-        ByteBuffer bb = ByteBuffer.allocateDirect(
-                coordinates.length * 4);
-        bb.order(ByteOrder.nativeOrder());
-        vertexBuffer = bb.asFloatBuffer();
-        vertexBuffer.put(coordinates);
-        vertexBuffer.position(0);
+        updateCoords(coordinates);
         int vertexShader = GLESRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
                 vertexShaderCode);
         int fragmentShader = GLESRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,

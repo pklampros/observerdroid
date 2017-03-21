@@ -17,8 +17,6 @@ import net.orangevertex.observerdroid.model.TraceSnapshot;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
-    private final int newMovableEntityWaitTime = 300;
-    private Thread newMoveableEntityThread;
     private float mPreviousX;
     private float mPreviousY;
     private float mPrevious2PointerDistance;
@@ -38,7 +36,6 @@ public class GLESSurfaceView extends GLSurfaceView {
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int pointerCount = e.getPointerCount();
-        if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
         switch (e.getAction()) {
             case MotionEvent.ACTION_MOVE:
                 if (pointerCount == 1) {
@@ -50,7 +47,8 @@ public class GLESSurfaceView extends GLSurfaceView {
                     }
                     float dx = x - mPreviousX;
                     float dy = y - mPreviousY;
-                    if (!snapshot.actionMove(mRenderer.getOrthographicTouch(x, y))) {
+                    float [] worldXY = mRenderer.getOrthographicTouch(x, y);
+                    if (!snapshot.actionMove(worldXY[0], worldXY[1])) {
                         mRenderer.panBy(dx, dy);
                     }
                     mPreviousX = x;
@@ -78,27 +76,7 @@ public class GLESSurfaceView extends GLSurfaceView {
                     final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
                     mRenderer.mouseX = worldXY[0];
                     mRenderer.mouseY = worldXY[1];
-                    ActiveEntity tapped = snapshot.getEntityAt(worldXY[0], worldXY[1]);
-                    System.out.println(tapped);
-                    if (null != tapped) {
-                        final float[] newEntityPosition = worldXY.clone();
-                        if (snapshot instanceof TraceSnapshot) {
-                            newMoveableEntityThread = new Thread() {
-                                public void run() {
-                                    try {
-                                        this.sleep(newMovableEntityWaitTime);
-                                    } catch (InterruptedException e) {
-                                        return;
-                                    }
-                                    if (Math.sqrt(Math.pow(worldXY[0] - newEntityPosition[0], 2) + Math.pow(worldXY[1] - newEntityPosition[1], 2))
-                                            < ActiveEntity.activeEntityRadius * 2000) {
-                                        ((TraceSnapshot) snapshot).createNewMovableEntityAt(newEntityPosition[0], newEntityPosition[1]);
-                                    }
-                                }
-                            };
-                            newMoveableEntityThread.start();
-                        }
-                    }
+                    snapshot.actionDown(worldXY[0],worldXY[1]);
                 }
                 break;
         }

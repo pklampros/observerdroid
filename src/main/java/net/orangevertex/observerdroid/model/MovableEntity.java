@@ -79,4 +79,13 @@ public class MovableEntity extends ActiveEntity {
         };
         fadeEntityThread.start();
     }
+
+    float[] getPathAsFloatArray() {
+        float[] coords = new float[path.size() * 2];
+        for (int i = 0; i < path.size(); i++) {
+            coords[i * 2] = path.get(i)[0];
+            coords[i * 2 + 1] = path.get(i)[1];
+        }
+        return coords;
+    }
 }

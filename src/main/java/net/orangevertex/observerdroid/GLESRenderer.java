@@ -6,6 +6,7 @@ import android.opengl.Matrix;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.TraceSnapshot;
 import net.orangevertex.observerdroid.model.datasource.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
@@ -20,6 +21,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
+    private GLESUpdatableLinestrip currentPathDrawable;
     float mouseX, mouseY;
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
@@ -57,8 +59,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         mSquare = new GLESMultiLine(snapshot.getSpace().getLineCoords(), GLES20.GL_LINES);
 
         persistentEntities = snapshot.getSpace().getPersistentEntities();
-
-
+        currentPathDrawable = new GLESUpdatableLinestrip(new float[] {0,0,10000,10000});
         octa = new GLESOctagon();
     }
 
@@ -71,6 +72,17 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         }
         for (ActiveEntity entity : snapshot.entities) {
             octa.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+        }
+        if (snapshot instanceof TraceSnapshot) {
+            TraceSnapshot traceSnapshot = (TraceSnapshot) snapshot;
+            if (traceSnapshot.isTracing()) {
+                if (traceSnapshot.coordsInvalid) {
+                    currentPathDrawable.updateCoords(traceSnapshot.getCurrentPathEntityCoords());
+                    traceSnapshot.coordsInvalid = false;
+                }
+                currentPathDrawable.draw(mMVPMatrix, traceSnapshot.getCurrentPathEntityColour());
+
+            }
         }
 //        octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});
         mSquare.draw(mMVPMatrix);

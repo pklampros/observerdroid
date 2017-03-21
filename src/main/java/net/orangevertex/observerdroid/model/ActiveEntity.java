@@ -7,8 +7,8 @@ package net.orangevertex.observerdroid.model;
  * essentially points in space
  */
 public class ActiveEntity {
-    public static final float activeEntityRadius = 0.225f;
-    private static final float touchFactor = 2;
+    public static final float activeEntityRadius = 0.225f*1000;
+    static final float touchFactor = 2;
     public float[] colour;
     int[] states = new int[]{0, 1, 2, 3};
     float x;
@@ -163,8 +163,8 @@ public class ActiveEntity {
 
     public boolean isAtPoint(float x, float y) {
 //        System.out.println(x + " " + y + ", " + this.x + " " + this.y);
-        return this.x - activeEntityRadius * touchFactor * 1000 < x && x < this.x + activeEntityRadius * touchFactor * 1000
-                && this.y - activeEntityRadius * touchFactor * 1000 < y && y < this.y + activeEntityRadius * touchFactor * 1000;
+        return this.x - activeEntityRadius * touchFactor < x && x < this.x + activeEntityRadius * touchFactor
+                && this.y - activeEntityRadius * touchFactor < y && y < this.y + activeEntityRadius * touchFactor;
 
     }
 

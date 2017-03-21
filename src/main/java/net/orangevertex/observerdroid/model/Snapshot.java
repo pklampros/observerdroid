@@ -52,14 +52,15 @@ public class Snapshot {
         return requestedEntity;
     }
 
-    public void actionUp() {
-    }
-
-    public boolean actionMove(float[] xy) {
-        return actionMove(xy[0], xy[1]);
+    public boolean actionUp() {
+        return false;
     }
 
     public boolean actionMove(float x, float y) {
+        return false;
+    }
+
+    public boolean actionDown(float x, float y) {
         return false;
     }
 }

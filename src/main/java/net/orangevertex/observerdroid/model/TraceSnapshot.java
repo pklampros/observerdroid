@@ -23,11 +23,17 @@ public class TraceSnapshot extends Snapshot {
             new float[]{0.000f, 0.784f, 0.000f, 1f}, //	0	200	0
             new float[]{0.502f, 0.110f, 0.000f, 1f}, //	128	28	0
     };
+    private final float minRecordDistance;
+    private final int newMovableEntityWaitTime = 300;
+    public boolean coordsInvalid;
     private int currCol;
     private MovableEntity currentPathEntity;
+    private Thread newMoveableEntityThread;
+
 
     public TraceSnapshot(int idInDB, Space space, int day, int round) {
         super(idInDB, space, day, round);
+        minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.touchFactor * 0.75f;
     }
 
     public void createNewMovableEntityAt(float x, float y) {
@@ -36,17 +42,62 @@ public class TraceSnapshot extends Snapshot {
         System.out.println("Creating new entity " + entities.size());
     }
 
-    public void actionUp() {
+    @Override
+    public boolean actionUp() {
+        if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
         currentPathEntity = null;
+        return true;
     }
 
+    @Override
     public boolean actionMove(float x, float y) {
+        if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
         if (null != currentPathEntity) {
-            currentPathEntity.setX(x);
-            currentPathEntity.setY(y);
-            currentPathEntity.addToPath(x, y);
+            if (Math.sqrt(Math.pow(x - currentPathEntity.x, 2) + Math.pow(y - currentPathEntity.y, 2)) > minRecordDistance) {
+                currentPathEntity.setX(x);
+                currentPathEntity.setY(y);
+                currentPathEntity.addToPath(x, y);
+            }
+            coordsInvalid = true;
             return true;
         }
         return false;
+    }
+
+    @Override
+    public boolean actionDown(final float x, final float y) {
+        ActiveEntity tapped = getEntityAt(x, y);
+        if (null != tapped) {
+            final float newEntityX = x;
+            final float newEntityY = y;
+            newMoveableEntityThread = new Thread() {
+                public void run() {
+                    try {
+                        this.sleep(newMovableEntityWaitTime);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    if (Math.sqrt(Math.pow(x - newEntityX, 2) + Math.pow(y - newEntityY, 2))
+                            < ActiveEntity.activeEntityRadius) {
+                        createNewMovableEntityAt(newEntityX, newEntityY);
+                    }
+                }
+            };
+            newMoveableEntityThread.start();
+            return true;
+        }
+        return false;
+    }
+
+    public float[] getCurrentPathEntityColour() {
+        return currentPathEntity.colour;
+    }
+
+    public float[] getCurrentPathEntityCoords() {
+        return currentPathEntity.getPathAsFloatArray();
+    }
+
+    public boolean isTracing() {
+        return null != currentPathEntity;
     }
 }
