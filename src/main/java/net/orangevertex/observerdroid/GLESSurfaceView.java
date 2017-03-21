@@ -9,6 +9,7 @@ import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.ActivitySnapshot;
 
 /**
+ * Provides an OpenGL ES view to render a scene on
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class GLESSurfaceView extends GLSurfaceView {
@@ -22,7 +23,7 @@ public class GLESSurfaceView extends GLSurfaceView {
     private int prevPointerCount;
     private ActivitySnapshot snapshot;
 
-    public GLESSurfaceView(Context context, ActivitySnapshot snapshot) {
+    GLESSurfaceView(Context context, ActivitySnapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
         mRenderer = new GLESRenderer(snapshot);

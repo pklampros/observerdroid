@@ -1,9 +1,5 @@
 package net.orangevertex.observerdroid.model.datasource;
 
-/**
- * Created by Petros Koutsolampros on 16/02/2017.
- * This class is the main data source for anything related to Active Entities
- */
 
 import java.util.Date;
 import java.util.List;
@@ -13,6 +9,10 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 
+/**
+ * Created by Petros Koutsolampros on 16/02/2017.
+ * This class is the main data source for anything related to Active Entities
+ */
 public class ActiveEntityDataSource {
     public static ActiveEntityDataSource INSTANCE;
     private final String findNextEntityIDQuery = "SELECT max((SELECT max(" + DatabaseStructure.Column.SNAPSHOT_ENTITIES_ID.toString()
@@ -20,7 +20,7 @@ public class ActiveEntityDataSource {
             + ") FROM " + DatabaseStructure.Table.PERSISTENT_ENTITIES + ")) AS max_id";
     private final String findNextInteractionIDQuery = "SELECT max(" + DatabaseStructure.Column.INTERACTIONS_ID + ") FROM " + DatabaseStructure.Table.INTERACTIONS;
 
-    SQLiteDatabase database;
+    private SQLiteDatabase database;
 
 
     private ActiveEntityDataSource(Database database) {

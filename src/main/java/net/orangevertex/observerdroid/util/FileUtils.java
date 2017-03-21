@@ -3,6 +3,7 @@ package net.orangevertex.observerdroid.util;
 import java.io.*;
 
 /**
+ * General file utilities
  * Created by Petros Koutsolampros on 07/03/2017.
  */
 public class FileUtils {

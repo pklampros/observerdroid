@@ -4,9 +4,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
+ * A mapping of the database tables to type safe objects
  * Created by Petros Koutsolampros on 23/02/2017.
  */
-public final class DatabaseStructure {
+final class DatabaseStructure {
 
     enum Column {
         SNAPSHOT_ENTITIES_ID("snapshot_entity_id", "INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL"),

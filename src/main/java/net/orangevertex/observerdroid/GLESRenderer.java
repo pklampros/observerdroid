@@ -12,26 +12,30 @@ import javax.microedition.khronos.opengles.GL10;
 import java.util.List;
 
 /**
+ * Main renderer for rendering snapshots in OpenGL
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
-    public float mouseX, mouseY;
+    float mouseX, mouseY;
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
-    private int /* width,*/ height;
     private GLESMultiLine mSquare;
     private GLESOctagon octa;
     private ActivitySnapshot snapshot;
     private List<PersistentEntity> persistentEntities;
 
-    public GLESRenderer(ActivitySnapshot snapshot) {
+    GLESRenderer(ActivitySnapshot snapshot) {
         this.snapshot = snapshot;
     }
 
-    public static int loadShader(int type, String shaderCode) {
+    GLESRenderer() {
+        // dummy constructor
+    }
+
+    static int loadShader(int type, String shaderCode) {
 
         // create a vertex shader type (GLES20.GL_VERTEX_SHADER)
         // or a fragment shader type (GLES20.GL_FRAGMENT_SHADER)
@@ -61,8 +65,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     public void onDrawFrame(GL10 unused) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
 
-        for (int i = 0; i < persistentEntities.size(); i++) {
-            octa.draw(mMVPMatrix, new float[]{persistentEntities.get(i).getX(), persistentEntities.get(i).getY()});
+        for (PersistentEntity persistentEntity : persistentEntities) {
+            octa.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
         }
         octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});
         mSquare.draw(mMVPMatrix);
@@ -82,18 +86,18 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
      * @param y touch y coordinate
      * @return [0] = real world x, [1] = real world y
      */
-    public float[] getOrthographicTouch(float x, float y) {
+    float[] getOrthographicTouch(float x, float y) {
         return new float[]{2 * (zoomFactor * ratio * (x * iWidth - 0.5f)) + eyeX, 2 * zoomFactor * ((y) * iHeight - 0.5f) + eyeY};
     }
 
 
-    public void zoomBy(float dzf) {
+    void zoomBy(float dzf) {
         zoomFactor = Math.max(minZoomFactor, Math.min(zoomFactor * dzf, maxZoomFactor));
         recalculateView();
     }
 
 
-    public void panBy(float dx, float dy) {
+    void panBy(float dx, float dy) {
         eyeX -= 2 * zoomFactor * ratio * dx * iWidth;
         eyeY -= 2 * zoomFactor * dy * iHeight;
         recalculateView();
@@ -107,10 +111,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         Matrix.multiplyMM(mMVPMatrix, 0, mProjectionMatrix, 0, mViewMatrix, 0);
     }
 
-    public void setWindowData(int width, int height) {
-        //this.width = width;
+    void setWindowData(int width, int height) {
         this.iWidth = 1f / width;
-        this.height = height;
         this.iHeight = 1f / height;
         this.ratio = (float) width / height;
     }

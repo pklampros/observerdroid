@@ -1,13 +1,14 @@
 package net.orangevertex.observerdroid.model;
 
-/**
- * Created by Petros Koutsolampros on 16/02/2017.
- */
 
 import net.orangevertex.observerdroid.model.datasource.SpaceDataSource;
 
 import java.util.List;
 
+/**
+ * Contains information about spaces (floors or parts of floors) to be observed
+ * Created by Petros Koutsolampros on 16/02/2017.
+ */
 public class Space {
     private final int ID;
     private final String alias;
@@ -35,7 +36,7 @@ public class Space {
         return SpaceDataSource.INSTANCE.getSpaceLines(ID);
     }
 
-    public int getID() {
+    int getID() {
         return ID;
     }
 

@@ -7,9 +7,10 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 
 /**
+ * Used to render a set of lines that do not change
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class GLESMultiLine {
+class GLESMultiLine {
 
     // number of coordinates per vertex in this array
     private static final int COORDINATES_PER_VERTEX = 2;
@@ -34,7 +35,7 @@ public class GLESMultiLine {
     private int mColorHandle;
     private int mMVPMatrixHandle;
 
-    public GLESMultiLine(float [] coordinates) {
+    GLESMultiLine(float[] coordinates) {
         vertexCount = coordinates.length / COORDINATES_PER_VERTEX;
         // initialize vertex byte buffer for shape coordinates
         ByteBuffer bb = ByteBuffer.allocateDirect(
@@ -71,7 +72,7 @@ public class GLESMultiLine {
 
     }
 
-    public void draw(float[] mvpMatrix) {
+    void draw(float[] mvpMatrix) {
         // Add program to OpenGL ES environment
         GLES20.glUseProgram(mProgram);
 

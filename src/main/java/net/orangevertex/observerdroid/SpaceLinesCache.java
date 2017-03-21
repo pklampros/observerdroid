@@ -10,6 +10,8 @@ import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
 /**
+ * A class to write the line coordinates (lines in a plan) of a specific space to a file for quick retrieval.
+ * This way it's not necessary to pull them from the database every time
  * Created by Petros Koutsolampros on 20/03/2017.
  */
 public class SpaceLinesCache implements Serializable {

@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.IOException;
 
 /**
+ * General database class
  * Created by Petros Koutsolampros on 07/03/2017.
  */
 public class Database {
@@ -31,7 +32,7 @@ public class Database {
         sqliteDB = dbHelper.getWritableDatabase();
     }
 
-    public SQLiteDatabase getDatabase() {
+    SQLiteDatabase getDatabase() {
         return sqliteDB;
     }
 
@@ -52,6 +53,7 @@ public class Database {
                 e.printStackTrace();
             }
         }
+        editor.apply();
         Cursor cursor = sqliteDB.rawQuery("select DISTINCT tbl_name from sqlite_master where tbl_name = 'android_metadata'", null);
         if (cursor.getCount() == 0) {
             // the table is missing, so we need to re-create it

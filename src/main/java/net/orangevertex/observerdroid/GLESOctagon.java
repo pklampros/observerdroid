@@ -5,9 +5,9 @@ import android.opengl.GLES20;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
-import java.nio.ShortBuffer;
 
 /**
+ * An octagon OpenGL geometry
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 class GLESOctagon {
@@ -50,7 +50,7 @@ class GLESOctagon {
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
 
-    public GLESOctagon() {
+    GLESOctagon() {
         // initialize vertex byte buffer for shape coordinates
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 // (# of coordinate values * 4 bytes per float)
@@ -89,7 +89,7 @@ class GLESOctagon {
         System.out.println("mColorHandle " + mColorHandle);
     }
 
-    public void draw(float[] mvpMatrix, float[] offset) {
+    void draw(float[] mvpMatrix, float[] offset) {
         // Add program to OpenGL ES environment
         GLES20.glUseProgram(mProgram);
 

@@ -5,6 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 /**
+ * Tests for the GLRenderer class
  * Created by Petros Koutsolampros on 20/02/2017.
  */
 public class GLESRendererTest {

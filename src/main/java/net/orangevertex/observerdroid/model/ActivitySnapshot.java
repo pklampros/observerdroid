@@ -1,9 +1,5 @@
 package net.orangevertex.observerdroid.model;
 
-/**
- * An activity snapshot is a snapshot that contains observations of activities (sitting, standing, walking, interacting) for a specific day/time/floor
- * Created by Petros Koutsolampros on 16/02/2017.
- */
 
 import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
@@ -11,6 +7,10 @@ import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * An activity snapshot is a snapshot that contains observations of activities (sitting, standing, walking, interacting) for a specific day/time/floor
+ * Created by Petros Koutsolampros on 16/02/2017.
+ */
 public class ActivitySnapshot extends Snapshot {
     private final List<ActiveEntity> entities;
     private final SparseArray<List<ActiveEntity>> interactions;

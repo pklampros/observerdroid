@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
 /**
+ * Database helper that handles creating and updating database
  * Created by petros on 16/02/2017.
  */
 
@@ -16,6 +17,10 @@ class DatabaseHelper extends SQLiteOpenHelper {
 
     DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
+    }
+
+    static int getDatabaseVersion() {
+        return DATABASE_VERSION;
     }
 
     @Override
@@ -38,9 +43,5 @@ class DatabaseHelper extends SQLiteOpenHelper {
             db.execSQL(table.getDeleteStatement());
         }
         onCreate(db);
-    }
-
-    public static int getDatabaseVersion() {
-        return DATABASE_VERSION;
     }
 }

@@ -9,11 +9,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Fetches space-related data from the database
  * Created by Petros Koutsolampros on 20/03/2017.
  */
 public class SpaceDataSource {
     public static SpaceDataSource INSTANCE;
-    SQLiteDatabase database;
+    private SQLiteDatabase database;
 
     private SpaceDataSource(Database database) {
         this.database = database.getDatabase();
@@ -23,7 +24,7 @@ public class SpaceDataSource {
         if (null == INSTANCE) INSTANCE = new SpaceDataSource(database);
     }
 
-    public Space getSpaceFromID(Integer spaceID) {
+    Space getSpaceFromID(Integer spaceID) {
         Cursor cursor = database.query(DatabaseStructure.Table.SPACES.toString(),
                 DatabaseStructure.Table.SPACES.getColumnStrings(),
                 DatabaseStructure.Column.SPACES_ID.toString() + " = " + spaceID,

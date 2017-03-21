@@ -8,6 +8,7 @@ import java.nio.FloatBuffer;
 import java.nio.ShortBuffer;
 
 /**
+ * Temporary class to draw an OpenGL square
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class OpenGLES20Square {
@@ -19,9 +20,7 @@ public class OpenGLES20Square {
             -0.5f, -0.5f, 0.0f,   // bottom left
             0.5f, -0.5f, 0.0f,   // bottom right
             0.5f, 0.5f, 0.0f}; // top right
-    private final int vertexCount = squareCoordinates.length / COORDINATES_PER_VERTEX;
     private static final int vertexStride = COORDINATES_PER_VERTEX * 4; // 4 bytes per vertex
-    private final int mProgram;
     private static final String vertexShaderCode =
             "uniform mat4 uMVPMatrix;" +
                     "attribute vec4 vPosition;" +
@@ -34,6 +33,8 @@ public class OpenGLES20Square {
                     "void main() {" +
                     "  gl_FragColor = vColor;" +
                     "}";
+    private final int vertexCount = squareCoordinates.length / COORDINATES_PER_VERTEX;
+    private final int mProgram;
     private final float[] color = new float[]{1, 0, 0, 1};
     private final FloatBuffer vertexBuffer;
     private final ShortBuffer drawListBuffer;

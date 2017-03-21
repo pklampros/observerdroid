@@ -6,11 +6,12 @@ import net.orangevertex.observerdroid.model.ActivitySnapshot;
 import net.orangevertex.observerdroid.model.Space;
 
 /**
+ * Provides data in relation to Snapshots
  * Created by Petros Koutsolampros on 20/03/2017.
  */
 public class SnapshotDataSource {
     public static SnapshotDataSource INSTANCE;
-    SQLiteDatabase database;
+    private SQLiteDatabase database;
 
     private SnapshotDataSource(Database database) {
         this.database = database.getDatabase();
@@ -44,7 +45,6 @@ public class SnapshotDataSource {
         );
         cursor.close();
         Space space = SpaceDataSource.INSTANCE.getSpaceFromID(spaceID);
-        ActivitySnapshot snapshot = new ActivitySnapshot(snapshotID, space, day, round);
-        return snapshot;
+        return new ActivitySnapshot(snapshotID, space, day, round);
     }
 }
