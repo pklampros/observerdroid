@@ -74,4 +74,15 @@ public class Snapshot {
     public Space getSpace() {
         return space;
     }
+
+    public ActiveEntity getEntityAt(float x, float y) {
+        ActiveEntity requestedEntity = null;
+        for (PersistentEntity ae : space.getPersistentEntities()) {
+            if (ae.isAtPoint(x, y)) {
+                requestedEntity = ae;
+                break;
+            }
+        }
+        return requestedEntity;
+    }
 }

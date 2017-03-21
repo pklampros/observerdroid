@@ -5,6 +5,7 @@ import android.opengl.GLSurfaceView;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
 
 /**
@@ -13,6 +14,8 @@ import net.orangevertex.observerdroid.model.Snapshot;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
+    private final int newMovableEntityWaitTime = 300;
+    private Thread newMoveableEntityThread;
     private float mPreviousX;
     private float mPreviousY;
     private float mPrevious2PointerDistance;
@@ -31,9 +34,9 @@ public class GLESSurfaceView extends GLSurfaceView {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        int pointerCount = e.getPointerCount();
         switch (e.getAction()) {
             case MotionEvent.ACTION_MOVE:
-                int pointerCount = e.getPointerCount();
                 if (pointerCount == 1) {
                     float x = e.getX();
                     float y = e.getY();
@@ -61,6 +64,33 @@ public class GLESSurfaceView extends GLSurfaceView {
             case MotionEvent.ACTION_UP:
                 prevPointerCount = 0;
                 break;
+            case MotionEvent.ACTION_DOWN:
+                if (pointerCount == 1) {
+                    float x = e.getX();
+                    float y = e.getY();
+                    float[] worldXY = mRenderer.getOrthographicTouch(x, y);
+                    mRenderer.mouseX = worldXY[0];
+                    mRenderer.mouseY = worldXY[1];
+                    ActiveEntity tapped = snapshot.getEntityAt(worldXY[0], worldXY[1]);
+                    System.out.println("Tapped: " + tapped);
+//                    final float[] newEntityPosition = new float[]{x, y};
+//                    newMoveableEntityThread = new Thread() {
+//                        public void run() {
+//                            try {
+//                                this.sleep(newMovableEntityWaitTime);
+//                            } catch (InterruptedException e) {
+//                                return;
+//                            }
+//                            if (Math.sqrt(Math.pow(x - newEntityPosition.x) + Math.pow(y - newEntityPosition.y, 2))
+//                                    < ActiveEntity.activeEntityRadius) {
+//                                currPathEntity = new MovableEntity(newEntityPosition.x, newEntityPosition.y, colours[currCol++ % colours.length]);
+//                                movingEntities.add(currPathEntity);
+//                            }
+//                        }
+//                    };
+//                    newMoveableEntityThread.start();
+                }
+                break;
         }
         return true;
     }
@@ -78,6 +108,7 @@ public class GLESSurfaceView extends GLSurfaceView {
         }
         return true;
     }
+
     @Override
     public boolean onGenericMotionEvent(MotionEvent event) {
         if (0 != (event.getSource() & InputDevice.SOURCE_CLASS_POINTER)) {
