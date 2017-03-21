@@ -2,7 +2,11 @@ package net.orangevertex.observerdroid.model.datasource;
 
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.Space;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Created by Petros Koutsolampros on 20/03/2017.
@@ -32,6 +36,69 @@ public class SpaceDataSource {
                 )
         );
         cursor.close();
-        return new Space(alias);
+        List<PersistentEntity> persistentEntities = new ArrayList<>();
+        cursor = database.query(DatabaseStructure.Table.PERSISTENT_ENTITIES.toString(),
+                DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnStrings(),
+                DatabaseStructure.Column.PERSISTENT_ENTITIES_SPACE_ID.toString()
+                        + " = " + spaceID,
+                null,
+                null, null, null);
+        cursor.moveToFirst();
+        while (!cursor.isAfterLast()) {
+            float posX = cursor.getFloat(
+                    DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnIndex(
+                            DatabaseStructure.Column.PERSISTENT_ENTITIES_POS_X
+                    )
+            );
+            float posY = cursor.getFloat(
+                    DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnIndex(
+                            DatabaseStructure.Column.PERSISTENT_ENTITIES_POS_Y
+                    )
+            );
+            persistentEntities.add(new PersistentEntity(posX, -posY));
+            cursor.moveToNext();
+        }
+        cursor.close();
+        return new Space(spaceID, alias, persistentEntities);
+    }
+
+    public float[] getSpaceLines(Integer spaceID) {
+        Cursor cursor = Database.INSTANCE
+                .getDatabase().rawQuery("SELECT line_string_id, idx, pos_x, pos_y" +
+                                " FROM line_string_vertices" +
+                                " WHERE line_string_id IN " +
+                                "  (SELECT line_string_id FROM line_strings WHERE space_id = ?)" +
+                                " ORDER BY line_string_id, idx"
+                        , new String[]{String.valueOf(spaceID)});
+        cursor.moveToFirst();
+        List<Float> coordsList = new ArrayList<>();
+        float prevPosX = 0;
+        float prevPosY = 0;
+        while (!cursor.isAfterLast()) {
+            int index = cursor.getInt(1);
+            float posX = cursor.getFloat(2);
+            float posY = cursor.getFloat(3);
+            if (index != 0) {
+                coordsList.add(prevPosX);
+                coordsList.add(-prevPosY);
+                coordsList.add(posX);
+                coordsList.add(-posY);
+            }
+            prevPosX = posX;
+            prevPosY = posY;
+            cursor.moveToNext();
+        }
+        coordsList.add(0f);
+        coordsList.add(0f);
+//        coordsList.add(39100.0f);
+//        coordsList.add(124370.787021809f);
+        coordsList.add(11867.6820229414f);
+        coordsList.add(109363.368648766f);
+
+        cursor.close();
+        float[] coords = new float[coordsList.size()];
+        for (int i = 0; i < coords.length; i++)
+            coords[i] = coordsList.get(i);
+        return coords;
     }
 }

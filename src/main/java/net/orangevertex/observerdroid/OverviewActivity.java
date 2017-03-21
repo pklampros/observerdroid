@@ -40,7 +40,7 @@ public class OverviewActivity extends Activity {
 
     public void sendMessage(View view) {
         Intent intent = new Intent(this, SnapshotActivity.class);
-        intent.putExtra("snapshot_id", 1);
+        intent.putExtra("snapshot_id", 82);
         startActivity(intent);
     }
 

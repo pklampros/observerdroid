@@ -27,7 +27,7 @@ public class Snapshot {
     }
 
     ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntity.Type type) {
-        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.id, state, 0, -1, 0, idInDB, space.idInDB);
+        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.id, state, 0, -1, 0, idInDB, space.getID());
         entities.add(activeEntity);
         return activeEntity;
     }
@@ -69,5 +69,9 @@ public class Snapshot {
 
     SparseArray<List<ActiveEntity>> getInteractions() {
         return interactions;
+    }
+
+    public Space getSpace() {
+        return space;
     }
 }

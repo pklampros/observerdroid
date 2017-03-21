@@ -4,22 +4,22 @@ package net.orangevertex.observerdroid.model;
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 
+import net.orangevertex.observerdroid.model.datasource.SpaceDataSource;
+
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Space {
-    final int idInDB = -1;
+    private final int ID;
     private final String alias;
     private final String floor;
-    //    List<DXFEntity> dxfEntities;
-    private final List<PredefinedEntity> predefinedEntities;
-    float offsetX, offsetY;
+    private final List<PersistentEntity> persistentEntities;
     private String site;
     private String building;
 
-    public Space(String alias) {
+    public Space(int ID, String alias, List<PersistentEntity> persistentEntities) {
+        this.ID = ID;
         this.alias = alias;
-        predefinedEntities = new CopyOnWriteArrayList<>();
+        this.persistentEntities = persistentEntities;
         String[] elms = alias.split("_");
         floor = elms[elms.length - 1];
         if (elms.length > 1)
@@ -29,5 +29,17 @@ public class Space {
         if (elms.length > 3)
             for (int i = elms.length - 4; i > -1; i--)
                 site += elms[i] + "_" + site;
+    }
+
+    public float[] getLineCoords() {
+        return SpaceDataSource.INSTANCE.getSpaceLines(ID);
+    }
+
+    public int getID() {
+        return ID;
+    }
+
+    public List<PersistentEntity> getPersistentEntities() {
+        return persistentEntities;
     }
 }

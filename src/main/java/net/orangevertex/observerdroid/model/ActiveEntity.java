@@ -8,12 +8,12 @@ package net.orangevertex.observerdroid.model;
  */
 public class ActiveEntity {
     static final float activeEntityRadius = 0.225f;
+    int[] states = new int[]{0, 1, 2, 3};
     private Integer idInDB = null;
     private float x;
     private float y;
     private float a;
     private int primaryID;
-    int[] states = new int[]{0, 1, 2, 3};
     private String comment;
     private int state = 0, flagBit;
     private Type type = Type.PERSON;
