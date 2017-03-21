@@ -57,6 +57,7 @@ public final class DatabaseStructure {
 
         ENTITY_TYPES_ID("entity_type_id", "INTEGER PRIMARY KEY"),
         ENTITY_TYPES_NAME("name", "TEXT NOT NULL"),
+        ENTITY_TYPES_RADIUS("radius", "REAL NOT NULL"),
 
         ENTITY_TYPE_STATES_TYPE_ID("entity_type_id", "INTEGER NOT NULL"),
         ENTITY_TYPE_STATES_STATE_NAME("entity_state", "TEXT"),
@@ -147,7 +148,8 @@ public final class DatabaseStructure {
                 Column.ENTITY_FLAGS_DESCRIPTION),
         ENTITY_TYPES("entity_types",
                 Column.ENTITY_TYPES_ID,
-                Column.ENTITY_TYPES_NAME),
+                Column.ENTITY_TYPES_NAME,
+                Column.ENTITY_TYPES_RADIUS),
         ENTITY_TYPE_STATES("entity_type_states",
                 Column.ENTITY_TYPE_STATES_TYPE_ID,
                 Column.ENTITY_TYPE_STATES_STATE_NAME,
