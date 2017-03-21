@@ -6,7 +6,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import net.orangevertex.observerdroid.model.ActiveEntity;
-import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.ActivitySnapshot;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
@@ -20,9 +20,9 @@ public class GLESSurfaceView extends GLSurfaceView {
     private float mPreviousY;
     private float mPrevious2PointerDistance;
     private int prevPointerCount;
-    private Snapshot snapshot;
+    private ActivitySnapshot snapshot;
 
-    public GLESSurfaceView(Context context, Snapshot snapshot) {
+    public GLESSurfaceView(Context context, ActivitySnapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
         mRenderer = new GLESRenderer(snapshot);
@@ -83,7 +83,7 @@ public class GLESSurfaceView extends GLSurfaceView {
 //                            }
 //                            if (Math.sqrt(Math.pow(x - newEntityPosition.x) + Math.pow(y - newEntityPosition.y, 2))
 //                                    < ActiveEntity.activeEntityRadius) {
-//                                currPathEntity = new MovableEntity(newEntityPosition.x, newEntityPosition.y, colours[currCol++ % colours.length]);
+//                                 currPathEntity = new MovableEntity(newEntityPosition.x, newEntityPosition.y, colours[currCol++ % colours.length]);
 //                                movingEntities.add(currPathEntity);
 //                            }
 //                        }

@@ -3,7 +3,7 @@ package net.orangevertex.observerdroid;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
-import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.ActivitySnapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
 /**
@@ -12,14 +12,14 @@ import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 public class SnapshotActivity extends Activity {
 
     private GLESSurfaceView mGLView;
-    private Snapshot currentSnapshot;
+    private ActivitySnapshot currentSnapshot;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
         int snapshotID = intent.getIntExtra("snapshot_id", -1);
-        if (snapshotID == -1) throw new NullPointerException("Snapshot ID not given");
+        if (snapshotID == -1) throw new NullPointerException("ActivitySnapshot ID not given");
         currentSnapshot = SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID);
 
         // Create a GLSurfaceView instance and set it

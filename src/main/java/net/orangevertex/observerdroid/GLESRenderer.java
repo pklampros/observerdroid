@@ -1,16 +1,14 @@
 package net.orangevertex.observerdroid;
 
-import android.database.Cursor;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
+import net.orangevertex.observerdroid.model.ActivitySnapshot;
 import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.datasource.Database;
-import net.orangevertex.observerdroid.model.Snapshot;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,10 +24,10 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private int /* width,*/ height;
     private GLESMultiLine mSquare;
     private GLESOctagon octa;
-    private Snapshot snapshot;
+    private ActivitySnapshot snapshot;
     private List<PersistentEntity> persistentEntities;
 
-    public GLESRenderer(Snapshot snapshot) {
+    public GLESRenderer(ActivitySnapshot snapshot) {
         this.snapshot = snapshot;
     }
 
