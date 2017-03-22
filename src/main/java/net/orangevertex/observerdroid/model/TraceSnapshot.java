@@ -25,21 +25,18 @@ public class TraceSnapshot extends Snapshot {
     };
     private final float minRecordDistance;
     private final int newMovableEntityWaitTime = 300;
+    // if long pressing on blank space (not on an existing entity) then wait some more
+    private final int additionalFromBlankWaitTime = 200;
     public boolean coordsInvalid;
     private int currCol;
     private MovableEntity currentPathEntity;
     private Thread newMoveableEntityThread;
+    private float[] newEntityXY;
 
 
     public TraceSnapshot(int idInDB, Space space, int day, int round) {
         super(idInDB, space, day, round);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.touchFactor * 0.75f;
-    }
-
-    public void createNewMovableEntityAt(float x, float y) {
-        currentPathEntity = new MovableEntity(x, y, colours[currCol++ % colours.length].clone());
-        entities.add(currentPathEntity);
-        System.out.println("Creating new entity " + entities.size());
     }
 
     @Override
@@ -51,7 +48,10 @@ public class TraceSnapshot extends Snapshot {
 
     @Override
     public boolean actionMove(float x, float y) {
-        if (null != newMoveableEntityThread) newMoveableEntityThread.interrupt();
+        if (null != newMoveableEntityThread && null != newEntityXY &&
+                Math.sqrt(Math.pow(x - newEntityXY[0], 2) + Math.pow(y - newEntityXY[1], 2))
+                        > ActiveEntity.activeEntityRadius
+                ) newMoveableEntityThread.interrupt();
         if (null != currentPathEntity) {
             if (Math.sqrt(Math.pow(x - currentPathEntity.x, 2) + Math.pow(y - currentPathEntity.y, 2)) > minRecordDistance) {
                 currentPathEntity.setX(x);
@@ -66,26 +66,38 @@ public class TraceSnapshot extends Snapshot {
 
     @Override
     public boolean actionDown(final float x, final float y) {
-        ActiveEntity tapped = getEntityAt(x, y);
-        if (null != tapped) {
-            final float newEntityX = x;
-            final float newEntityY = y;
-            newMoveableEntityThread = new Thread() {
-                public void run() {
-                    try {
-                        this.sleep(newMovableEntityWaitTime);
-                    } catch (InterruptedException e) {
-                        return;
-                    }
-                    if (Math.sqrt(Math.pow(x - newEntityX, 2) + Math.pow(y - newEntityY, 2))
-                            < ActiveEntity.activeEntityRadius) {
-                        createNewMovableEntityAt(newEntityX, newEntityY);
-                    }
+        final ActiveEntity tapped = getEntityAt(x, y);
+        newEntityXY = new float[]{x, y};
+        newMoveableEntityThread = new Thread() {
+            public void run() {
+                try {
+                    this.sleep(newMovableEntityWaitTime);
+                } catch (InterruptedException e) {
+                    newEntityXY = null;
+                    return;
                 }
-            };
-            newMoveableEntityThread.start();
-            return true;
-        }
-        return false;
+                if (null != tapped) {
+                    if (tapped instanceof MovableEntity) {
+                        currentPathEntity = (MovableEntity) tapped;
+                    } else {
+                        currentPathEntity = new MovableEntity(tapped.x, tapped.y, colours[currCol++ % colours.length].clone());
+                        entities.add(currentPathEntity);
+                    }
+                    newEntityXY = null;
+                    return;
+                }
+                try {
+                    this.sleep(additionalFromBlankWaitTime);
+                } catch (InterruptedException e) {
+                    newEntityXY = null;
+                    return;
+                }
+                currentPathEntity = new MovableEntity(x, y, colours[currCol++ % colours.length].clone());
+                entities.add(currentPathEntity);
+                newEntityXY = null;
+            }
+        };
+        newMoveableEntityThread.start();
+        return true;
     }
 }

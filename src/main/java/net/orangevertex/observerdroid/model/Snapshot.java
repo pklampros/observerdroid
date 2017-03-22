@@ -43,7 +43,7 @@ public class Snapshot {
 
     public ActiveEntity getEntityAt(float x, float y) {
         ActiveEntity requestedEntity = getPersistentEntityAt(x, y);
-        for (PersistentEntity ae : getSpace().getPersistentEntities()) {
+        for (ActiveEntity ae : entities) {
             if (ae.isAtPoint(x, y)) {
                 requestedEntity = ae;
                 break;
