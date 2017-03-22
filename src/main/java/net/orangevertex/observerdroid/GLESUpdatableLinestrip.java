@@ -27,11 +27,12 @@ class GLESUpdatableLinestrip {
                     "}";
     private final int mProgram;
     private final float[] color = new float[]{0, 0, 0, 1};
+    private final int mPositionHandle;
+    private final int mColorHandle;
+    private final int mMVPMatrixHandle;
+    private final int buffer[] = new int[1];
     private int vertexCount;
     private FloatBuffer vertexBuffer;
-    private int mPositionHandle;
-    private int mColorHandle;
-    private int mMVPMatrixHandle;
 
     GLESUpdatableLinestrip(float[] coordinates) {
         updateCoords(coordinates);
@@ -39,6 +40,7 @@ class GLESUpdatableLinestrip {
                 vertexShaderCode);
         int fragmentShader = GLESRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
                 fragmentShaderCode);
+        GLES20.glGenBuffers(1, buffer, 0);
 
         mProgram = GLES20.glCreateProgram();
         GLES20.glAttachShader(mProgram, vertexShader);
@@ -57,6 +59,10 @@ class GLESUpdatableLinestrip {
         vertexBuffer = bb.asFloatBuffer();
         vertexBuffer.put(coordinates);
         vertexBuffer.position(0);
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0]);
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, vertexBuffer.capacity() * 4,
+                vertexBuffer, GLES20.GL_STATIC_DRAW);
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0);
     }
 
     void draw(float[] mvpMatrix) {
@@ -64,27 +70,16 @@ class GLESUpdatableLinestrip {
     }
 
     void draw(float[] mvpMatrix, float[] color) {
-        // Add program to OpenGL ES environment
         GLES20.glUseProgram(mProgram);
-
-        // Pass the projection and view transformation to the shader
         GLES20.glUniformMatrix4fv(mMVPMatrixHandle, 1, false, mvpMatrix, 0);
-
-        // Enable a handle to the triangle vertices
         GLES20.glEnableVertexAttribArray(mPositionHandle);
-
-        // Prepare the triangle coordinate data
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0]);
         GLES20.glVertexAttribPointer(mPositionHandle, COORDINATES_PER_VERTEX,
                 GLES20.GL_FLOAT, false,
-                vertexStride, vertexBuffer);
-
-        // Set color for drawing the triangle
+                vertexStride, 0);
         GLES20.glUniform4fv(mColorHandle, 1, color, 0);
-
-        // Draw the triangle
         GLES20.glDrawArrays(GLES20.GL_LINE_STRIP, 0, vertexCount);
-
-        // Disable vertex array
         GLES20.glDisableVertexAttribArray(mPositionHandle);
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0);
     }
 }

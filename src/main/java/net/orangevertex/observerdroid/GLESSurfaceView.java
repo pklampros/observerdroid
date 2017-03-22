@@ -5,10 +5,7 @@ import android.opengl.GLSurfaceView;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import net.orangevertex.observerdroid.model.ActiveEntity;
-import net.orangevertex.observerdroid.model.MovableEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
-import net.orangevertex.observerdroid.model.TraceSnapshot;
 
 /**
  * Provides an OpenGL ES view to render a scene on

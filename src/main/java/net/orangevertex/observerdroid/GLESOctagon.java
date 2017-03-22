@@ -11,8 +11,6 @@ import java.nio.FloatBuffer;
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 class GLESOctagon {
-
-    // number of coordinates per vertex in this array
     private static final int COORDS_PER_VERTEX = 2;
     private static final float[] squareCoordinates = {
             0.0f * 500f, 0.0f * 500f,
@@ -25,7 +23,7 @@ class GLESOctagon {
             0.2071f * 500f, -0.5f * 500f,
             0.5f * 500f, -0.2071f * 500f,
             0.5f * 500f, 0.2071f * 500f};
-    private static final int vertexStride = COORDS_PER_VERTEX * 4; // 4 bytes per vertex
+    private static final int vertexStride = COORDS_PER_VERTEX * 4;
     private static final String vertexShaderCode =
             "uniform mat4 uMVPMatrix;" +
                     "attribute vec4 vPosition;" +
@@ -49,39 +47,31 @@ class GLESOctagon {
     private final int mOffsetHandle;
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
+    private final int buffer[] = new int[1];
 
     GLESOctagon() {
-        // initialize vertex byte buffer for shape coordinates
         ByteBuffer bb = ByteBuffer.allocateDirect(
-                // (# of coordinate values * 4 bytes per float)
                 squareCoordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());
         vertexBuffer = bb.asFloatBuffer();
         vertexBuffer.put(squareCoordinates);
         vertexBuffer.position(0);
-
+        GLES20.glGenBuffers(1, buffer, 0);
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0]);
+        GLES20.glBufferData(GLES20.GL_ARRAY_BUFFER, vertexBuffer.capacity() * 4,
+                vertexBuffer, GLES20.GL_STATIC_DRAW);
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0);
         int vertexShader = GLESRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
                 vertexShaderCode);
         int fragmentShader = GLESRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
                 fragmentShaderCode);
-
-        // create empty OpenGL ES Program
         mProgram = GLES20.glCreateProgram();
-
-        // add the vertex shader to program
         GLES20.glAttachShader(mProgram, vertexShader);
-
-        // add the fragment shader to program
         GLES20.glAttachShader(mProgram, fragmentShader);
-
-        // creates OpenGL ES program executables
         GLES20.glLinkProgram(mProgram);
-        // get handle to vertex shader's vPosition member
         mPositionHandle = GLES20.glGetAttribLocation(mProgram, "vPosition");
         mOffsetHandle = GLES20.glGetUniformLocation(mProgram, "wOffset");
-        // get handle to shape's transformation matrix
         mMVPMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uMVPMatrix");
-        // get handle to fragment shader's vColor member
         mColorHandle = GLES20.glGetUniformLocation(mProgram, "vColor");
     }
 
@@ -90,31 +80,17 @@ class GLESOctagon {
     }
 
     void draw(float[] mvpMatrix, float[] offset, float[] color) {
-        // Add program to OpenGL ES environment
         GLES20.glUseProgram(mProgram);
-
-        // Pass the projection and view transformation to the shader
         GLES20.glUniformMatrix4fv(mMVPMatrixHandle, 1, false, mvpMatrix, 0);
-
-        // Enable a handle to the triangle vertices
         GLES20.glEnableVertexAttribArray(mPositionHandle);
-
-        // Prepare the triangle coordinate data
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0]);
         GLES20.glVertexAttribPointer(mPositionHandle, COORDS_PER_VERTEX,
                 GLES20.GL_FLOAT, false,
-                vertexStride, vertexBuffer);
-
-        // Set color for drawing the triangle
+                vertexStride, 0);
         GLES20.glUniform4fv(mColorHandle, 1, color, 0);
-
         GLES20.glUniform2fv(mOffsetHandle, 1, offset, 0);
-
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_FAN, 0, vertexCount);
-//        GLES20.glDrawElements(
-//                GLES20.GL_TRIANGLE_STRIP, drawOrder.length,
-//                GLES20.GL_UNSIGNED_SHORT, drawListBuffer);
-
-        // Disable vertex array
         GLES20.glDisableVertexAttribArray(mPositionHandle);
+        GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0);
     }
 }
