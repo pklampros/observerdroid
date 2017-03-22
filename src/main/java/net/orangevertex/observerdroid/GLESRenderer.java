@@ -3,15 +3,14 @@ package net.orangevertex.observerdroid;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
-import net.orangevertex.observerdroid.model.ActiveEntity;
-import net.orangevertex.observerdroid.model.PersistentEntity;
-import net.orangevertex.observerdroid.model.Snapshot;
-import net.orangevertex.observerdroid.model.TraceSnapshot;
+import net.orangevertex.observerdroid.model.*;
 import net.orangevertex.observerdroid.model.datasource.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Main renderer for rendering snapshots in OpenGL
@@ -21,7 +20,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
-    private GLESUpdatableLinestrip currentPathDrawable;
+    private final Map<MovableEntity, GLESUpdatableLinestrip> movableEntityPaths = new HashMap<>();
     float mouseX, mouseY;
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
@@ -59,7 +58,6 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         mSquare = new GLESMultiLine(snapshot.getSpace().getLineCoords(), GLES20.GL_LINES);
 
         persistentEntities = snapshot.getSpace().getPersistentEntities();
-        currentPathDrawable = new GLESUpdatableLinestrip(new float[] {0,0,10000,10000});
         octa = new GLESOctagon();
     }
 
@@ -75,13 +73,16 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         }
         if (snapshot instanceof TraceSnapshot) {
             TraceSnapshot traceSnapshot = (TraceSnapshot) snapshot;
-            if (traceSnapshot.isTracing()) {
-                if (traceSnapshot.coordsInvalid) {
-                    currentPathDrawable.updateCoords(traceSnapshot.getCurrentPathEntityCoords());
-                    traceSnapshot.coordsInvalid = false;
-                }
-                currentPathDrawable.draw(mMVPMatrix, traceSnapshot.getCurrentPathEntityColour());
-
+            for (ActiveEntity entity : traceSnapshot.entities) {
+                MovableEntity movableEntity = (MovableEntity) entity;
+                if (!movableEntity.isPathValid()) continue;
+                GLESUpdatableLinestrip lineStrip = movableEntityPaths.get(movableEntity);
+                if (null == lineStrip) {
+                    lineStrip = new GLESUpdatableLinestrip(movableEntity.getPathAsFloatArray());
+                    movableEntityPaths.put(movableEntity, lineStrip);
+                } else if (movableEntity.hasChanged())
+                    lineStrip.updateCoords(movableEntity.getPathAsFloatArray());
+                lineStrip.draw(mMVPMatrix, movableEntity.colour);
             }
         }
 //        octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});

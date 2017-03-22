@@ -88,16 +88,4 @@ public class TraceSnapshot extends Snapshot {
         }
         return false;
     }
-
-    public float[] getCurrentPathEntityColour() {
-        return currentPathEntity.colour;
-    }
-
-    public float[] getCurrentPathEntityCoords() {
-        return currentPathEntity.getPathAsFloatArray();
-    }
-
-    public boolean isTracing() {
-        return null != currentPathEntity;
-    }
 }

@@ -12,6 +12,7 @@ public class MovableEntity extends ActiveEntity {
     private Thread fadeEntityThread;
     private int startLife;
     private int life;
+    private boolean hasChanged = false;
 
     MovableEntity(float x, float y, float[] colour) {
         this.x = x;
@@ -23,6 +24,7 @@ public class MovableEntity extends ActiveEntity {
 
     public void addToPath(float x, float y) {
         path.add(new float[]{x, y});
+        hasChanged = true;
     }
 
     private void setLife(int life) {
@@ -80,12 +82,21 @@ public class MovableEntity extends ActiveEntity {
         fadeEntityThread.start();
     }
 
-    float[] getPathAsFloatArray() {
+    public float[] getPathAsFloatArray() {
         float[] coords = new float[path.size() * 2];
         for (int i = 0; i < path.size(); i++) {
             coords[i * 2] = path.get(i)[0];
             coords[i * 2 + 1] = path.get(i)[1];
         }
+        hasChanged = false;
         return coords;
+    }
+
+    public boolean hasChanged() {
+        return hasChanged;
+    }
+
+    public boolean isPathValid() {
+        return null != path && path.size() > 0;
     }
 }
