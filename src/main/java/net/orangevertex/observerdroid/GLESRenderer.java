@@ -59,6 +59,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
 
         persistentEntities = snapshot.getSpace().getPersistentEntities();
         octa = new GLESOctagon();
+        GLES20.glLineWidth(2);
     }
 
     @Override
