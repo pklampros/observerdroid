@@ -12,14 +12,14 @@ final class DatabaseStructure {
     enum Column {
         SNAPSHOT_ENTITIES_ID("snapshot_entity_id", "INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL"),
         SNAPSHOT_ENTITIES_PERSISTENT_ID("persistent_id", "INTEGER"),
-        SNAPSHOT_ENTITIES_SNAPSHOT_ID("snapshot_id", "INTEGER"),
-        SNAPSHOT_ENTITIES_TYPE("type", "INTEGER"),
-        SNAPSHOT_ENTITIES_STATE("state", "INTEGER"),
+        SNAPSHOT_ENTITIES_SNAPSHOT_ID("snapshot_id", "INTEGER NOT NULL"),
+        SNAPSHOT_ENTITIES_TYPE("entity_type_id", "INTEGER NOT NULL"),
+        SNAPSHOT_ENTITIES_STATE("state", "INTEGER NOT NULL"),
         SNAPSHOT_ENTITIES_FLAG_BIT("flag_bit", "INTEGER"),
         SNAPSHOT_ENTITIES_ANGLE("angle", "REAL"),
         SNAPSHOT_ENTITIES_POS_X("pos_x", "REAL"),
         SNAPSHOT_ENTITIES_POS_Y("pos_y", "REAL"),
-        SNAPSHOT_ENTITIES_TIMESTAMP("timestamp", "BIGINT"),
+        SNAPSHOT_ENTITIES_TIMESTAMP("timestamp", "BIGINT NOT NULL"),
         SNAPSHOT_ENTITIES_USER_COMMENT("user_comment", "TEXT"),
         SNAPSHOT_ENTITIES_SYSTEM_COMMENT("system_comment", "TEXT"),
 
@@ -40,7 +40,7 @@ final class DatabaseStructure {
         PERSISTENT_ENTITIES_ID("persistent_id", "INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL"),
         PERSISTENT_ENTITIES_ORIGINAL_ID("original_id", "INTEGER"),
         PERSISTENT_ENTITIES_SPACE_ID("space_id", "INTEGER"),
-        PERSISTENT_ENTITIES_TYPE("type", "INTEGER"),
+        PERSISTENT_ENTITIES_TYPE("entity_type_id", "INTEGER"),
         PERSISTENT_ENTITIES_STATE("state", "INTEGER"),
         PERSISTENT_ENTITIES_ANGLE("angle", "REAL"),
         PERSISTENT_ENTITIES_POS_X("pos_x", "REAL"),
@@ -77,7 +77,24 @@ final class DatabaseStructure {
         LINE_STRING_VERTICES_LINE_STRING_ID("line_string_id", "INTEGER NOT NULL"),
         LINE_STRING_VERTICES_INDEX("idx", "INTEGER NOT NULL"),
         LINE_STRING_VERTICES_POS_X("pos_x", "REAL NOT NULL"),
-        LINE_STRING_VERTICES_POS_Y("pos_y", "REAL NOT NULL");
+        LINE_STRING_VERTICES_POS_Y("pos_y", "REAL NOT NULL"),
+
+        SNAPSHOT_TRACES_ID("snapshot_trace_id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
+        SNAPSHOT_TRACES_SNAPSHOT_ID("snapshot_id", "INTEGER NOT NULL"),
+        SNAPSHOT_TRACES_TYPE("trace_type_id", "INTEGER NOT NULL"),
+        SNAPSHOT_TRACES_USER_COMMENT("user_comment", "TEXT"),
+        SNAPSHOT_TRACES_SYSTEM_COMMENT("system_comment", "TEXT"),
+
+        TRACE_VERTICES_VERTEX_ID("trace_vertex_id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
+        TRACE_VERTICES_TRACE_ID("snapshot_trace_id", "INTEGER NOT NULL"),
+        TRACE_VERTICES_POS_X("pos_x", "REAL NOT NULL"),
+        TRACE_VERTICES_POS_Y("pos_y", "REAL NOT NULL"),
+        TRACE_VERTICES_TIMESTAMP("timestamp", "BIGINT NOT NULL"),
+        TRACE_VERTICES_STATE("state", "INTEGER"),
+
+        TRACE_TYPES_ID("trace_type_id", "INTEGER PRIMARY KEY"),
+        TRACE_TYPES_NAME("name", "TEXT NOT NULL"),
+        TRACE_TYPES_FADE_AFTER_MILLIS("fade_after_millis", "INTEGER NOT NULL");
 
         private final String name, type;
 
@@ -169,7 +186,24 @@ final class DatabaseStructure {
                 Column.LINE_STRING_VERTICES_LINE_STRING_ID,
                 Column.LINE_STRING_VERTICES_INDEX,
                 Column.LINE_STRING_VERTICES_POS_X,
-                Column.LINE_STRING_VERTICES_POS_Y);
+                Column.LINE_STRING_VERTICES_POS_Y),
+        SNAPSHOT_TRACES("snapshot_traces",
+                Column.SNAPSHOT_TRACES_ID,
+                Column.SNAPSHOT_TRACES_SNAPSHOT_ID,
+                Column.SNAPSHOT_TRACES_TYPE,
+                Column.SNAPSHOT_TRACES_USER_COMMENT,
+                Column.SNAPSHOT_TRACES_SYSTEM_COMMENT),
+        TRACE_VERTICES("trace_vertices",
+                Column.TRACE_VERTICES_TRACE_ID,
+                Column.TRACE_VERTICES_VERTEX_ID,
+                Column.TRACE_VERTICES_POS_X,
+                Column.TRACE_VERTICES_POS_Y,
+                Column.TRACE_VERTICES_TIMESTAMP,
+                Column.TRACE_VERTICES_STATE),
+        TRACE_TYPES("trace_types",
+                Column.TRACE_TYPES_ID,
+                Column.TRACE_TYPES_NAME,
+                Column.TRACE_TYPES_FADE_AFTER_MILLIS);
 
         private final String name;
         private final List<Column> columns;

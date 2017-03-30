@@ -1,0 +1,131 @@
+package net.orangevertex.observerdroid.model;
+
+import android.util.SparseArray;
+import net.orangevertex.observerdroid.model.datasource.TraceDataSource;
+
+/**
+ * An active entity that can be moved and will leave a trace
+ * Created by Petros Koutsolampros on 21/03/2017.
+ */
+public class Trace extends ActiveEntity {
+    private static final float[][] colours = new float[][]{
+            new float[]{0.345f, 0.549f, 0.494f, 1f}, //	88	140	126
+            new float[]{0.549f, 0.275f, 0.275f, 1f}, //	140	70	70
+            new float[]{0.949f, 0.682f, 0.447f, 1f}, //	242	174	114
+            new float[]{0.851f, 0.392f, 0.349f, 1f}, //	217	100	89
+            new float[]{0.322f, 0.361f, 0.502f, 1f}, //	82	92	128
+            new float[]{0.549f, 0.357f, 0.471f, 1f}, //	140	91	120
+            new float[]{0.808f, 0.596f, 0.384f, 1f}, //	206	152	98
+            new float[]{0.259f, 0.349f, 0.380f, 1f}, //	66	89	97
+            new float[]{0.000f, 0.502f, 1.000f, 1f}, //	0	128	255
+            new float[]{0.176f, 0.376f, 0.016f, 1f}, //	45	96	4
+            new float[]{0.000f, 0.000f, 0.784f, 1f}, //	0	0	200
+            new float[]{0.067f, 0.537f, 0.051f, 1f}, //	17	137	13
+            new float[]{0.784f, 0.000f, 0.000f, 1f}, //	200	0	0
+            new float[]{0.329f, 0.161f, 0.161f, 1f}, //	84	41	41
+            new float[]{0.000f, 0.784f, 0.000f, 1f}, //	0	200	0
+            new float[]{0.502f, 0.110f, 0.000f, 1f}, //	128	28	0
+    };
+    private static int currCol;
+    private SparseArray<float[]> path;
+    private Thread fadeEntityThread;
+    private int startLife;
+    private int life;
+    private boolean hasChanged = false;
+
+    private Trace() {
+        path = new SparseArray<>();
+        colour = colours[currCol++ % colours.length].clone();
+    }
+
+    public Trace(int ID) {
+        this();
+        this.setIdInDB(ID);
+    }
+
+//    Trace(float x, float y) {
+//        this();
+//        this.x = x;
+//        this.y = y;
+//    }
+
+    public void addToPath(float x, float y) {
+        int vertexID = TraceDataSource.INSTANCE.addVertexToTrace(getIdInDB(), x, y);
+        path.put(vertexID, new float[]{x, y});
+        hasChanged = true;
+    }
+
+    private void setLife(int life) {
+        this.startLife = life;
+        this.life = life;
+        setFade();
+    }
+
+    private boolean isAlive() {
+        return life > 0;
+    }
+
+    private void reduceLife() {
+        // allow the colour to fade away
+        life--;
+        setFade();
+    }
+
+//    private void setFade() { // 0 to 1;
+//        int a = (int) (255 * life / (float) startLife);
+//        int r = (col >> 16) & 0xFF;
+//        int g = (col >> 8) & 0xFF;
+//        int b = col & 0xFF;
+//        a = a << 24;
+//        r = r << 16;
+//        g = g << 8;
+//        col = a | r | g | b;
+//    }
+
+    private void setFade() {
+        colour[3] = 255 * life / (float) startLife;
+    }
+
+    void startMoving() {
+        if (null != fadeEntityThread) fadeEntityThread.interrupt();
+        life = startLife;
+        setFade();
+    }
+
+    void startFade(final int fadeSitTime, final int fadeSitLife) {
+        final Trace trace = this;
+        setLife(fadeSitLife);
+        fadeEntityThread = new Thread() {
+            public void run() {
+                try {
+                    while (trace.isAlive()) {
+                        trace.reduceLife();
+                        sleep(fadeSitTime);
+                    }
+                } catch (InterruptedException e) {
+                    // return;
+                }
+            }
+        };
+        fadeEntityThread.start();
+    }
+
+    public float[] getPathAsFloatArray() {
+        float[] coords = new float[path.size() * 2];
+        for (int i = 0; i < path.size(); i++) {
+            int key = path.keyAt(i);
+            coords[i * 2] = path.get(key)[0];
+            coords[i * 2 + 1] = path.get(key)[1];
+        }
+        hasChanged = false;
+        return coords;
+    }
+
+    public boolean hasChanged() {
+        return hasChanged;
+    }
+
+    public boolean isPathValid() {
+        return null != path && path.size() > 0;
+    }
+}

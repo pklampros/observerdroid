@@ -5,10 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
-import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
-import net.orangevertex.observerdroid.model.datasource.Database;
-import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
-import net.orangevertex.observerdroid.model.datasource.SpaceDataSource;
+import net.orangevertex.observerdroid.model.datasource.*;
 
 import java.io.File;
 
@@ -31,6 +28,7 @@ public class OverviewActivity extends Activity {
         ActiveEntityDataSource.createInstance(Database.INSTANCE);
         SnapshotDataSource.createInstance(Database.INSTANCE);
         SpaceDataSource.createInstance(Database.INSTANCE);
+        TraceDataSource.createInstance(Database.INSTANCE);
 
         // Restore local file if it exists
         restoreLocalFileIfExists();

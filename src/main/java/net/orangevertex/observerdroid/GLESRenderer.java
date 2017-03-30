@@ -20,7 +20,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
-    private final Map<MovableEntity, GLESUpdatableLinestrip> movableEntityPaths = new HashMap<>();
+    private final Map<Trace, GLESUpdatableLinestrip> movableEntityPaths = new HashMap<>();
     float mouseX, mouseY;
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
@@ -75,15 +75,15 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         if (snapshot instanceof TraceSnapshot) {
             TraceSnapshot traceSnapshot = (TraceSnapshot) snapshot;
             for (ActiveEntity entity : traceSnapshot.entities) {
-                MovableEntity movableEntity = (MovableEntity) entity;
-                if (!movableEntity.isPathValid()) continue;
-                GLESUpdatableLinestrip lineStrip = movableEntityPaths.get(movableEntity);
+                Trace trace = (Trace) entity;
+                if (!trace.isPathValid()) continue;
+                GLESUpdatableLinestrip lineStrip = movableEntityPaths.get(trace);
                 if (null == lineStrip) {
-                    lineStrip = new GLESUpdatableLinestrip(movableEntity.getPathAsFloatArray());
-                    movableEntityPaths.put(movableEntity, lineStrip);
-                } else if (movableEntity.hasChanged())
-                    lineStrip.updateCoords(movableEntity.getPathAsFloatArray());
-                lineStrip.draw(mMVPMatrix, movableEntity.colour);
+                    lineStrip = new GLESUpdatableLinestrip(trace.getPathAsFloatArray());
+                    movableEntityPaths.put(trace, lineStrip);
+                } else if (trace.hasChanged())
+                    lineStrip.updateCoords(trace.getPathAsFloatArray());
+                lineStrip.draw(mMVPMatrix, trace.colour);
             }
         }
 //        octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});
