@@ -13,7 +13,7 @@ import java.nio.FloatBuffer;
  */
 class GLESLowPolyDisk {
     private static final int COORDS_PER_VERTEX = 2;
-    private static final float[] coordinates = GeometryUtils.generatePolygon(250, 8, true, false);
+    private static final float[] coordinates = GeometryUtils.generatePolygon(250, 12, true, false);
     private static final int vertexStride = COORDS_PER_VERTEX * 4;
     private static final String vertexShaderCode =
             "uniform mat4 uMVPMatrix;" +
