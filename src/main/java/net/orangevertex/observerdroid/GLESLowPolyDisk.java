@@ -1,28 +1,19 @@
 package net.orangevertex.observerdroid;
 
 import android.opengl.GLES20;
+import net.orangevertex.observerdroid.util.GeometryUtils;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 
 /**
- * An octagon OpenGL geometry
+ * A regular polygon in place of a circular disk
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-class GLESOctagon {
+class GLESLowPolyDisk {
     private static final int COORDS_PER_VERTEX = 2;
-    private static final float[] squareCoordinates = {
-            0.0f * 500f, 0.0f * 500f,
-            0.5f * 500f, 0.2071f * 500f,
-            0.2071f * 500f, 0.5f * 500f,
-            -0.2071f * 500f, 0.5f * 500f,
-            -0.5f * 500f, 0.2071f * 500f,
-            -0.5f * 500f, -0.2071f * 500f,
-            -0.2071f * 500f, -0.5f * 500f,
-            0.2071f * 500f, -0.5f * 500f,
-            0.5f * 500f, -0.2071f * 500f,
-            0.5f * 500f, 0.2071f * 500f};
+    private static final float[] coordinates = GeometryUtils.generatePolygon(250, 8, true, false);
     private static final int vertexStride = COORDS_PER_VERTEX * 4;
     private static final String vertexShaderCode =
             "uniform mat4 uMVPMatrix;" +
@@ -39,7 +30,7 @@ class GLESOctagon {
                     "void main() {" +
                     "  gl_FragColor = vColor;" +
                     "}";
-    private final int vertexCount = squareCoordinates.length / COORDS_PER_VERTEX;
+    private final int vertexCount = coordinates.length / COORDS_PER_VERTEX;
     private final int mProgram;
     private final float[] color = new float[]{0, 1, 0, 1};
     private final FloatBuffer vertexBuffer;
@@ -49,12 +40,12 @@ class GLESOctagon {
     private final int mMVPMatrixHandle;
     private final int buffer[] = new int[1];
 
-    GLESOctagon() {
+    GLESLowPolyDisk() {
         ByteBuffer bb = ByteBuffer.allocateDirect(
-                squareCoordinates.length * 4);
+                coordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());
         vertexBuffer = bb.asFloatBuffer();
-        vertexBuffer.put(squareCoordinates);
+        vertexBuffer.put(coordinates);
         vertexBuffer.position(0);
         GLES20.glGenBuffers(1, buffer, 0);
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0]);

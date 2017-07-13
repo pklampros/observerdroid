@@ -25,7 +25,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
     private GLESMultiLine mSquare;
-    private GLESOctagon octa;
+    private GLESLowPolyDisk octa;
     private Snapshot snapshot;
     private List<PersistentEntity> persistentEntities;
 
@@ -58,7 +58,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         mSquare = new GLESMultiLine(snapshot.getSpace().getLineCoords(), GLES20.GL_LINES);
 
         persistentEntities = snapshot.getSpace().getPersistentEntities();
-        octa = new GLESOctagon();
+        octa = new GLESLowPolyDisk();
         GLES20.glLineWidth(2);
     }
 
