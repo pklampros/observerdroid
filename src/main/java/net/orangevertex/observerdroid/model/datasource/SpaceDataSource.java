@@ -89,12 +89,6 @@ public class SpaceDataSource {
             prevPosY = posY;
             cursor.moveToNext();
         }
-        coordsList.add(0f);
-        coordsList.add(0f);
-//        coordsList.add(39100.0f);
-//        coordsList.add(124370.787021809f);
-        coordsList.add(11867.6820229414f);
-        coordsList.add(109363.368648766f);
 
         cursor.close();
         float[] coords = new float[coordsList.size()];
