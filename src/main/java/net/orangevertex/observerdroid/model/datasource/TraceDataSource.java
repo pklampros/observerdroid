@@ -53,7 +53,7 @@ public class TraceDataSource {
                 SNAPSHOT_TRACES_ID
         ));
 
-        Trace trace = new Trace(traceID);
+        Trace trace = Trace.createWithStartingPosition(traceID, startX, startY);
         addVertexToTrace(traceID, startX, startY);
         cursor.close();
 

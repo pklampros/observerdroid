@@ -45,11 +45,12 @@ public class Trace extends ActiveEntity {
         this.setIdInDB(ID);
     }
 
-//    Trace(float x, float y) {
-//        this();
-//        this.x = x;
-//        this.y = y;
-//    }
+    public static Trace createWithStartingPosition(int ID, float x, float y) {
+        Trace trace = new Trace(ID);
+        trace.x = x;
+        trace.y = y;
+        return trace;
+    }
 
     public void addToPathAndDB(float x, float y) {
         int vertexID = TraceDataSource.INSTANCE.addVertexToTrace(getIdInDB(), x, y);
