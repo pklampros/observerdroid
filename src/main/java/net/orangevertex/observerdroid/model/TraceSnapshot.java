@@ -1,5 +1,6 @@
 package net.orangevertex.observerdroid.model;
 
+import android.graphics.PointF;
 import net.orangevertex.observerdroid.model.datasource.TraceDataSource;
 
 /**
@@ -8,6 +9,7 @@ import net.orangevertex.observerdroid.model.datasource.TraceDataSource;
  */
 public class TraceSnapshot extends Snapshot {
 
+    private static final float minRecordDistanceMultiplier = 0.5f;
     private final float minRecordDistance;
     private final int newMovableEntityWaitTime = 300;
     // if long pressing on blank space (not on an existing entity) then wait some more
@@ -16,14 +18,14 @@ public class TraceSnapshot extends Snapshot {
     int prevPointerCount = 0;
     private Trace currentPathEntity;
     private Thread newMovableEntityThread;
-    private float[] newEntityXY;
+    private PointF newEntityXY;
 
 
     public TraceSnapshot(int idInDB, Space space, int day, int round) {
         super(idInDB, space, day, round);
         java.util.List<Trace> existingTraces = TraceDataSource.INSTANCE.getTracesForSnapshot(idInDB);
         entities.addAll(existingTraces);
-        minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.touchFactor * 0.75f;
+        minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.touchFactor * minRecordDistanceMultiplier;
     }
 
     @Override
@@ -36,7 +38,7 @@ public class TraceSnapshot extends Snapshot {
     @Override
     public boolean actionMove(float x, float y) {
         if (null != newMovableEntityThread && null != newEntityXY &&
-                Math.sqrt(Math.pow(x - newEntityXY[0], 2) + Math.pow(y - newEntityXY[1], 2))
+                Math.sqrt(Math.pow(x - newEntityXY.x, 2) + Math.pow(y - newEntityXY.y, 2))
                         > ActiveEntity.activeEntityRadius
                 ) newMovableEntityThread.interrupt();
         if (null != currentPathEntity) {
@@ -54,14 +56,14 @@ public class TraceSnapshot extends Snapshot {
     @Override
     public boolean actionDown(final float x, final float y, int pointerCount) {
         final ActiveEntity tapped = getEntityAt(x, y);
-        newEntityXY = new float[]{x, y};
+        newEntityXY = new PointF(x, y);
         System.err.print((null != newMovableEntityThread) + " " + (null != newMovableEntityThread && newMovableEntityThread.isAlive()) + " " + (pointerCount == 2) + " " + (prevPointerCount == 1));
         if (null != newMovableEntityThread && newMovableEntityThread.isAlive()) {
             if (pointerCount == 2 && prevPointerCount == 1) {
                 newMovableEntityThread.interrupt();
                 currentPathEntity = null;
             }
-        } else if(pointerCount == 1) {
+        } else if (pointerCount == 1) {
             newMovableEntityThread = new Thread() {
                 public void run() {
                     try {

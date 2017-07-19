@@ -21,6 +21,7 @@ public class ActiveEntity {
     private Type type = Type.PERSON;
     private long timestamp;
     private String[] primaryIDAsStringArray;
+    private boolean isHovered;
 
     public ActiveEntity() {
     }
