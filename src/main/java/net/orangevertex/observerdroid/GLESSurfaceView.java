@@ -1,6 +1,7 @@
 package net.orangevertex.observerdroid;
 
 import android.content.Context;
+import android.graphics.PointF;
 import android.opengl.GLSurfaceView;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -14,10 +15,9 @@ import net.orangevertex.observerdroid.model.Snapshot;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
-    private float mPreviousX;
-    private float mPreviousY;
+    private PointF prevMidPointerPos;
+    private boolean were2PointersDown = false;
     private float mPrevious2PointerDistance;
-    private int prevPointerCount;
     private Snapshot snapshot;
 
     GLESSurfaceView(Context context, Snapshot snapshot) {
@@ -28,53 +28,59 @@ public class GLESSurfaceView extends GLSurfaceView {
         this.requestFocus();
         this.setFocusableInTouchMode(true);
         this.snapshot = snapshot;
+        prevMidPointerPos = new PointF();
     }
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int pointerCount = e.getPointerCount();
-        switch (e.getAction()) {
+        switch (e.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
                 if (pointerCount == 1) {
                     float x = e.getX();
                     float y = e.getY();
-                    if (prevPointerCount != 1) {
-                        mPreviousX = x;
-                        mPreviousY = y;
-                    }
-                    float dx = x - mPreviousX;
-                    float dy = y - mPreviousY;
-                    float [] worldXY = mRenderer.getOrthographicTouch(x, y);
-                    if (!snapshot.actionMove(worldXY[0], worldXY[1])) {
-                        mRenderer.panBy(dx, dy);
-                    }
-                    mPreviousX = x;
-                    mPreviousY = y;
+                    float[] worldXY = mRenderer.getOrthographicTouch(x, y);
+                    snapshot.actionMove(worldXY[0], worldXY[1]);
                 } else if (pointerCount == 2) {
                     float x1 = e.getX(0);
                     float y1 = e.getY(0);
                     float x2 = e.getX(1);
                     float y2 = e.getY(1);
+
+                    float x = (x1 + x2) * 0.5f;
+                    float y = (y1 + y2) * 0.5f;
+
                     float dist = (float) Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
-                    if (prevPointerCount != 2) mPrevious2PointerDistance = dist;
+
+                    if (!were2PointersDown) {
+                        mPrevious2PointerDistance = dist;
+                        prevMidPointerPos.x = x;
+                        prevMidPointerPos.y = y;
+                    }
+                    float dx = x - prevMidPointerPos.x;
+                    float dy = y - prevMidPointerPos.y;
                     mRenderer.zoomBy(mPrevious2PointerDistance / dist);
+                    mRenderer.panBy(dx, dy);
                     mPrevious2PointerDistance = dist;
+                    prevMidPointerPos.x = x;
+                    prevMidPointerPos.y = y;
+                    were2PointersDown = true;
                 }
-                prevPointerCount = pointerCount;
-                break;
-            case MotionEvent.ACTION_UP:
-                prevPointerCount = 0;
-                snapshot.actionUp();
                 break;
             case MotionEvent.ACTION_DOWN:
-                if (pointerCount == 1) {
-                    float x = e.getX();
-                    float y = e.getY();
-                    final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
-                    mRenderer.mouseX = worldXY[0];
-                    mRenderer.mouseY = worldXY[1];
-                    snapshot.actionDown(worldXY[0],worldXY[1]);
-                }
+            case MotionEvent.ACTION_POINTER_DOWN:
+                float x = e.getX();
+                float y = e.getY();
+                final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
+                mRenderer.mouseX = worldXY[0];
+                mRenderer.mouseY = worldXY[1];
+                snapshot.actionDown(worldXY[0], worldXY[1], pointerCount);
+                break;
+            case MotionEvent.ACTION_POINTER_UP:
+                were2PointersDown = false;
+                break;
+            case MotionEvent.ACTION_UP:
+                snapshot.actionUp();
                 break;
         }
         return true;

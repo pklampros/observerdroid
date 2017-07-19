@@ -60,7 +60,7 @@ public class Snapshot {
         return false;
     }
 
-    public boolean actionDown(float x, float y) {
+    public boolean actionDown(float x, float y, int pointerCount) {
         return false;
     }
 }

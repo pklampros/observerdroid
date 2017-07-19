@@ -1,5 +1,7 @@
 package net.orangevertex.observerdroid.model;
 
+import android.graphics.Point;
+import android.graphics.PointF;
 import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.datasource.TraceDataSource;
 
@@ -27,7 +29,7 @@ public class Trace extends ActiveEntity {
             new float[]{0.502f, 0.110f, 0.000f, 1f}, //	128	28	0
     };
     private static int currCol;
-    private SparseArray<float[]> path;
+    private SparseArray<PointF> path;
     private Thread fadeEntityThread;
     private int startLife;
     private int life;
@@ -49,10 +51,20 @@ public class Trace extends ActiveEntity {
 //        this.y = y;
 //    }
 
-    public void addToPath(float x, float y) {
+    public void addToPathAndDB(float x, float y) {
         int vertexID = TraceDataSource.INSTANCE.addVertexToTrace(getIdInDB(), x, y);
-        path.put(vertexID, new float[]{x, y});
+        addToPath(vertexID, x, y);
+    }
+
+    public void addToPath(int vertexID, float x, float y) {
+        path.put(vertexID, new PointF(x, y));
         hasChanged = true;
+    }
+
+    public void setPositionToLastOfPath() {
+        PointF lastPoint = path.get(path.keyAt(path.size() - 1));
+        setX(lastPoint.x);
+        setY(lastPoint.y);
     }
 
     private void setLife(int life) {
@@ -114,8 +126,8 @@ public class Trace extends ActiveEntity {
         float[] coords = new float[path.size() * 2];
         for (int i = 0; i < path.size(); i++) {
             int key = path.keyAt(i);
-            coords[i * 2] = path.get(key)[0];
-            coords[i * 2 + 1] = path.get(key)[1];
+            coords[i * 2] = path.get(key).x;
+            coords[i * 2 + 1] = path.get(key).y;
         }
         hasChanged = false;
         return coords;
