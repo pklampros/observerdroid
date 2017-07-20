@@ -7,12 +7,12 @@ package net.orangevertex.observerdroid.model;
  * essentially points in space
  */
 public class ActiveEntity {
-    public static final float activeEntityRadius = 0.225f*1000;
-    static final float touchFactor = 2;
+    public static final float activeEntityRadius = 0.225f * 1000;
+    private static final float touchFactor = 2;
     public float[] colour;
     int[] states = new int[]{0, 1, 2, 3};
-    float x;
-    float y;
+    private float x;
+    private float y;
     private Integer idInDB = null;
     private float a;
     private int primaryID;
@@ -30,6 +30,10 @@ public class ActiveEntity {
         this.setPrimaryID(primaryID);
         this.setIdInDB(idInDB);
         setType(type);
+    }
+
+    public static float getTouchFactor() {
+        return touchFactor;
     }
 
 //    void draw(PApplet parent, float scaleViewX, float scaleViewY) {
@@ -92,10 +96,10 @@ public class ActiveEntity {
     }
 
     public int getTypeID() {
-        return type.id;
+        return type.ID;
     }
 
-    int getNextState() {
+    public int getNextState() {
         return (state + 1) % states.length;
     }
 
@@ -171,17 +175,21 @@ public class ActiveEntity {
 
     public enum Type {
         ROUND_IS_EMPTY(-3), COMMENT_ROUND(-2), COMMENT_POINT(-1), PERSON(0), SEAT(1), OBJECT(2);
-        final int id;
+        final int ID;
 
-        Type(int id) {
-            this.id = id;
+        Type(int ID) {
+            this.ID = ID;
         }
 
-        static Type fromID(int id) {
+        static Type fromID(int ID) {
             for (Type t : Type.values())
-                if (id == t.id)
+                if (ID == t.ID)
                     return t;
             return null;
+        }
+
+        public int getID() {
+            return ID;
         }
     }
 }

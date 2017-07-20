@@ -13,14 +13,12 @@ public class Space {
     private final int ID;
     private final String alias;
     private final String floor;
-    private final List<PersistentEntity> persistentEntities;
     private String site;
     private String building;
 
-    public Space(int ID, String alias, List<PersistentEntity> persistentEntities) {
+    public Space(int ID, String alias) {
         this.ID = ID;
         this.alias = alias;
-        this.persistentEntities = persistentEntities;
         String[] elms = alias.split("_");
         floor = elms[elms.length - 1];
         if (elms.length > 1)
@@ -32,15 +30,19 @@ public class Space {
                 site += elms[i] + "_" + site;
     }
 
-    public float[] getLineCoords() {
+    public List<PersistentEntity> getPersistentEntitiesFromDB() {
+        return SpaceDataSource.INSTANCE.getSpacePersistentEntities(ID);
+    }
+
+    public float[] getLineCoordsFromDB() {
         return SpaceDataSource.INSTANCE.getSpaceLines(ID);
     }
 
-    int getID() {
+    public int getID() {
         return ID;
     }
 
-    public List<PersistentEntity> getPersistentEntities() {
-        return persistentEntities;
+    public String getAlias() {
+        return alias;
     }
 }

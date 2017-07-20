@@ -1,6 +1,7 @@
-package net.orangevertex.observerdroid;
+package net.orangevertex.observerdroid.gl.drawable;
 
 import android.opengl.GLES20;
+import net.orangevertex.observerdroid.GLESRenderer;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -10,7 +11,7 @@ import java.nio.FloatBuffer;
  * Used to render a line strip that may updated
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-class GLESUpdatableLinestrip {
+public class GLESUpdatableLinestrip {
     private static final int COORDINATES_PER_VERTEX = 2;
     private static final int vertexStride = COORDINATES_PER_VERTEX * 4;
     private static final String vertexShaderCode =
@@ -34,11 +35,11 @@ class GLESUpdatableLinestrip {
     private int vertexCount;
     private FloatBuffer vertexBuffer;
 
-    GLESUpdatableLinestrip(float[] coordinates) {
+    public GLESUpdatableLinestrip(float[] coordinates) {
         updateCoords(coordinates);
-        int vertexShader = GLESRenderer.loadShader(GLES20.GL_VERTEX_SHADER,
+        int vertexShader = GLESDrawable.loadShader(GLES20.GL_VERTEX_SHADER,
                 vertexShaderCode);
-        int fragmentShader = GLESRenderer.loadShader(GLES20.GL_FRAGMENT_SHADER,
+        int fragmentShader = GLESDrawable.loadShader(GLES20.GL_FRAGMENT_SHADER,
                 fragmentShaderCode);
 
         mProgram = GLES20.glCreateProgram();
@@ -50,7 +51,7 @@ class GLESUpdatableLinestrip {
         mColorHandle = GLES20.glGetUniformLocation(mProgram, "vColor");
     }
 
-    void updateCoords(float[] coordinates) {
+    public void updateCoords(float[] coordinates) {
         vertexCount = coordinates.length / COORDINATES_PER_VERTEX;
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 coordinates.length * 4);
@@ -69,7 +70,7 @@ class GLESUpdatableLinestrip {
         draw(mvpMatrix, color);
     }
 
-    void draw(float[] mvpMatrix, float[] color) {
+    public void draw(float[] mvpMatrix, float[] color) {
         GLES20.glUseProgram(mProgram);
         GLES20.glUniformMatrix4fv(mMVPMatrixHandle, 1, false, mvpMatrix, 0);
         GLES20.glEnableVertexAttribArray(mPositionHandle);

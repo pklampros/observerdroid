@@ -4,10 +4,8 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.text.format.DateFormat;
 import android.util.SparseArray;
-import net.orangevertex.observerdroid.model.ActivitySnapshot;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.Space;
-import net.orangevertex.observerdroid.model.TraceSnapshot;
 
 import java.util.*;
 
@@ -18,6 +16,7 @@ import java.util.*;
 public class SnapshotDataSource {
     public static SnapshotDataSource INSTANCE;
     private SQLiteDatabase database;
+    private SparseArray<Snapshot> allSnapshots;
 
     private SnapshotDataSource(Database database) {
         this.database = database.getDatabase();
@@ -61,50 +60,103 @@ public class SnapshotDataSource {
         );
         cursor.close();
         Space space = SpaceDataSource.INSTANCE.getSpaceFromID(spaceID);
-        return new TraceSnapshot(snapshotID, space, day, round, startTimestamp, endTimestamp);
+        return new Snapshot(snapshotID, space, day, round, startTimestamp, endTimestamp);
     }
 
-    public Map<String, Map<String, Map<String, Integer>>> getSnapshotHierarchy() {
-        Map<String, Map<String, Map<String, Integer>>> hierarchy = new HashMap<>();
-        Cursor cursor = database.query(DatabaseStructure.Table.SNAPSHOTS.toString(),
-                DatabaseStructure.Table.SNAPSHOTS.getColumnStrings(),
-                "",
-                null,
-                null, null, null);
-        cursor.moveToFirst();
-        while (!cursor.isAfterLast()) {
-            Integer snapshotID = cursor.getInt(
-                    DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
-                            DatabaseStructure.Column.SNAPSHOTS_ID
-                    )
-            );
-            Integer spaceID = cursor.getInt(
-                    DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
-                            DatabaseStructure.Column.SNAPSHOTS_SPACE_ID
-                    )
-            );
-            Long startTimestamp = cursor.getLong(
-                    DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
-                            DatabaseStructure.Column.SNAPSHOTS_START_TIMESTAMP
-                    )
-            );
-            System.out.println(startTimestamp);
-            Calendar cal = Calendar.getInstance(Locale.ENGLISH);
-            cal.setTimeInMillis(startTimestamp);
-            String date = DateFormat.format("dd-MM-yyyy", cal).toString();
-            if (!hierarchy.containsKey(date))
-                hierarchy.put(date, new HashMap<String, Map<String, Integer>>());
-            String time = DateFormat.format("hh:mm", cal).toString();
-            Map<String, Map<String, Integer>> rounds = hierarchy.get(date);
-            if (!rounds.containsKey(time))
-                rounds.put(time, new HashMap<String, Integer>());
-            Map<String, Integer> spaces = rounds.get(time);
-            if (!spaces.containsKey(String.valueOf(spaceID)))
-                spaces.put(String.valueOf(spaceID), snapshotID);
-
-            cursor.moveToNext();
+    public SparseArray<Snapshot> getAllSnapshots() {
+        if (null == allSnapshots) {
+            allSnapshots = new SparseArray<>();
+            try (Cursor cursor = database.query(DatabaseStructure.Table.SNAPSHOTS.toString(),
+                    DatabaseStructure.Table.SNAPSHOTS.getColumnStrings(),
+                    "",
+                    null,
+                    null, null, null)) {
+                cursor.moveToFirst();
+                while (!cursor.isAfterLast()) {
+                    Integer snapshotID = cursor.getInt(
+                            DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                                    DatabaseStructure.Column.SNAPSHOTS_ID
+                            )
+                    );
+                    Integer spaceID = cursor.getInt(
+                            DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                                    DatabaseStructure.Column.SNAPSHOTS_SPACE_ID
+                            )
+                    );
+                    Integer day = cursor.getInt(
+                            DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                                    DatabaseStructure.Column.SNAPSHOTS_DAY_ID
+                            )
+                    );
+                    Integer round = cursor.getInt(
+                            DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                                    DatabaseStructure.Column.SNAPSHOTS_ROUND_ID
+                            )
+                    );
+                    Long startTimestamp = cursor.getLong(
+                            DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                                    DatabaseStructure.Column.SNAPSHOTS_START_TIMESTAMP
+                            )
+                    );
+                    Long endTimestamp = cursor.getLong(
+                            DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                                    DatabaseStructure.Column.SNAPSHOTS_END_TIMESTAMP
+                            )
+                    );
+                    Space space = SpaceDataSource.INSTANCE.getSpaceFromID(spaceID);
+                    allSnapshots.put(snapshotID, new Snapshot(snapshotID, space, day, round, startTimestamp, endTimestamp));
+                    cursor.moveToNext();
+                }
+                cursor.close();
+            }
         }
-        cursor.close();
+        return allSnapshots;
+    }
+
+    public Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> getSnapshotHierarchy() {
+        Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> hierarchy = new HashMap<>();
+        Map<String, Snapshot.Date> knownDates = new HashMap<>();
+        ;
+        Map<String, Snapshot.Round> knownRounds = new HashMap<>();
+        Calendar cal = Calendar.getInstance(Locale.ENGLISH);
+        for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {
+            Snapshot snapshot = getAllSnapshots().valueAt(i);
+
+            cal.setTimeInMillis(snapshot.getStartTimestamp());
+            String dateString = DateFormat.format("dd-MM-yyyy", cal).toString();
+            String roundString = DateFormat.format("hh:mm", cal).toString();
+
+
+            Snapshot.Date date;
+            if (!knownDates.containsKey(dateString)) {
+                date = snapshot.new Date();
+                knownDates.put(dateString, date);
+            } else {
+                date = knownDates.get(dateString);
+            }
+            if (!hierarchy.containsKey(date))
+                hierarchy.put(date, new HashMap<Snapshot.Round, Map<Space, Integer>>());
+
+
+            Map<Snapshot.Round, Map<Space, Integer>> rounds = hierarchy.get(date);
+
+
+            Snapshot.Round round;
+            if (!knownRounds.containsKey(roundString)) {
+                round = snapshot.new Round();
+                knownRounds.put(roundString, round);
+            } else {
+                round = knownRounds.get(roundString);
+            }
+            if (!rounds.containsKey(round))
+                rounds.put(round, new HashMap<Space, Integer>());
+
+            Map<Space, Integer> spaces = rounds.get(round);
+
+            Space space = snapshot.getSpace();
+            if (!spaces.containsKey(space))
+                spaces.put(space, snapshot.getID());
+        }
         return hierarchy;
     }
 }

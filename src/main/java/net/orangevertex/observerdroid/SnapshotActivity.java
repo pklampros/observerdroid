@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
@@ -19,8 +20,8 @@ public class SnapshotActivity extends Activity {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
         int snapshotID = intent.getIntExtra("snapshot_id", -1);
-        if (snapshotID == -1) throw new NullPointerException("ActivitySnapshot ID not given");
-        Snapshot currentSnapshot = SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID);
+        if (snapshotID == -1) throw new NullPointerException("GLESActivitySnapshot ID not given");
+        GLESTraceSnapshot currentSnapshot = new GLESTraceSnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
 
         getActionBar().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 

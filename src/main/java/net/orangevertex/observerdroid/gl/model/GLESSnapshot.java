@@ -1,0 +1,96 @@
+package net.orangevertex.observerdroid.gl.model;
+
+import android.opengl.GLES20;
+import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
+import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
+import net.orangevertex.observerdroid.model.ActiveEntity;
+import net.orangevertex.observerdroid.model.PersistentEntity;
+import net.orangevertex.observerdroid.model.Snapshot;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/**
+ * Created by Petros Koutsolampros on 20/07/2017.
+ * This class is intended as a wrapper to hold stuff from the snapshots
+ * when they are visible that are heavy to hold in the model
+ */
+public class GLESSnapshot {
+    private final Snapshot snapshot;
+    private final List<ActiveEntity> entities;
+    private final List<PersistentEntity> persistentEntities;
+    private GLESMultiLine spaceLines;
+    private GLESLowPolyDisk lowPolyDisk;
+
+    public GLESSnapshot(Snapshot snapshot) {
+        this.snapshot = snapshot;
+        entities = new CopyOnWriteArrayList<>();
+        persistentEntities = snapshot.getSpace().getPersistentEntitiesFromDB();
+    }
+
+    public void initGL() {
+        spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
+        lowPolyDisk = new GLESLowPolyDisk();
+    }
+
+    public Snapshot getSnapshot() {
+        return snapshot;
+    }
+
+    protected void addEntities(List<? extends ActiveEntity> newEntities) {
+        entities.addAll(newEntities);
+    }
+
+    protected void addEntity(ActiveEntity newEntity) {
+        entities.add(newEntity);
+    }
+
+    protected List<ActiveEntity> getEntities() {
+        return entities;
+    }
+
+    public PersistentEntity getPersistentEntityAt(float x, float y) {
+        PersistentEntity requestedEntity = null;
+        for (PersistentEntity ae : persistentEntities) {
+            if (ae.isAtPoint(x, y)) {
+                requestedEntity = ae;
+                break;
+            }
+        }
+        return requestedEntity;
+    }
+
+    public ActiveEntity getEntityAt(float x, float y) {
+        ActiveEntity requestedEntity = getPersistentEntityAt(x, y);
+        for (ActiveEntity ae : entities) {
+            if (ae.isAtPoint(x, y)) {
+                requestedEntity = ae;
+                break;
+            }
+        }
+        return requestedEntity;
+    }
+
+    public boolean actionUp() {
+        return false;
+    }
+
+    public boolean actionMove(float x, float y) {
+        return false;
+    }
+
+    public boolean actionDown(float x, float y, int pointerCount) {
+        return false;
+    }
+
+    public void draw(float[] mMVPMatrix) {
+        spaceLines.draw(mMVPMatrix);
+
+        for (PersistentEntity persistentEntity : persistentEntities) {
+            lowPolyDisk.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
+        }
+        for (ActiveEntity entity : entities) {
+            lowPolyDisk.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+        }
+    }
+}

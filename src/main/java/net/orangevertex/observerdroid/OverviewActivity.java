@@ -1,14 +1,18 @@
 package net.orangevertex.observerdroid;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
+import android.widget.TextView;
+import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.Space;
 import net.orangevertex.observerdroid.model.datasource.*;
 
 import java.io.File;
@@ -16,13 +20,13 @@ import java.util.ArrayList;
 import java.util.Map;
 
 public class OverviewActivity extends Activity {
-    File localDirectory;
+    private File localDirectory;
 
-    ArrayAdapter<String> dayAdapter;
-    ArrayAdapter<String> roundAdapter;
-    ArrayAdapter<String> spaceAdapter;
-    Map<String, Map<String, Integer>> visibleRoundHierarchy;
-    Map<String, Integer> visibleSpaceHierarchy;
+    private ArrayAdapter<Snapshot.Date> dayAdapter;
+    private ArrayAdapter<Snapshot.Round> roundAdapter;
+    private ArrayAdapter<Space> spaceAdapter;
+    private Map<Snapshot.Round, Map<Space, Integer>> visibleRoundHierarchy;
+    private Map<Space, Integer> visibleSpaceHierarchy;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,77 +41,20 @@ public class OverviewActivity extends Activity {
         // Initialise database and data sources
         Database.createInstance(this);
         Database.INSTANCE.open();
-        ActiveEntityDataSource.createInstance(Database.INSTANCE);
-        SnapshotDataSource.createInstance(Database.INSTANCE);
         SpaceDataSource.createInstance(Database.INSTANCE);
+        SnapshotDataSource.createInstance(Database.INSTANCE);
         TraceDataSource.createInstance(Database.INSTANCE);
+        ActiveEntityDataSource.createInstance(Database.INSTANCE);
 
         // Restore local file if it exists
         restoreLocalFileIfExists();
 
-
-        ArrayList<String> dayItems = new ArrayList<>();
-        dayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1,
-                dayItems);
-        ListView dayListView = (ListView) findViewById(R.id.day_list);
-        dayListView.setAdapter(dayAdapter);
-
-        ArrayList<String> roundItems = new ArrayList<>();
-        roundAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1,
-                roundItems);
-        ListView roundListView = (ListView) findViewById(R.id.round_list);
-        roundListView.setAdapter(roundAdapter);
-
-        ArrayList<String> spaceItems = new ArrayList<>();
-        spaceAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1,
-                spaceItems);
-        ListView spaceListView = (ListView) findViewById(R.id.space_list);
-        spaceListView.setAdapter(spaceAdapter);
-
-        final Map<String, Map<String, Map<String, Integer>>> snapshotHierarchy =
-                SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
-        for (String date : snapshotHierarchy.keySet()) {
-            dayAdapter.add(date);
-        }
-        dayListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
-                String item = (String) adapter.getItemAtPosition(position);
-                roundAdapter.clear();
-                visibleRoundHierarchy = snapshotHierarchy.get(item);
-                for (String round : visibleRoundHierarchy.keySet()) {
-                    roundAdapter.add(round);
-                }
-            }
-        });
-
-        roundListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
-                String item = (String) adapter.getItemAtPosition(position);
-                spaceAdapter.clear();
-                visibleSpaceHierarchy = visibleRoundHierarchy.get(item);
-                for (String space : visibleSpaceHierarchy.keySet()) {
-                    spaceAdapter.add(space);
-                }
-            }
-        });
-        final Context context = this;
-        spaceListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            @Override
-            public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
-                String item = (String) adapter.getItemAtPosition(position);
-                switchToSnapshot(visibleSpaceHierarchy.get(item));
-            }
-        });
+        generateListItems();
     }
 
     public void switchToSnapshot(int snapshotID) {
         Intent intent = new Intent(this, SnapshotActivity.class);
-        intent.putExtra("snapshot_id", 82);
+        intent.putExtra("snapshot_id", snapshotID);
         startActivity(intent);
     }
 
@@ -128,5 +75,97 @@ public class OverviewActivity extends Activity {
     protected void onPause() {
         //Database.INSTANCE.close();
         super.onPause();
+    }
+
+    void generateListItems() {
+        ArrayList<Snapshot.Date> dayItems = new ArrayList<>();
+        dayAdapter = new ArrayAdapter<Snapshot.Date>(this,
+                android.R.layout.simple_list_item_1,
+                dayItems) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                Snapshot.Date date = getItem(position);
+                if (convertView == null) {
+                    convertView = LayoutInflater.from(getContext()).inflate(R.layout.snapshot_selection, parent, false);
+                }
+                TextView selection = (TextView) convertView.findViewById(R.id.selection);
+                selection.setText(date.getGUIString());
+                return convertView;
+            }
+        };
+        ListView dayListView = (ListView) findViewById(R.id.day_list);
+        dayListView.setAdapter(dayAdapter);
+
+        ArrayList<Snapshot.Round> roundItems = new ArrayList<>();
+        roundAdapter = new ArrayAdapter<Snapshot.Round>(this,
+                android.R.layout.simple_list_item_1,
+                roundItems) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                Snapshot.Round round = getItem(position);
+                if (convertView == null) {
+                    convertView = LayoutInflater.from(getContext()).inflate(R.layout.snapshot_selection, parent, false);
+                }
+                TextView selection = (TextView) convertView.findViewById(R.id.selection);
+                selection.setText(round.getGUIString());
+                return convertView;
+            }
+        };
+        ListView roundListView = (ListView) findViewById(R.id.round_list);
+        roundListView.setAdapter(roundAdapter);
+
+        ArrayList<Space> spaceItems = new ArrayList<>();
+        spaceAdapter = new ArrayAdapter<Space>(this,
+                android.R.layout.simple_list_item_1,
+                spaceItems) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                Space space = getItem(position);
+                if (convertView == null) {
+                    convertView = LayoutInflater.from(getContext()).inflate(R.layout.snapshot_selection, parent, false);
+                }
+                TextView selection = (TextView) convertView.findViewById(R.id.selection);
+                selection.setText(space.getAlias());
+                return convertView;
+            }
+        };
+        ListView spaceListView = (ListView) findViewById(R.id.space_list);
+        spaceListView.setAdapter(spaceAdapter);
+
+        final Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> snapshotHierarchy =
+                SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
+        for (Snapshot.Date date : snapshotHierarchy.keySet()) {
+            dayAdapter.add(date);
+        }
+        dayListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
+                Snapshot.Date item = (Snapshot.Date) adapter.getItemAtPosition(position);
+                roundAdapter.clear();
+                visibleRoundHierarchy = snapshotHierarchy.get(item);
+                for (Snapshot.Round round : visibleRoundHierarchy.keySet()) {
+                    roundAdapter.add(round);
+                }
+            }
+        });
+
+        roundListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
+                Snapshot.Round item = (Snapshot.Round) adapter.getItemAtPosition(position);
+                spaceAdapter.clear();
+                visibleSpaceHierarchy = visibleRoundHierarchy.get(item);
+                for (Space space : visibleSpaceHierarchy.keySet()) {
+                    spaceAdapter.add(space);
+                }
+            }
+        });
+        spaceListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
+                Space item = (Space) adapter.getItemAtPosition(position);
+                switchToSnapshot(visibleSpaceHierarchy.get(item));
+            }
+        });
     }
 }

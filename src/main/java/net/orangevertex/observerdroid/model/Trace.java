@@ -47,8 +47,8 @@ public class Trace extends ActiveEntity {
 
     public static Trace createWithStartingPosition(int ID, float x, float y) {
         Trace trace = new Trace(ID);
-        trace.x = x;
-        trace.y = y;
+        trace.setX(x);
+        trace.setY(y);
         return trace;
     }
 

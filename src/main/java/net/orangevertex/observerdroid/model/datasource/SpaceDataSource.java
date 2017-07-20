@@ -2,11 +2,14 @@ package net.orangevertex.observerdroid.model.datasource;
 
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.Space;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Fetches space-related data from the database
@@ -15,6 +18,7 @@ import java.util.List;
 public class SpaceDataSource {
     public static SpaceDataSource INSTANCE;
     private SQLiteDatabase database;
+    private SparseArray<Space> allSpaces;
 
     private SpaceDataSource(Database database) {
         this.database = database.getDatabase();
@@ -24,21 +28,40 @@ public class SpaceDataSource {
         if (null == INSTANCE) INSTANCE = new SpaceDataSource(database);
     }
 
-    Space getSpaceFromID(Integer spaceID) {
-        Cursor cursor = database.query(DatabaseStructure.Table.SPACES.toString(),
-                DatabaseStructure.Table.SPACES.getColumnStrings(),
-                DatabaseStructure.Column.SPACES_ID.toString() + " = " + spaceID,
-                null,
-                null, null, null);
-        cursor.moveToFirst();
-        String alias = cursor.getString(
-                DatabaseStructure.Table.SPACES.getColumnIndex(
-                        DatabaseStructure.Column.SPACES_ALIAS
-                )
-        );
-        cursor.close();
+    public Space getSpaceFromID(int spaceID) {
+        return getAllSpaces().get(spaceID);
+    }
+
+    public SparseArray<Space> getAllSpaces() {
+        if (null == allSpaces) {
+            allSpaces = new SparseArray<>();
+            Cursor cursor = database.query(DatabaseStructure.Table.SPACES.toString(),
+                    DatabaseStructure.Table.SPACES.getColumnStrings(), "",
+                    null,
+                    null, null, null);
+            cursor.moveToFirst();
+            while (!cursor.isAfterLast()) {
+                int spaceID = cursor.getInt(
+                        DatabaseStructure.Table.SPACES.getColumnIndex(
+                                DatabaseStructure.Column.SPACES_ID
+                        )
+                );
+                String alias = cursor.getString(
+                        DatabaseStructure.Table.SPACES.getColumnIndex(
+                                DatabaseStructure.Column.SPACES_ALIAS
+                        )
+                );
+                allSpaces.put(spaceID, new Space(spaceID, alias));
+                cursor.moveToNext();
+            }
+            cursor.close();
+        }
+        return allSpaces;
+    }
+
+    public List<PersistentEntity> getSpacePersistentEntities(int spaceID) {
         List<PersistentEntity> persistentEntities = new ArrayList<>();
-        cursor = database.query(DatabaseStructure.Table.PERSISTENT_ENTITIES.toString(),
+        Cursor cursor = database.query(DatabaseStructure.Table.PERSISTENT_ENTITIES.toString(),
                 DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnStrings(),
                 DatabaseStructure.Column.PERSISTENT_ENTITIES_SPACE_ID.toString()
                         + " = " + spaceID,
@@ -60,10 +83,10 @@ public class SpaceDataSource {
             cursor.moveToNext();
         }
         cursor.close();
-        return new Space(spaceID, alias, persistentEntities);
+        return persistentEntities;
     }
 
-    public float[] getSpaceLines(Integer spaceID) {
+    public float[] getSpaceLines(int spaceID) {
         Cursor cursor = Database.INSTANCE
                 .getDatabase().rawQuery("SELECT line_string_id, idx, pos_x, pos_y" +
                                 " FROM line_string_vertices" +

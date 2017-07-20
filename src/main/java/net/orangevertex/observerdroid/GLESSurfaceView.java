@@ -6,7 +6,7 @@ import android.opengl.GLSurfaceView;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
-import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 
 /**
  * Provides an OpenGL ES view to render a scene on
@@ -18,9 +18,9 @@ public class GLESSurfaceView extends GLSurfaceView {
     private PointF prevMidPointerPos;
     private boolean were2PointersDown = false;
     private float mPrevious2PointerDistance;
-    private Snapshot snapshot;
+    private GLESSnapshot snapshot;
 
-    GLESSurfaceView(Context context, Snapshot snapshot) {
+    GLESSurfaceView(Context context, GLESSnapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
         mRenderer = new GLESRenderer(snapshot);

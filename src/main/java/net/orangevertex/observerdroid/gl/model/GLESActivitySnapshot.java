@@ -1,7 +1,10 @@
-package net.orangevertex.observerdroid.model;
+package net.orangevertex.observerdroid.gl.model;
 
 
 import android.util.SparseArray;
+import net.orangevertex.observerdroid.model.ActiveEntity;
+import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.Space;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
 import java.util.*;
@@ -11,18 +14,19 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * An activity snapshot is a snapshot that contains observations of activities (sitting, standing, walking, interacting) for a specific day/time/floor
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class ActivitySnapshot extends Snapshot {
+public class GLESActivitySnapshot extends GLESSnapshot {
     private final SparseArray<List<ActiveEntity>> interactions;
     Date startDate;
 
-    public ActivitySnapshot(int idInDB, Space space, int day, int round, long startTimestamp, long endTimestamp) {
-        super(idInDB, space, day, round, startTimestamp, endTimestamp);
+    public GLESActivitySnapshot(Snapshot snapshot) {
+        super(snapshot);
         interactions = new SparseArray<>();
     }
 
     ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntity.Type type) {
-        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.id, state, 0, -1, 0, getID(), getSpace().getID());
-        entities.add(activeEntity);
+        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.getID(), state, 0, -1, 0, getSnapshot().getID(),
+                getSnapshot().getSpace().getID());
+        super.addEntity(activeEntity);
         return activeEntity;
     }
 
@@ -57,9 +61,6 @@ public class ActivitySnapshot extends Snapshot {
         interactions.remove(id);
     }
 
-    List<ActiveEntity> getEntities() {
-        return entities;
-    }
 
     SparseArray<List<ActiveEntity>> getInteractions() {
         return interactions;

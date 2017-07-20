@@ -1,6 +1,8 @@
 package net.orangevertex.observerdroid.model;
 
-import java.util.List;
+import android.text.format.DateFormat;
+
+import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -8,21 +10,19 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * A snapshot is a collection of observations
  */
 public class Snapshot {
-    public final List<ActiveEntity> entities;
     private final int ID;
     private final Space space;
     private final int day;
     private final int round;
     private final long startTimestamp, endTimestamp;
 
-    Snapshot(int ID, Space space, int day, int round, long startTimestamp, long endTimestamp) {
+    public Snapshot(int ID, Space space, int day, int round, long startTimestamp, long endTimestamp) {
         this.ID = ID;
         this.space = space;
         this.day = day;
         this.round = round;
         this.startTimestamp = startTimestamp;
         this.endTimestamp = endTimestamp;
-        entities = new CopyOnWriteArrayList<>();
     }
 
     public Space getSpace() {
@@ -33,44 +33,49 @@ public class Snapshot {
         return ID;
     }
 
-    public PersistentEntity getPersistentEntityAt(float x, float y) {
-        PersistentEntity requestedEntity = null;
-        for (PersistentEntity ae : getSpace().getPersistentEntities()) {
-            if (ae.isAtPoint(x, y)) {
-                requestedEntity = ae;
-                break;
-            }
-        }
-        return requestedEntity;
-    }
-
-    public ActiveEntity getEntityAt(float x, float y) {
-        ActiveEntity requestedEntity = getPersistentEntityAt(x, y);
-        for (ActiveEntity ae : entities) {
-            if (ae.isAtPoint(x, y)) {
-                requestedEntity = ae;
-                break;
-            }
-        }
-        return requestedEntity;
-    }
-
-    public boolean actionUp() {
-        return false;
-    }
-
-    public boolean actionMove(float x, float y) {
-        return false;
-    }
-
-    public boolean actionDown(float x, float y, int pointerCount) {
-        return false;
+    public long getStartTimestamp() {
+        return startTimestamp;
     }
 
     public class Date {
         Snapshot snapshot;
+
+        public Date() {
+            this.snapshot = Snapshot.this;
+        }
+
+        public String getGUIString() {
+            Calendar cal = Calendar.getInstance(Locale.ENGLISH);
+            cal.setTimeInMillis(snapshot.startTimestamp);
+            return DateFormat.format("dd-MM-yyyy", cal).toString();
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof Date))
+                return false;
+            return ((Date) o).getGUIString().equals(getGUIString());
+        }
     }
+
     public class Round {
         Snapshot snapshot;
+
+        public Round() {
+            this.snapshot = Snapshot.this;
+        }
+
+        public String getGUIString() {
+            Calendar cal = Calendar.getInstance(Locale.ENGLISH);
+            cal.setTimeInMillis(snapshot.startTimestamp);
+            return DateFormat.format("hh:mm", cal).toString();
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (!(o instanceof Round))
+                return false;
+            return ((Round) o).getGUIString().equals(getGUIString());
+        }
     }
 }

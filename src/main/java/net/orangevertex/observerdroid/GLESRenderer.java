@@ -3,14 +3,11 @@ package net.orangevertex.observerdroid;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
-import net.orangevertex.observerdroid.model.*;
+import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 import net.orangevertex.observerdroid.model.datasource.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * Main renderer for rendering snapshots in OpenGL
@@ -20,16 +17,12 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
-    private final Map<Trace, GLESUpdatableLinestrip> movableEntityPaths = new HashMap<>();
     float mouseX, mouseY;
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
-    private GLESMultiLine mSquare;
-    private GLESLowPolyDisk octa;
-    private Snapshot snapshot;
-    private List<PersistentEntity> persistentEntities;
+    private GLESSnapshot snapshot;
 
-    GLESRenderer(Snapshot snapshot) {
+    GLESRenderer(GLESSnapshot snapshot) {
         this.snapshot = snapshot;
     }
 
@@ -37,57 +30,19 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         // dummy constructor
     }
 
-    static int loadShader(int type, String shaderCode) {
-
-        // create a vertex shader type (GLES20.GL_VERTEX_SHADER)
-        // or a fragment shader type (GLES20.GL_FRAGMENT_SHADER)
-        int shader = GLES20.glCreateShader(type);
-
-        // add the source code to the shader and compile it
-        GLES20.glShaderSource(shader, shaderCode);
-        GLES20.glCompileShader(shader);
-
-        return shader;
-    }
-
     @Override
     public void onSurfaceCreated(GL10 unused, EGLConfig config) {
         // Set the background frame color
         GLES20.glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
         Database.INSTANCE.open();
-        mSquare = new GLESMultiLine(snapshot.getSpace().getLineCoords(), GLES20.GL_LINES);
-
-        persistentEntities = snapshot.getSpace().getPersistentEntities();
-        octa = new GLESLowPolyDisk();
+        snapshot.initGL();
         GLES20.glLineWidth(2);
     }
 
     @Override
     public void onDrawFrame(GL10 unused) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
-
-        for (PersistentEntity persistentEntity : persistentEntities) {
-            octa.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
-        }
-        for (ActiveEntity entity : snapshot.entities) {
-            octa.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
-        }
-        if (snapshot instanceof TraceSnapshot) {
-            TraceSnapshot traceSnapshot = (TraceSnapshot) snapshot;
-            for (ActiveEntity entity : traceSnapshot.entities) {
-                Trace trace = (Trace) entity;
-                if (!trace.isPathValid()) continue;
-                GLESUpdatableLinestrip lineStrip = movableEntityPaths.get(trace);
-                if (null == lineStrip) {
-                    lineStrip = new GLESUpdatableLinestrip(trace.getPathAsFloatArray());
-                    movableEntityPaths.put(trace, lineStrip);
-                } else if (trace.hasChanged())
-                    lineStrip.updateCoords(trace.getPathAsFloatArray());
-                lineStrip.draw(mMVPMatrix, trace.colour);
-            }
-        }
-//        octa.draw(mMVPMatrix, new float[]{mouseX, mouseY});
-        mSquare.draw(mMVPMatrix);
+        snapshot.draw(mMVPMatrix);
     }
 
     @Override
