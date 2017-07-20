@@ -8,6 +8,9 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Provides an OpenGL ES view to render a scene on
  * Created by Petros Koutsolampros on 16/02/2017.
@@ -15,6 +18,7 @@ import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
+    private boolean ignoreFingerTouch = false;
     private PointF prevMidPointerPos;
     private boolean were2PointersDown = false;
     private float mPrevious2PointerDistance;
@@ -34,18 +38,27 @@ public class GLESSurfaceView extends GLSurfaceView {
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         int pointerCount = e.getPointerCount();
+        List<Integer> validPointers = new ArrayList<>();
+        for (int i = 0; i < pointerCount; i++) {
+            if (ignoreFingerTouch &&
+                    e.getToolType(i) == MotionEvent.TOOL_TYPE_FINGER) {
+                continue;
+            }
+            validPointers.add(i);
+        }
+        if (validPointers.size() == 0) return false;
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_MOVE:
-                if (pointerCount == 1) {
-                    float x = e.getX();
-                    float y = e.getY();
+                if (validPointers.size() == 1) {
+                    float x = e.getX(validPointers.get(0));
+                    float y = e.getY(validPointers.get(0));
                     float[] worldXY = mRenderer.getOrthographicTouch(x, y);
                     snapshot.actionMove(worldXY[0], worldXY[1]);
-                } else if (pointerCount == 2) {
-                    float x1 = e.getX(0);
-                    float y1 = e.getY(0);
-                    float x2 = e.getX(1);
-                    float y2 = e.getY(1);
+                } else if (validPointers.size() == 2) {
+                    float x1 = e.getX(validPointers.get(0));
+                    float y1 = e.getY(validPointers.get(0));
+                    float x2 = e.getX(validPointers.get(1));
+                    float y2 = e.getY(validPointers.get(1));
 
                     float x = (x1 + x2) * 0.5f;
                     float y = (y1 + y2) * 0.5f;
@@ -69,12 +82,12 @@ public class GLESSurfaceView extends GLSurfaceView {
                 break;
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN:
-                float x = e.getX();
-                float y = e.getY();
+                float x = e.getX(validPointers.get(0));
+                float y = e.getY(validPointers.get(0));
                 final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
                 mRenderer.mouseX = worldXY[0];
                 mRenderer.mouseY = worldXY[1];
-                snapshot.actionDown(worldXY[0], worldXY[1], pointerCount);
+                snapshot.actionDown(worldXY[0], worldXY[1], validPointers.size());
                 break;
             case MotionEvent.ACTION_POINTER_UP:
                 were2PointersDown = false;
