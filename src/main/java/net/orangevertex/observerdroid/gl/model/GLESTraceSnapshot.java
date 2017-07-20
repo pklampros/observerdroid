@@ -40,6 +40,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     public boolean actionUp() {
         if (null != newMovableEntityThread) newMovableEntityThread.interrupt();
         currentPathEntity = null;
+        unsetTapped();
         return true;
     }
 
@@ -63,9 +64,9 @@ public class GLESTraceSnapshot extends GLESSnapshot {
 
     @Override
     public boolean actionDown(final float x, final float y, int pointerCount) {
-        final ActiveEntity tapped = getEntityAt(x, y);
+        setTapped(getEntityAt(x, y));
+
         newEntityXY = new PointF(x, y);
-        System.err.print((null != newMovableEntityThread) + " " + (null != newMovableEntityThread && newMovableEntityThread.isAlive()) + " " + (pointerCount == 2) + " " + (prevPointerCount == 1));
         if (null != newMovableEntityThread && newMovableEntityThread.isAlive()) {
             if (pointerCount == 2 && prevPointerCount == 1) {
                 newMovableEntityThread.interrupt();
@@ -80,11 +81,13 @@ public class GLESTraceSnapshot extends GLESSnapshot {
                         newEntityXY = null;
                         return;
                     }
-                    if (null != tapped) {
-                        if (tapped instanceof Trace) {
-                            currentPathEntity = (Trace) tapped;
+                    if (null != getTapped()) {
+                        if (getTapped() instanceof Trace) {
+                            currentPathEntity = (Trace) getTapped();
+                            unsetTapped();
                         } else {
-                            currentPathEntity = TraceDataSource.INSTANCE.createTrace(tapped.getX(), tapped.getY(), 0, getSnapshot().getID());
+                            currentPathEntity = TraceDataSource.INSTANCE.createTrace(getTapped().getX(), getTapped().getY(), 0, getSnapshot().getID());
+                            unsetTapped();
                             addEntity(currentPathEntity);
                         }
                         newEntityXY = null;

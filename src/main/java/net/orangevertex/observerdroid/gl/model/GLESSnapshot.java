@@ -2,6 +2,7 @@ package net.orangevertex.observerdroid.gl.model;
 
 import android.opengl.GLES20;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
+import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
 import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.PersistentEntity;
@@ -21,6 +22,8 @@ public class GLESSnapshot {
     private final List<PersistentEntity> persistentEntities;
     private GLESMultiLine spaceLines;
     private GLESLowPolyDisk lowPolyDisk;
+    private GLESLowPolyTorus lowPolyTorus;
+    private ActiveEntity tapped;
 
     public GLESSnapshot(Snapshot snapshot) {
         this.snapshot = snapshot;
@@ -31,6 +34,7 @@ public class GLESSnapshot {
     public void initGL() {
         spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
         lowPolyDisk = new GLESLowPolyDisk();
+        lowPolyTorus = new GLESLowPolyTorus();
     }
 
     public Snapshot getSnapshot() {
@@ -88,9 +92,27 @@ public class GLESSnapshot {
 
         for (PersistentEntity persistentEntity : persistentEntities) {
             lowPolyDisk.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
+            if (tapped == persistentEntity) {
+                lowPolyTorus.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
+            }
         }
         for (ActiveEntity entity : entities) {
             lowPolyDisk.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+            if (tapped == entity) {
+                lowPolyTorus.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+            }
         }
+    }
+
+    public void unsetTapped() {
+        this.tapped = null;
+    }
+
+    public ActiveEntity getTapped() {
+        return tapped;
+    }
+
+    public void setTapped(ActiveEntity tapped) {
+        this.tapped = tapped;
     }
 }

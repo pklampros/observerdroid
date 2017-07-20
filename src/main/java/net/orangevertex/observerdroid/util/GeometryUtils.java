@@ -19,4 +19,26 @@ public class GeometryUtils {
         }
         return vertices;
     }
+
+    public static float[] generateTorusStrip(float radius1, float radius2, int sides, boolean close, boolean includeZ) {
+
+        int dimensions = includeZ ? 3 : 2;
+        float[] vertices = new float[sides * 2 * dimensions + 2 * dimensions + (close ? dimensions : 0)];
+        float angle = 2 * (float) Math.PI / (float) sides;
+        for (int i = 0; i < sides; i++) {
+            vertices[i * 2 * dimensions] = radius1 * (float) Math.sin(angle * i);
+            vertices[i * 2 * dimensions + 1] = radius1 * (float) Math.cos(angle * i);
+            vertices[i * 2 * dimensions + dimensions] = radius2 * (float) Math.sin(angle * i);
+            vertices[i * 2 * dimensions + dimensions + 1] = radius2 * (float) Math.cos(angle * i);
+        }
+        vertices[sides * 2 * dimensions] = radius1 * (float) Math.sin(0);
+        vertices[sides * 2 * dimensions + 1] = radius1 * (float) Math.cos(0);
+        vertices[sides * 2 * dimensions + dimensions] = radius2 * (float) Math.sin(0);
+        vertices[sides * 2 * dimensions + dimensions + 1] = radius2 * (float) Math.cos(0);
+        if (close) {
+            vertices[sides * 2 * dimensions] = radius1 * (float) Math.sin(0);
+            vertices[sides * 2 * dimensions + 1] = radius1 * (float) Math.cos(0);
+        }
+        return vertices;
+    }
 }
