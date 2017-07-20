@@ -13,12 +13,15 @@ public class Snapshot {
     private final Space space;
     private final int day;
     private final int round;
+    private final long startTimestamp, endTimestamp;
 
-    Snapshot(int ID, Space space, int day, int round) {
+    Snapshot(int ID, Space space, int day, int round, long startTimestamp, long endTimestamp) {
         this.ID = ID;
         this.space = space;
         this.day = day;
         this.round = round;
+        this.startTimestamp = startTimestamp;
+        this.endTimestamp = endTimestamp;
         entities = new CopyOnWriteArrayList<>();
     }
 
@@ -62,5 +65,12 @@ public class Snapshot {
 
     public boolean actionDown(float x, float y, int pointerCount) {
         return false;
+    }
+
+    public class Date {
+        Snapshot snapshot;
+    }
+    public class Round {
+        Snapshot snapshot;
     }
 }

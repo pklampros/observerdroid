@@ -100,14 +100,12 @@ public class OverviewActivity extends Activity {
             @Override
             public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
                 String item = (String) adapter.getItemAtPosition(position);
-                Intent intent = new Intent(context, SnapshotActivity.class);
-                intent.putExtra("snapshot_id", visibleSpaceHierarchy.get(item));
-                startActivity(intent);
+                switchToSnapshot(visibleSpaceHierarchy.get(item));
             }
         });
     }
 
-    public void sendMessage(View view) {
+    public void switchToSnapshot(int snapshotID) {
         Intent intent = new Intent(this, SnapshotActivity.class);
         intent.putExtra("snapshot_id", 82);
         startActivity(intent);

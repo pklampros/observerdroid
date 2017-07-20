@@ -21,8 +21,8 @@ public class TraceSnapshot extends Snapshot {
     private PointF newEntityXY;
 
 
-    public TraceSnapshot(int idInDB, Space space, int day, int round) {
-        super(idInDB, space, day, round);
+    public TraceSnapshot(int idInDB, Space space, int day, int round, long startTimestamp, long endTimestamp) {
+        super(idInDB, space, day, round, startTimestamp, endTimestamp);
         java.util.List<Trace> existingTraces = TraceDataSource.INSTANCE.getTracesForSnapshot(idInDB);
         entities.addAll(existingTraces);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.touchFactor * minRecordDistanceMultiplier;

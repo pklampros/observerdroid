@@ -15,8 +15,8 @@ public class ActivitySnapshot extends Snapshot {
     private final SparseArray<List<ActiveEntity>> interactions;
     Date startDate;
 
-    public ActivitySnapshot(int idInDB, Space space, int day, int round) {
-        super(idInDB, space, day, round);
+    public ActivitySnapshot(int idInDB, Space space, int day, int round, long startTimestamp, long endTimestamp) {
+        super(idInDB, space, day, round, startTimestamp, endTimestamp);
         interactions = new SparseArray<>();
     }
 

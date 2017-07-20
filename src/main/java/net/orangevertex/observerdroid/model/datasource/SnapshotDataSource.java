@@ -49,9 +49,19 @@ public class SnapshotDataSource {
                         DatabaseStructure.Column.SNAPSHOTS_ROUND_ID
                 )
         );
+        Integer startTimestamp = cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOTS_START_TIMESTAMP
+                )
+        );
+        Integer endTimestamp = cursor.getInt(
+                DatabaseStructure.Table.SNAPSHOTS.getColumnIndex(
+                        DatabaseStructure.Column.SNAPSHOTS_END_TIMESTAMP
+                )
+        );
         cursor.close();
         Space space = SpaceDataSource.INSTANCE.getSpaceFromID(spaceID);
-        return new TraceSnapshot(snapshotID, space, day, round);
+        return new TraceSnapshot(snapshotID, space, day, round, startTimestamp, endTimestamp);
     }
 
     public Map<String, Map<String, Map<String, Integer>>> getSnapshotHierarchy() {
@@ -82,14 +92,14 @@ public class SnapshotDataSource {
             Calendar cal = Calendar.getInstance(Locale.ENGLISH);
             cal.setTimeInMillis(startTimestamp);
             String date = DateFormat.format("dd-MM-yyyy", cal).toString();
-            if(!hierarchy.containsKey(date))
+            if (!hierarchy.containsKey(date))
                 hierarchy.put(date, new HashMap<String, Map<String, Integer>>());
             String time = DateFormat.format("hh:mm", cal).toString();
             Map<String, Map<String, Integer>> rounds = hierarchy.get(date);
-            if(!rounds.containsKey(time))
+            if (!rounds.containsKey(time))
                 rounds.put(time, new HashMap<String, Integer>());
             Map<String, Integer> spaces = rounds.get(time);
-            if(!spaces.containsKey(String.valueOf(spaceID)))
+            if (!spaces.containsKey(String.valueOf(spaceID)))
                 spaces.put(String.valueOf(spaceID), snapshotID);
 
             cursor.moveToNext();
