@@ -70,7 +70,8 @@ public class SnapshotDataSource {
                     DatabaseStructure.Table.SNAPSHOTS.getColumnStrings(),
                     "",
                     null,
-                    null, null, null)) {
+                    null, null,
+                    DatabaseStructure.Column.SNAPSHOTS_START_TIMESTAMP.toString() + "," + DatabaseStructure.Column.SNAPSHOTS_SPACE_ID.toString())) {
                 cursor.moveToFirst();
                 while (!cursor.isAfterLast()) {
                     Integer snapshotID = cursor.getInt(

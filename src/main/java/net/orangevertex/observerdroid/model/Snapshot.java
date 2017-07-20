@@ -10,6 +10,18 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * A snapshot is a collection of observations
  */
 public class Snapshot {
+    public static Comparator<Round> roundComparator = new Comparator<Round>() {
+        @Override
+        public int compare(Round item1, Round item2) {
+            return (int) (item1.snapshot.startTimestamp - item2.snapshot.startTimestamp);
+        }
+    };
+    public static Comparator<Date> dateComparator = new Comparator<Date>() {
+        @Override
+        public int compare(Date item1, Date item2) {
+            return (int) (item1.snapshot.startTimestamp - item2.snapshot.startTimestamp);
+        }
+    };
     private final int ID;
     private final Space space;
     private final int day;
@@ -56,6 +68,7 @@ public class Snapshot {
                 return false;
             return ((Date) o).getGUIString().equals(getGUIString());
         }
+
     }
 
     public class Round {

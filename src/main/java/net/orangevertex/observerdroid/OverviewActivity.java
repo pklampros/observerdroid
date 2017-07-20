@@ -137,6 +137,7 @@ public class OverviewActivity extends Activity {
         for (Snapshot.Date date : snapshotHierarchy.keySet()) {
             dayAdapter.add(date);
         }
+        dayAdapter.sort(Snapshot.dateComparator);
         dayListView.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
@@ -146,6 +147,7 @@ public class OverviewActivity extends Activity {
                 for (Snapshot.Round round : visibleRoundHierarchy.keySet()) {
                     roundAdapter.add(round);
                 }
+                roundAdapter.sort(Snapshot.roundComparator);
             }
         });
 
@@ -167,5 +169,6 @@ public class OverviewActivity extends Activity {
                 switchToSnapshot(visibleSpaceHierarchy.get(item));
             }
         });
+
     }
 }
