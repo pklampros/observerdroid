@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Window;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
@@ -23,10 +24,10 @@ public class SnapshotActivity extends Activity {
         if (snapshotID == -1) throw new NullPointerException("GLESActivitySnapshot ID not given");
         GLESTraceSnapshot currentSnapshot = new GLESTraceSnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
 
+        getWindow().requestFeature(Window.FEATURE_ACTION_BAR_OVERLAY);
         getActionBar().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        getActionBar().setStackedBackgroundDrawable(new ColorDrawable(Color.parseColor("#550000ff")));
 
-        // Create a GLSurfaceView instance and set it
-        // as the ContentView for this Activity.
         GLESSurfaceView mGLView = new GLESSurfaceView(this, currentSnapshot);
         setContentView(mGLView);
     }
