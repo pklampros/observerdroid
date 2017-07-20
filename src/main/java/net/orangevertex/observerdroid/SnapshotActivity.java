@@ -2,6 +2,8 @@ package net.orangevertex.observerdroid;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
@@ -19,6 +21,8 @@ public class SnapshotActivity extends Activity {
         int snapshotID = intent.getIntExtra("snapshot_id", -1);
         if (snapshotID == -1) throw new NullPointerException("ActivitySnapshot ID not given");
         Snapshot currentSnapshot = SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID);
+
+        getActionBar().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
 
         // Create a GLSurfaceView instance and set it
         // as the ContentView for this Activity.
