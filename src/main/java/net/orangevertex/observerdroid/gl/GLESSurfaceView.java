@@ -1,8 +1,10 @@
 package net.orangevertex.observerdroid.gl;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.PointF;
 import android.opengl.GLSurfaceView;
+import android.preference.PreferenceManager;
 import android.view.MotionEvent;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 
@@ -16,6 +18,12 @@ import java.util.List;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
+    SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+        @Override
+        public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
+            mRenderer.preferencesUpdated(getContext());
+        }
+    };
     private boolean ignoreFingerTouch = false;
     private PointF prevMidPointerPos;
     private boolean were2PointersDown = false;
@@ -25,12 +33,24 @@ public class GLESSurfaceView extends GLSurfaceView {
     public GLESSurfaceView(Context context, GLESSnapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
-        mRenderer = new GLESRenderer(snapshot);
+        mRenderer = new GLESRenderer(context, snapshot);
         setRenderer(mRenderer);
         this.requestFocus();
         this.setFocusableInTouchMode(true);
         this.snapshot = snapshot;
         prevMidPointerPos = new PointF();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        PreferenceManager.getDefaultSharedPreferences(getContext()).registerOnSharedPreferenceChangeListener(preferenceChangeListener);
+    }
+
+    @Override
+    public void onPause() {
+        PreferenceManager.getDefaultSharedPreferences(getContext()).unregisterOnSharedPreferenceChangeListener(preferenceChangeListener);
+        super.onPause();
     }
 
     @Override

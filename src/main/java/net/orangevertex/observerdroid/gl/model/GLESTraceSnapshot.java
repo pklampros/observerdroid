@@ -1,5 +1,6 @@
 package net.orangevertex.observerdroid.gl.model;
 
+import android.content.SharedPreferences;
 import android.graphics.PointF;
 import net.orangevertex.observerdroid.gl.drawable.GLESUpdatableLinestrip;
 import net.orangevertex.observerdroid.model.ActiveEntity;
@@ -22,13 +23,13 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     // if long pressing on blank space (not on an existing entity) then wait some more
     private final int additionalFromBlankWaitTime = 200;
     private final Map<Trace, GLESUpdatableLinestrip> movableEntityPaths = new HashMap<>();
+    private final int fadeInterval = 1000; // every how many milliseconds to reduce the "life" of a trace by one.
     public boolean coordsInvalid;
     int prevPointerCount = 0;
+    private int fadeLife = 60; // The life of a trace from the moment it is not moved/tapped anymore
     private Trace currentPathEntity;
     private Thread newMovableEntityThread;
     private PointF newEntityXY;
-
-
     public GLESTraceSnapshot(Snapshot snapshot) {
         super(snapshot);
         java.util.List<Trace> existingTraces = TraceDataSource.INSTANCE.getTracesForSnapshot(snapshot.getID());
@@ -36,10 +37,19 @@ public class GLESTraceSnapshot extends GLESSnapshot {
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
     }
 
+    public void setFadeLife(int fadeLife) {
+        this.fadeLife = fadeLife;
+    }
+
     @Override
     public boolean actionUp() {
         if (null != newMovableEntityThread) newMovableEntityThread.interrupt();
-        currentPathEntity = null;
+        if (null != currentPathEntity) {
+            currentPathEntity.startFade(fadeInterval, fadeLife);
+            currentPathEntity = null;
+        } else if (null != getTapped()) {
+            ((Trace) getTapped()).startFade(fadeInterval, fadeLife);
+        }
         unsetTapped();
         return true;
     }
@@ -65,7 +75,9 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     @Override
     public boolean actionDown(final float x, final float y, int pointerCount) {
         setTapped(getEntityAt(x, y));
-
+        if (null != getTapped() && getTapped() instanceof Trace) {
+            ((Trace) getTapped()).startMoving();
+        }
         newEntityXY = new PointF(x, y);
         if (null != newMovableEntityThread && newMovableEntityThread.isAlive()) {
             if (pointerCount == 2 && prevPointerCount == 1) {

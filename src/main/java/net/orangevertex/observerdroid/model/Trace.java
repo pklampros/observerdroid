@@ -84,28 +84,17 @@ public class Trace extends ActiveEntity {
         setFade();
     }
 
-//    private void setFade() { // 0 to 1;
-//        int a = (int) (255 * life / (float) startLife);
-//        int r = (col >> 16) & 0xFF;
-//        int g = (col >> 8) & 0xFF;
-//        int b = col & 0xFF;
-//        a = a << 24;
-//        r = r << 16;
-//        g = g << 8;
-//        col = a | r | g | b;
-//    }
-
     private void setFade() {
-        colour[3] = 255 * life / (float) startLife;
+        colour[3] = life / (float) startLife;
     }
 
-    void startMoving() {
+    public void startMoving() {
         if (null != fadeEntityThread) fadeEntityThread.interrupt();
         life = startLife;
         setFade();
     }
 
-    void startFade(final int fadeSitTime, final int fadeSitLife) {
+    public void startFade(final int fadeSitTime, final int fadeSitLife) {
         final Trace trace = this;
         setLife(fadeSitLife);
         fadeEntityThread = new Thread() {

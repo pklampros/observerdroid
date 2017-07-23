@@ -1,10 +1,15 @@
 package net.orangevertex.observerdroid.gl;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.RectF;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
+import android.preference.PreferenceManager;
+import net.orangevertex.observerdroid.R;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
+import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.datasource.Database;
 
 import javax.microedition.khronos.egl.EGLConfig;
@@ -23,12 +28,21 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private float ratio, iWidth, iHeight;
     private GLESSnapshot snapshot;
 
-    GLESRenderer(GLESSnapshot snapshot) {
+    GLESRenderer(Context context, GLESSnapshot snapshot) {
         this.snapshot = snapshot;
+        preferencesUpdated(context);
     }
 
     GLESRenderer() {
         // dummy constructor
+    }
+
+    public void preferencesUpdated(Context context) {
+        if (snapshot instanceof GLESTraceSnapshot) {
+            int def = context.getResources().getInteger(R.integer.trail_fade_seconds_default);
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+            ((GLESTraceSnapshot) snapshot).setFadeLife(Integer.parseInt(prefs.getString("trail_fade_seconds", String.valueOf(def))));
+        }
     }
 
     @Override
@@ -43,8 +57,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
             zoomFactor = boundingBox.height() * .5f;
         else
             zoomFactor = boundingBox.width() * .5f;
-        eyeX = + boundingBox.centerX();
-        eyeY = - boundingBox.centerY();
+        eyeX = +boundingBox.centerX();
+        eyeY = -boundingBox.centerY();
 
         GLES20.glLineWidth(2);
     }
@@ -52,6 +66,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     @Override
     public void onDrawFrame(GL10 unused) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+        GLES20.glEnable(GLES20.GL_BLEND);
+        GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         snapshot.draw(mMVPMatrix);
     }
 

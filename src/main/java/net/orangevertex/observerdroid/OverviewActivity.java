@@ -33,6 +33,7 @@ public class OverviewActivity extends Activity {
         // Restore local file if it exists
         restoreLocalFileIfExists();
 
+        getWindow().requestFeature(Window.FEATURE_ACTION_BAR_OVERLAY);
         getActionBar().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         getActionBar().setStackedBackgroundDrawable(new ColorDrawable(Color.parseColor("#550000ff")));
         getActionBar().setDisplayShowHomeEnabled(false);
