@@ -5,6 +5,9 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.Window;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.Snapshot;
@@ -33,6 +36,26 @@ public class SnapshotActivity extends Activity {
 
         GLESSurfaceView mGLView = new GLESSurfaceView(this, currentSnapshot);
         setContentView(mGLView);
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        MenuInflater inflater = getMenuInflater();
+        inflater.inflate(R.menu.snapshot_menu, menu);
+        return true;
+    }
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.action_refresh:
+                break;
+            case R.id.action_settings:
+                break;
+            default:
+                break;
+        }
+
+        return true;
     }
 }
 
