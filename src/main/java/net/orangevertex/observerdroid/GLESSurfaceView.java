@@ -98,33 +98,4 @@ public class GLESSurfaceView extends GLSurfaceView {
         }
         return true;
     }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent e) {
-
-        switch (keyCode) {
-            case KeyEvent.KEYCODE_DPAD_DOWN:
-                mRenderer.zoomBy(2f);
-                break;
-            case KeyEvent.KEYCODE_DPAD_UP:
-                mRenderer.zoomBy(0.5f);
-                break;
-        }
-        return true;
-    }
-
-    @Override
-    public boolean onGenericMotionEvent(MotionEvent event) {
-        if (0 != (event.getSource() & InputDevice.SOURCE_CLASS_POINTER)) {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_SCROLL:
-                    if (event.getAxisValue(MotionEvent.AXIS_VSCROLL) < 0.0f)
-                        mRenderer.zoomBy(2f);
-                    else
-                        mRenderer.zoomBy(0.5f);
-                    return true;
-            }
-        }
-        return super.onGenericMotionEvent(event);
-    }
 }

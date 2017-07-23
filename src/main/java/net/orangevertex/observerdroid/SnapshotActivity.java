@@ -44,6 +44,7 @@ public class SnapshotActivity extends Activity {
         inflater.inflate(R.menu.snapshot_menu, menu);
         return true;
     }
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
