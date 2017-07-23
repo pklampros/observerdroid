@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="trail_fade_seconds_default">100</integer>
+    <string name="trail_fade_seconds_title">Trail fade time (seconds)</string>
+    <string name="trail_fade_seconds_summary">The amount of time until a trail completely fades out (it will start fading out as soon as it is not modified anymore)</string>
+</resources>

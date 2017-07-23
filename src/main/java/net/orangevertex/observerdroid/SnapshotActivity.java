@@ -10,7 +10,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.Window;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
-import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
 /**
@@ -41,7 +40,7 @@ public class SnapshotActivity extends Activity {
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.snapshot_menu, menu);
+        inflater.inflate(R.menu.snapshot, menu);
         return true;
     }
 

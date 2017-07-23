@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <EditTextPreference
+        android:key="trail_fade_seconds"
+        android:defaultValue="@integer/trail_fade_seconds_default"
+        android:title="@string/trail_fade_seconds_title"
+        android:summary="@string/trail_fade_seconds_summary"
+        android:inputType="number" />
+
+</PreferenceScreen>
