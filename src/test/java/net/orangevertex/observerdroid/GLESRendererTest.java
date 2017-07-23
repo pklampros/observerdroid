@@ -1,5 +1,6 @@
 package net.orangevertex.observerdroid;
 
+import net.orangevertex.observerdroid.gl.GLESRenderer;
 import org.junit.Test;
 
 import static org.junit.Assert.*;

@@ -1,4 +1,4 @@
-package net.orangevertex.observerdroid;
+package net.orangevertex.observerdroid.gl;
 
 import android.graphics.RectF;
 import android.opengl.GLES20;

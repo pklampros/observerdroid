@@ -1,12 +1,9 @@
 package net.orangevertex.observerdroid;
 
-import android.app.Activity;
 import android.app.Fragment;
-import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.*;
+import net.orangevertex.observerdroid.gl.GLESSurfaceView;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 

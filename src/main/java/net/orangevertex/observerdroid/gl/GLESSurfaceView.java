@@ -1,10 +1,8 @@
-package net.orangevertex.observerdroid;
+package net.orangevertex.observerdroid.gl;
 
 import android.content.Context;
 import android.graphics.PointF;
 import android.opengl.GLSurfaceView;
-import android.view.InputDevice;
-import android.view.KeyEvent;
 import android.view.MotionEvent;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 
@@ -24,7 +22,7 @@ public class GLESSurfaceView extends GLSurfaceView {
     private float mPrevious2PointerDistance;
     private GLESSnapshot snapshot;
 
-    GLESSurfaceView(Context context, GLESSnapshot snapshot) {
+    public GLESSurfaceView(Context context, GLESSnapshot snapshot) {
         super(context);
         setEGLContextClientVersion(2);
         mRenderer = new GLESRenderer(snapshot);

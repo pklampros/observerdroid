@@ -1,7 +1,6 @@
 package net.orangevertex.observerdroid.gl.drawable;
 
 import android.opengl.GLES20;
-import net.orangevertex.observerdroid.GLESRenderer;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

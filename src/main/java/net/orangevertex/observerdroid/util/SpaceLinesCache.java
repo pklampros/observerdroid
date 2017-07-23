@@ -1,4 +1,4 @@
-package net.orangevertex.observerdroid;
+package net.orangevertex.observerdroid.util;
 
 import android.content.Context;
 
