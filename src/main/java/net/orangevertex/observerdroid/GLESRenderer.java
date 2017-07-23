@@ -1,5 +1,6 @@
 package net.orangevertex.observerdroid;
 
+import android.graphics.RectF;
 import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
@@ -36,6 +37,15 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         GLES20.glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
         Database.INSTANCE.open();
         snapshot.initGL();
+
+        RectF boundingBox = snapshot.getBoundingBox();
+        if (boundingBox.height() > boundingBox.width())
+            zoomFactor = boundingBox.height() * .5f;
+        else
+            zoomFactor = boundingBox.width() * .5f;
+        eyeX = + boundingBox.centerX();
+        eyeY = - boundingBox.centerY();
+
         GLES20.glLineWidth(2);
     }
 

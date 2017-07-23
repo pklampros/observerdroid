@@ -1,6 +1,7 @@
 package net.orangevertex.observerdroid.model;
 
 
+import android.graphics.RectF;
 import net.orangevertex.observerdroid.model.datasource.SpaceDataSource;
 
 import java.util.List;
@@ -36,6 +37,10 @@ public class Space {
 
     public float[] getLineCoordsFromDB() {
         return SpaceDataSource.INSTANCE.getSpaceLines(ID);
+    }
+
+    public RectF getBoundingBoxFromDB() {
+        return SpaceDataSource.INSTANCE.getSpaceBoundingBox(ID);
     }
 
     public int getID() {

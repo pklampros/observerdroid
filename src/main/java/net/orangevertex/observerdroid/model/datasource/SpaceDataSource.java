@@ -2,6 +2,7 @@ package net.orangevertex.observerdroid.model.datasource;
 
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.graphics.RectF;
 import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.Space;
@@ -118,5 +119,22 @@ public class SpaceDataSource {
         for (int i = 0; i < coords.length; i++)
             coords[i] = coordsList.get(i);
         return coords;
+    }
+
+    public RectF getSpaceBoundingBox(int spaceID) {
+        Cursor cursor = Database.INSTANCE
+                .getDatabase().rawQuery("SELECT min(pos_x) AS minX, max(pos_x) AS maxX, min(pos_y) AS minY, max(pos_y) AS maxY" +
+                                " FROM line_string_vertices" +
+                                " WHERE line_string_id IN " +
+                                "  (SELECT line_string_id FROM line_strings WHERE space_id = ?)"
+                        , new String[]{String.valueOf(spaceID)});
+        cursor.moveToFirst();
+        RectF boundingBox = new RectF(0, 0, 0, 0);
+        boundingBox.left = cursor.getFloat(0);
+        boundingBox.right = cursor.getFloat(1);
+        boundingBox.bottom = cursor.getFloat(2);
+        boundingBox.top = cursor.getFloat(3);
+        cursor.close();
+        return boundingBox;
     }
 }

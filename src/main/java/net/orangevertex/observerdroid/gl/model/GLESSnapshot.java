@@ -1,5 +1,6 @@
 package net.orangevertex.observerdroid.gl.model;
 
+import android.graphics.RectF;
 import android.opengl.GLES20;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
@@ -24,6 +25,7 @@ public class GLESSnapshot {
     private GLESLowPolyDisk lowPolyDisk;
     private GLESLowPolyTorus lowPolyTorus;
     private ActiveEntity tapped;
+    private RectF boundingBox;
 
     public GLESSnapshot(Snapshot snapshot) {
         this.snapshot = snapshot;
@@ -32,6 +34,7 @@ public class GLESSnapshot {
     }
 
     public void initGL() {
+        boundingBox = snapshot.getSpace().getBoundingBoxFromDB();
         spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
         lowPolyDisk = new GLESLowPolyDisk();
         lowPolyTorus = new GLESLowPolyTorus();
@@ -114,5 +117,9 @@ public class GLESSnapshot {
 
     public void setTapped(ActiveEntity tapped) {
         this.tapped = tapped;
+    }
+
+    public RectF getBoundingBox() {
+        return boundingBox;
     }
 }
