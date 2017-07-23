@@ -1,7 +1,7 @@
 package net.orangevertex.observerdroid;
 
 import android.app.Fragment;
-import android.content.Intent;
+import android.app.FragmentTransaction;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -139,8 +139,16 @@ public class SnapshotSelectionFragment extends Fragment {
     }
 
     public void switchToSnapshot(int snapshotID) {
-        Intent intent = new Intent(getActivity(), SnapshotActivity.class);
-        intent.putExtra("snapshot_id", snapshotID);
-        startActivity(intent);
+        Bundle bundle = new Bundle();
+        bundle.putInt("snapshot_id", snapshotID);
+
+        SnapshotFragment snapshotFragment = new SnapshotFragment();
+        snapshotFragment.setArguments(bundle);
+
+        FragmentTransaction ft = getFragmentManager().beginTransaction();
+        ft.replace(android.R.id.content, snapshotFragment, "SNAPSHOT");
+        ft.addToBackStack("SNAPSHOT");
+        ft.commitAllowingStateLoss();
+
     }
 }
