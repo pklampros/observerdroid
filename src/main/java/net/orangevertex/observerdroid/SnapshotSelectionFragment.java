@@ -45,7 +45,7 @@ public class SnapshotSelectionFragment extends Fragment {
 
         final Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> snapshotHierarchy =
                 SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
-        final SparseArray<Snapshot> allSnapshots = SnapshotDataSource.INSTANCE.getAllSnapshots();
+        final SparseArray<Boolean> snapshotHasTraces = SnapshotDataSource.INSTANCE.getSnapshotHasTracesMap();
 
         ArrayList<Snapshot.Date> dayItems = new ArrayList<>();
         dayAdapter = new ArrayAdapter<Snapshot.Date>(getActivity(),
@@ -65,7 +65,7 @@ public class SnapshotSelectionFragment extends Fragment {
                 int assignedSnapshots = 0;
                 for (Map<Space, Integer> rrrr : rdz.values()) {
                     for (Integer snapshotID : rrrr.values()) {
-                        if (allSnapshots.get(snapshotID).hasTraces) {
+                        if (snapshotHasTraces.get(snapshotID)) {
                             completedSnapshots++;
                         }
                         assignedSnapshots++;
@@ -108,7 +108,7 @@ public class SnapshotSelectionFragment extends Fragment {
                 int completedSnapshots = 0;
                 int assignedSnapshots = 0;
                 for (Integer snapshotID : rrrr.values()) {
-                    if (allSnapshots.get(snapshotID).hasTraces) {
+                    if (snapshotHasTraces.get(snapshotID)) {
                         completedSnapshots++;
                     }
                     assignedSnapshots++;
@@ -151,7 +151,7 @@ public class SnapshotSelectionFragment extends Fragment {
                 int completedSnapshots = 0;
                 int assignedSnapshots = 1;
 
-                if (allSnapshots.get(snapshotID).hasTraces) {
+                if (snapshotHasTraces.get(snapshotID)) {
                     completedSnapshots++;
                 }
 

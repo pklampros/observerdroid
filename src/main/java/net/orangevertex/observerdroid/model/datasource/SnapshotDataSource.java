@@ -114,6 +114,26 @@ public class SnapshotDataSource {
         return allSnapshots;
     }
 
+    public SparseArray<Boolean> getSnapshotHasTracesMap() {
+        SparseArray<Boolean> snapshotHasTraces = new SparseArray<>();
+        for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {
+            int snapshotID = getAllSnapshots().keyAt(i);
+            snapshotHasTraces.put(snapshotID, false);
+            try (Cursor cursor = Database.INSTANCE.getDatabase().rawQuery(
+                    "SELECT count(*) FROM " + DatabaseStructure.Table.SNAPSHOT_TRACES + " WHERE "
+                            + DatabaseStructure.Column.SNAPSHOT_TRACES_SNAPSHOT_ID + " = ? ",
+                    new String[]{String.valueOf(snapshotID)})) {
+
+
+                cursor.moveToFirst();
+                snapshotHasTraces.put(snapshotID, cursor.getInt(0) > 0);
+
+                cursor.close();
+            }
+        }
+        return snapshotHasTraces;
+    }
+
     public Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> getSnapshotHierarchy() {
         Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> hierarchy = new HashMap<>();
         Map<String, Snapshot.Date> knownDates = new HashMap<>();
@@ -123,17 +143,7 @@ public class SnapshotDataSource {
 
         for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {
             Snapshot snapshot = getAllSnapshots().valueAt(i);
-            try (Cursor cursor = Database.INSTANCE.getDatabase().rawQuery(
-                    "SELECT count(*) FROM " + DatabaseStructure.Table.SNAPSHOT_TRACES + " WHERE "
-                            + DatabaseStructure.Column.SNAPSHOT_TRACES_SNAPSHOT_ID + " = ? ",
-                    new String[]{String.valueOf(snapshot.getID())})) {
 
-
-                cursor.moveToFirst();
-                snapshot.hasTraces = cursor.getInt(0) > 0;
-
-                cursor.close();
-            }
             cal.setTimeInMillis(snapshot.getStartTimestamp());
             String dateString = DateFormat.format("dd-MM-yyyy", cal).toString();
             String roundString = DateFormat.format("hh:mm", cal).toString();

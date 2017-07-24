@@ -27,7 +27,6 @@ public class Snapshot {
     private final int day;
     private final int round;
     private final long startTimestamp, endTimestamp;
-    public boolean hasTraces;
 
     public Snapshot(int ID, Space space, int day, int round, long startTimestamp, long endTimestamp) {
         this.ID = ID;
