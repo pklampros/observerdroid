@@ -34,6 +34,7 @@ public class Trace extends ActiveEntity {
     private int startLife;
     private int life;
     private boolean hasChanged = false;
+    private int currentPathPointIdx;
 
     private Trace() {
         path = new SparseArray<>();
@@ -53,6 +54,10 @@ public class Trace extends ActiveEntity {
     }
 
     public void addToPathAndDB(float x, float y) {
+        if (currentPathPointIdx != path.size() - 1) {
+            TraceDataSource.INSTANCE.removeTraceVerticesAbove(getIdInDB(), path.keyAt(currentPathPointIdx));
+            path.removeAtRange(currentPathPointIdx, path.size() - currentPathPointIdx);
+        }
         int vertexID = TraceDataSource.INSTANCE.addVertexToTrace(getIdInDB(), x, y);
         addToPath(vertexID, x, y);
     }
@@ -60,6 +65,7 @@ public class Trace extends ActiveEntity {
     public void addToPath(int vertexID, float x, float y) {
         path.put(vertexID, new PointF(x, y));
         hasChanged = true;
+        currentPathPointIdx = path.size() - 1;
     }
 
     public void setPositionToLastOfPath() {
@@ -129,5 +135,17 @@ public class Trace extends ActiveEntity {
 
     public boolean isPathValid() {
         return null != path && path.size() > 0;
+    }
+
+    public int getPathLength() {
+        return path.size();
+    }
+
+    public void moveAtPathPoint(int pathPointIdx) {
+        if (pathPointIdx < 0 || pathPointIdx > path.size() - 1) return;
+        currentPathPointIdx = pathPointIdx;
+        PointF pathPoint = path.valueAt(pathPointIdx);
+        setX(pathPoint.x);
+        setY(pathPoint.y);
     }
 }

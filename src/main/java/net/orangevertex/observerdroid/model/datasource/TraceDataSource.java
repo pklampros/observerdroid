@@ -131,4 +131,11 @@ public class TraceDataSource {
         return traces;
 
     }
+
+    public void removeTraceVerticesAbove(int idInDB, int vertexKey) {
+        // TODO: bad design here as we are assuming that the vertex ids are in increasing order
+        database.delete(TRACE_VERTICES.toString(),
+                TRACE_VERTICES_TRACE_ID + " = ? AND " + TRACE_VERTICES_VERTEX_ID + " > ?",
+                new String[]{String.valueOf(idInDB), String.valueOf(vertexKey)});
+    }
 }

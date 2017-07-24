@@ -1,7 +1,12 @@
 package net.orangevertex.observerdroid.gl.model;
 
+import android.app.Activity;
 import android.content.SharedPreferences;
 import android.graphics.PointF;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import net.orangevertex.observerdroid.R;
 import net.orangevertex.observerdroid.gl.drawable.GLESUpdatableLinestrip;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
@@ -26,15 +31,20 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     private final int fadeInterval = 1000; // every how many milliseconds to reduce the "life" of a trace by one.
     public boolean coordsInvalid;
     int prevPointerCount = 0;
+    LinearLayout seekBarOverlay;
+    private SeekBar seekBar;
     private int fadeLife = 60; // The life of a trace from the moment it is not moved/tapped anymore
     private Trace currentPathEntity;
     private Thread newMovableEntityThread;
     private PointF newEntityXY;
-    public GLESTraceSnapshot(Snapshot snapshot) {
+    private Trace lastModifiedTrace;
+
+    public GLESTraceSnapshot(Activity activity, Snapshot snapshot) {
         super(snapshot);
         java.util.List<Trace> existingTraces = TraceDataSource.INSTANCE.getTracesForSnapshot(snapshot.getID());
         addEntities(existingTraces);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
+
     }
 
     public void setFadeLife(int fadeLife) {
@@ -44,11 +54,23 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     @Override
     public boolean actionUp() {
         if (null != newMovableEntityThread) newMovableEntityThread.interrupt();
+        lastModifiedTrace = null;
         if (null != currentPathEntity) {
             currentPathEntity.startFade(fadeInterval, fadeLife);
+            lastModifiedTrace = currentPathEntity;
             currentPathEntity = null;
         } else if (null != getTapped()) {
+            lastModifiedTrace = ((Trace) getTapped());
             ((Trace) getTapped()).startFade(fadeInterval, fadeLife);
+        }
+        if (null != lastModifiedTrace) {
+            int currPathLength = lastModifiedTrace.getPathLength();
+            seekBar.setEnabled(true);
+            seekBar.setMax(currPathLength);
+            seekBar.setProgress(currPathLength);
+            seekBar.refreshDrawableState();
+        } else {
+            seekBar.setEnabled(false);
         }
         unsetTapped();
         return true;
@@ -136,5 +158,48 @@ public class GLESTraceSnapshot extends GLESSnapshot {
                 lineStrip.updateCoords(trace.getPathAsFloatArray());
             lineStrip.draw(mMVPMatrix, trace.colour);
         }
+    }
+
+    @Override
+    public void parentFragmentPaused(Activity activity) {
+        super.parentFragmentPaused(activity);
+        if (null != seekBarOverlay) {
+            ViewGroup vg = (ViewGroup) (activity.getWindow().getDecorView().getRootView());
+            vg.removeView(seekBarOverlay);
+        }
+    }
+
+    @Override
+    public void parentFragmentResumed(Activity activity) {
+        super.parentFragmentResumed(activity);
+        seekBarOverlay = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.entity_seek_bar, null);
+
+        seekBar = (SeekBar) seekBarOverlay.findViewById(R.id.entity_seek_bar);
+        seekBar.setMax(1);
+        seekBar.setProgress(1);
+
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                // TODO Auto-generated method stub
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+                // TODO Auto-generated method stub
+            }
+
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser && null != lastModifiedTrace) {
+                    lastModifiedTrace.moveAtPathPoint(progress);
+                }
+
+            }
+        });
+
+        ViewGroup vg = (ViewGroup) (activity.getWindow().getDecorView().getRootView());
+        vg.addView(seekBarOverlay);
     }
 }

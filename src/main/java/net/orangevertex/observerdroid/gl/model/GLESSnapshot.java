@@ -1,5 +1,6 @@
 package net.orangevertex.observerdroid.gl.model;
 
+import android.app.Activity;
 import android.graphics.RectF;
 import android.opengl.GLES20;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
@@ -121,5 +122,11 @@ public class GLESSnapshot {
 
     public RectF getBoundingBox() {
         return boundingBox;
+    }
+
+    public void parentFragmentPaused(Activity activity) {
+    }
+
+    public void parentFragmentResumed(Activity activity) {
     }
 }
