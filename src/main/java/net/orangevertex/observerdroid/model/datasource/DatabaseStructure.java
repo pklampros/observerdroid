@@ -84,6 +84,7 @@ final class DatabaseStructure {
         SNAPSHOT_TRACES_TYPE("trace_type_id", "INTEGER NOT NULL"),
         SNAPSHOT_TRACES_USER_COMMENT("user_comment", "TEXT"),
         SNAPSHOT_TRACES_SYSTEM_COMMENT("system_comment", "TEXT"),
+        SNAPSHOT_TRACES_EXTENDS_TRACE_ID("extends_trace_id", "INTEGER"),
 
         TRACE_VERTICES_VERTEX_ID("trace_vertex_id", "INTEGER PRIMARY KEY AUTOINCREMENT"),
         TRACE_VERTICES_TRACE_ID("snapshot_trace_id", "INTEGER NOT NULL"),
@@ -192,7 +193,8 @@ final class DatabaseStructure {
                 Column.SNAPSHOT_TRACES_SNAPSHOT_ID,
                 Column.SNAPSHOT_TRACES_TYPE,
                 Column.SNAPSHOT_TRACES_USER_COMMENT,
-                Column.SNAPSHOT_TRACES_SYSTEM_COMMENT),
+                Column.SNAPSHOT_TRACES_SYSTEM_COMMENT,
+                Column.SNAPSHOT_TRACES_EXTENDS_TRACE_ID),
         TRACE_VERTICES("trace_vertices",
                 Column.TRACE_VERTICES_TRACE_ID,
                 Column.TRACE_VERTICES_VERTEX_ID,
