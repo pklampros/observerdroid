@@ -3,6 +3,9 @@ package net.orangevertex.observerdroid;
 import android.app.Fragment;
 import android.os.Bundle;
 import android.view.*;
+import android.widget.FrameLayout;
+import android.widget.RelativeLayout;
+import android.widget.SeekBar;
 import net.orangevertex.observerdroid.gl.GLESSurfaceView;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
@@ -22,7 +25,12 @@ public class SnapshotFragment extends Fragment {
         GLESTraceSnapshot currentSnapshot = new GLESTraceSnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
 
         setHasOptionsMenu(true);
+
         GLESSurfaceView mGLView = new GLESSurfaceView(getActivity(), currentSnapshot);
+
+        ViewGroup vg = (ViewGroup) (getActivity().getWindow().getDecorView().getRootView());
+        vg.addView(inflater.inflate(R.layout.entity_seek_bar, null));
+
         return mGLView;
     }
 

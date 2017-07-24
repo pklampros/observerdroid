@@ -55,6 +55,7 @@ public class GLESSurfaceView extends GLSurfaceView {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        System.out.println(super.onTouchEvent(e));
         int pointerCount = e.getPointerCount();
         List<Integer> validPointers = new ArrayList<>();
         for (int i = 0; i < pointerCount; i++) {
@@ -71,7 +72,7 @@ public class GLESSurfaceView extends GLSurfaceView {
                     float x = e.getX(validPointers.get(0));
                     float y = e.getY(validPointers.get(0));
                     float[] worldXY = mRenderer.getOrthographicTouch(x, y);
-                    snapshot.actionMove(worldXY[0], worldXY[1]);
+                    return snapshot.actionMove(worldXY[0], worldXY[1]);
                 } else if (validPointers.size() == 2) {
                     float x1 = e.getX(validPointers.get(0));
                     float y1 = e.getY(validPointers.get(0));
@@ -96,8 +97,8 @@ public class GLESSurfaceView extends GLSurfaceView {
                     prevMidPointerPos.x = x;
                     prevMidPointerPos.y = y;
                     were2PointersDown = true;
+                    return true;
                 }
-                break;
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN:
                 float x = e.getX(validPointers.get(0));
@@ -105,15 +106,13 @@ public class GLESSurfaceView extends GLSurfaceView {
                 final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
                 mRenderer.mouseX = worldXY[0];
                 mRenderer.mouseY = worldXY[1];
-                snapshot.actionDown(worldXY[0], worldXY[1], validPointers.size());
-                break;
+                return snapshot.actionDown(worldXY[0], worldXY[1], validPointers.size());
             case MotionEvent.ACTION_POINTER_UP:
                 were2PointersDown = false;
                 break;
             case MotionEvent.ACTION_UP:
-                snapshot.actionUp();
-                break;
+                return snapshot.actionUp();
         }
-        return true;
+        return false;
     }
 }
