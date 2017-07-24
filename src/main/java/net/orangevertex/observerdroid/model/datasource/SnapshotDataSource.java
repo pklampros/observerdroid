@@ -117,12 +117,23 @@ public class SnapshotDataSource {
     public Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> getSnapshotHierarchy() {
         Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> hierarchy = new HashMap<>();
         Map<String, Snapshot.Date> knownDates = new HashMap<>();
-        ;
+
         Map<String, Snapshot.Round> knownRounds = new HashMap<>();
         Calendar cal = Calendar.getInstance(Locale.ENGLISH);
+
         for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {
             Snapshot snapshot = getAllSnapshots().valueAt(i);
+            try (Cursor cursor = Database.INSTANCE.getDatabase().rawQuery(
+                    "SELECT count(*) FROM " + DatabaseStructure.Table.SNAPSHOT_TRACES + " WHERE "
+                            + DatabaseStructure.Column.SNAPSHOT_TRACES_SNAPSHOT_ID + " = ? ",
+                    new String[]{String.valueOf(snapshot.getID())})) {
 
+
+                cursor.moveToFirst();
+                snapshot.hasTraces = cursor.getInt(0) > 0;
+
+                cursor.close();
+            }
             cal.setTimeInMillis(snapshot.getStartTimestamp());
             String dateString = DateFormat.format("dd-MM-yyyy", cal).toString();
             String roundString = DateFormat.format("hh:mm", cal).toString();
@@ -138,9 +149,7 @@ public class SnapshotDataSource {
             if (!hierarchy.containsKey(date))
                 hierarchy.put(date, new HashMap<Snapshot.Round, Map<Space, Integer>>());
 
-
             Map<Snapshot.Round, Map<Space, Integer>> rounds = hierarchy.get(date);
-
 
             Snapshot.Round round;
             if (!knownRounds.containsKey(roundString)) {

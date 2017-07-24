@@ -3,13 +3,11 @@ package net.orangevertex.observerdroid;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.os.Bundle;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
-import android.widget.TextView;
+import android.widget.*;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.Space;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
@@ -44,6 +42,11 @@ public class SnapshotSelectionFragment extends Fragment {
     }
 
     void generateListItems() {
+
+        final Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> snapshotHierarchy =
+                SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
+        final SparseArray<Snapshot> allSnapshots = SnapshotDataSource.INSTANCE.getAllSnapshots();
+
         ArrayList<Snapshot.Date> dayItems = new ArrayList<>();
         dayAdapter = new ArrayAdapter<Snapshot.Date>(getActivity(),
                 android.R.layout.simple_list_item_1,
@@ -56,6 +59,31 @@ public class SnapshotSelectionFragment extends Fragment {
                 }
                 TextView selection = (TextView) convertView.findViewById(R.id.selection);
                 selection.setText(date.getGUIString());
+
+                Map<Snapshot.Round, Map<Space, Integer>> rdz = snapshotHierarchy.get(date);
+                int completedSnapshots = 0;
+                int assignedSnapshots = 0;
+                for (Map<Space, Integer> rrrr : rdz.values()) {
+                    for (Integer snapshotID : rrrr.values()) {
+                        if (allSnapshots.get(snapshotID).hasTraces) {
+                            completedSnapshots++;
+                        }
+                        assignedSnapshots++;
+                    }
+                }
+
+                View complete = convertView.findViewById(R.id.item_complete);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams)
+                        complete.getLayoutParams();
+                params.weight = completedSnapshots / (float) assignedSnapshots;
+                complete.setLayoutParams(params);
+
+                View incomplete = convertView.findViewById(R.id.item_incomplete);
+                params = (LinearLayout.LayoutParams)
+                        incomplete.getLayoutParams();
+                params.weight = (assignedSnapshots - completedSnapshots) / (float) assignedSnapshots;
+                incomplete.setLayoutParams(params);
+
                 return convertView;
             }
         };
@@ -74,6 +102,31 @@ public class SnapshotSelectionFragment extends Fragment {
                 }
                 TextView selection = (TextView) convertView.findViewById(R.id.selection);
                 selection.setText(round.getGUIString());
+
+
+                Map<Space, Integer> rrrr = visibleRoundHierarchy.get(round);
+                int completedSnapshots = 0;
+                int assignedSnapshots = 0;
+                for (Integer snapshotID : rrrr.values()) {
+                    if (allSnapshots.get(snapshotID).hasTraces) {
+                        completedSnapshots++;
+                    }
+                    assignedSnapshots++;
+
+                }
+
+                View complete = convertView.findViewById(R.id.item_complete);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams)
+                        complete.getLayoutParams();
+                params.weight = completedSnapshots / (float) assignedSnapshots;
+                complete.setLayoutParams(params);
+
+                View incomplete = convertView.findViewById(R.id.item_incomplete);
+                params = (LinearLayout.LayoutParams)
+                        incomplete.getLayoutParams();
+                params.weight = (assignedSnapshots - completedSnapshots) / (float) assignedSnapshots;
+                incomplete.setLayoutParams(params);
+
                 return convertView;
             }
         };
@@ -92,14 +145,36 @@ public class SnapshotSelectionFragment extends Fragment {
                 }
                 TextView selection = (TextView) convertView.findViewById(R.id.selection);
                 selection.setText(space.getAlias());
+
+
+                Integer snapshotID = visibleSpaceHierarchy.get(space);
+                int completedSnapshots = 0;
+                int assignedSnapshots = 1;
+
+                if (allSnapshots.get(snapshotID).hasTraces) {
+                    completedSnapshots++;
+                }
+
+
+                View complete = convertView.findViewById(R.id.item_complete);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams)
+                        complete.getLayoutParams();
+                params.weight = completedSnapshots / (float) assignedSnapshots;
+                complete.setLayoutParams(params);
+
+                View incomplete = convertView.findViewById(R.id.item_incomplete);
+                params = (LinearLayout.LayoutParams)
+                        incomplete.getLayoutParams();
+                params.weight = (assignedSnapshots - completedSnapshots) / (float) assignedSnapshots;
+                incomplete.setLayoutParams(params);
+
+
                 return convertView;
             }
         };
         ListView spaceListView = (ListView) view.findViewById(R.id.space_list);
         spaceListView.setAdapter(spaceAdapter);
 
-        final Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> snapshotHierarchy =
-                SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
         for (Snapshot.Date date : snapshotHierarchy.keySet()) {
             dayAdapter.add(date);
         }
