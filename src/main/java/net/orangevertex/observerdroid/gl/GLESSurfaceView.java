@@ -1,11 +1,16 @@
 package net.orangevertex.observerdroid.gl;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.PointF;
 import android.opengl.GLSurfaceView;
 import android.preference.PreferenceManager;
 import android.view.MotionEvent;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.SeekBar;
+import net.orangevertex.observerdroid.R;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 
 import java.util.ArrayList;
@@ -18,6 +23,7 @@ import java.util.List;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
+    private final SeekBar seekBar;
     SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
@@ -30,15 +36,25 @@ public class GLESSurfaceView extends GLSurfaceView {
     private float mPrevious2PointerDistance;
     private GLESSnapshot snapshot;
 
-    public GLESSurfaceView(Context context, GLESSnapshot snapshot) {
-        super(context);
+    public GLESSurfaceView(Activity activity, GLESSnapshot snapshot) {
+        super(activity);
         setEGLContextClientVersion(2);
-        mRenderer = new GLESRenderer(context, snapshot);
+        mRenderer = new GLESRenderer(activity, snapshot);
         setRenderer(mRenderer);
         this.requestFocus();
         this.setFocusableInTouchMode(true);
         this.snapshot = snapshot;
         prevMidPointerPos = new PointF();
+
+        LinearLayout overlay = (LinearLayout) activity.getLayoutInflater().inflate(R.layout.entity_seek_bar, null);
+
+        seekBar = (SeekBar) overlay.findViewById(R.id.entity_seek_bar);
+        seekBar.setMax(1);
+        seekBar.setProgress(1);
+
+        ViewGroup vg = (ViewGroup) (activity.getWindow().getDecorView().getRootView());
+        vg.addView(overlay);
+
     }
 
     @Override

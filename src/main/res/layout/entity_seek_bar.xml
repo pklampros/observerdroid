@@ -6,6 +6,7 @@
     android:elevation="10dp">
 
     <SeekBar
+        android:id="@+id/entity_seek_bar"
         android:layout_width="wrap_content"
         android:layout_height="100dp"
         android:minHeight="100dp"
