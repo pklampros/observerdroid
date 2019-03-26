@@ -105,7 +105,17 @@ public class GLESSurfaceView extends GLSurfaceView {
                 final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
                 mRenderer.mouseX = worldXY[0];
                 mRenderer.mouseY = worldXY[1];
-                return snapshot.actionDown(worldXY[0], worldXY[1], validPointers.size());
+                snapshot.actionDown(worldXY[0], worldXY[1], validPointers.size());
+
+                // From: https://stackoverflow.com/questions/3756383#3756619
+                //
+                // If you return true from an ACTION_DOWN event you are interested in the rest of the events in that
+                // gesture. A "gesture" in this case means all events until the final ACTION_UP or ACTION_CANCEL.
+                // Returning false from an ACTION_DOWN means you do not want the event and other views will have the
+                // opportunity to handle it. If you have overlapping views this can be a sibling view. If not it will
+                // bubble up to the parent.
+                return true;
+
             case MotionEvent.ACTION_POINTER_UP:
                 were2PointersDown = false;
                 break;
@@ -114,4 +124,29 @@ public class GLESSurfaceView extends GLSurfaceView {
         }
         return false;
     }
+
+    public float getZoomFactor() {
+        return mRenderer.getZoomFactor();
+    }
+
+    public void setZoomFactor(float zoomFactor) {
+        mRenderer.setZoomFactor(zoomFactor);
+    }
+
+    public float getEyeX() {
+        return mRenderer.getEyeX();
+    }
+
+    public void setEyeX(float eyeX) {
+        mRenderer.setEyeX(eyeX);
+    }
+
+    public float getEyeY() {
+        return mRenderer.getEyeY();
+    }
+
+    public void setEyeY(float eyeY) {
+        mRenderer.setEyeY(eyeY);
+    }
+
 }

@@ -9,16 +9,9 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.*;
 import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Table.SNAPSHOT_TRACES;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.SNAPSHOT_TRACES_SNAPSHOT_ID;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.SNAPSHOT_TRACES_ID;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.SNAPSHOT_TRACES_TYPE;
 import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Table.TRACE_VERTICES;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.TRACE_VERTICES_TRACE_ID;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.TRACE_VERTICES_VERTEX_ID;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.TRACE_VERTICES_POS_X;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.TRACE_VERTICES_POS_Y;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.TRACE_VERTICES_TIMESTAMP;
 
 /**
  * Created by Petros Koutsolampros on 28/03/2017.
@@ -82,6 +75,16 @@ public class TraceDataSource {
         cursor.close();
 
         return vertexID;
+    }
+
+    public void setVertexAsStop(int vertexID) {
+        ContentValues values = new ContentValues();
+        values.put(TRACE_VERTICES_STATE.toString(), 1);
+
+        database.update(TRACE_VERTICES.toString(),
+                values,
+                TRACE_VERTICES_VERTEX_ID + " = ? ",
+                new String[]{String.valueOf(vertexID)});
     }
 
 

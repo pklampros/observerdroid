@@ -9,6 +9,7 @@ import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.Trace;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -101,6 +102,7 @@ public class GLESSnapshot {
             }
         }
         for (ActiveEntity entity : entities) {
+            if (entity instanceof Trace && ((Trace) entity).life == 0) continue;
             lowPolyDisk.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
             if (tapped == entity) {
                 lowPolyTorus.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);

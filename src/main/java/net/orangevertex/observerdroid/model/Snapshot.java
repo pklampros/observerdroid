@@ -22,10 +22,10 @@ public class Snapshot {
             return (int) (item1.snapshot.startTimestamp - item2.snapshot.startTimestamp);
         }
     };
+    public final int day;
+    public final int round;
     private final int ID;
     private final Space space;
-    private final int day;
-    private final int round;
     private final long startTimestamp, endTimestamp;
 
     public Snapshot(int ID, Space space, int day, int round, long startTimestamp, long endTimestamp) {

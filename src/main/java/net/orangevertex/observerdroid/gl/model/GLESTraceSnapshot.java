@@ -1,7 +1,6 @@
 package net.orangevertex.observerdroid.gl.model;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
 import android.graphics.PointF;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -39,7 +38,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     private PointF newEntityXY;
     private Trace lastModifiedTrace;
 
-    public GLESTraceSnapshot(Activity activity, Snapshot snapshot) {
+    public GLESTraceSnapshot(Snapshot snapshot) {
         super(snapshot);
         java.util.List<Trace> existingTraces = TraceDataSource.INSTANCE.getTracesForSnapshot(snapshot.getID());
         addEntities(existingTraces);
@@ -97,6 +96,9 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     @Override
     public boolean actionDown(final float x, final float y, int pointerCount) {
         setTapped(getEntityAt(x, y));
+        if (null != getTapped() && getTapped() instanceof Trace && ((Trace) getTapped()).life == 0) {
+            unsetTapped();
+        }
         if (null != getTapped() && getTapped() instanceof Trace) {
             ((Trace) getTapped()).startMoving();
         }
@@ -134,6 +136,9 @@ public class GLESTraceSnapshot extends GLESSnapshot {
                         return;
                     }
                     currentPathEntity = TraceDataSource.INSTANCE.createTrace(x, y, 0, getSnapshot().getID());
+                    currentPathEntity.startLife = fadeLife;
+                    currentPathEntity.startMoving();
+
                     addEntity(currentPathEntity);
                     newEntityXY = null;
                 }
@@ -149,7 +154,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
         super.draw(mMVPMatrix);
         for (ActiveEntity entity : getEntities()) {
             Trace trace = (Trace) entity;
-            if (!trace.isPathValid()) continue;
+            if (!trace.isPathValid() || trace.life == 0) continue;
             GLESUpdatableLinestrip lineStrip = movableEntityPaths.get(trace);
             if (null == lineStrip) {
                 lineStrip = new GLESUpdatableLinestrip(trace.getPathAsFloatArray());

@@ -29,15 +29,17 @@ public class Trace extends ActiveEntity {
             new float[]{0.502f, 0.110f, 0.000f, 1f}, //	128	28	0
     };
     private static int currCol;
+    public int startLife;
+    public int life;
     private SparseArray<PointF> path;
     private Thread fadeEntityThread;
-    private int startLife;
-    private int life;
     private boolean hasChanged = false;
     private int currentPathPointIdx;
+    private SparseArray<PointF> stops;
 
     private Trace() {
         path = new SparseArray<>();
+        stops = new SparseArray<>();
         colour = colours[currCol++ % colours.length].clone();
     }
 
@@ -56,6 +58,15 @@ public class Trace extends ActiveEntity {
     public void addToPathAndDB(float x, float y) {
         if (currentPathPointIdx != path.size() - 1) {
             TraceDataSource.INSTANCE.removeTraceVerticesAbove(getIdInDB(), path.keyAt(currentPathPointIdx));
+            int breakStopIdx = -1;
+            for (int i = 0; i < stops.size(); i++) {
+                if (stops.keyAt(i) > path.keyAt(currentPathPointIdx)) {
+                    breakStopIdx = i;
+                }
+            }
+            if (breakStopIdx != -1) {
+                stops.removeAtRange(breakStopIdx, stops.size() - breakStopIdx);
+            }
             path.removeAtRange(currentPathPointIdx, path.size() - currentPathPointIdx);
         }
         int vertexID = TraceDataSource.INSTANCE.addVertexToTrace(getIdInDB(), x, y);
@@ -69,6 +80,7 @@ public class Trace extends ActiveEntity {
     }
 
     public void setPositionToLastOfPath() {
+        if (path.size() == 0) return;
         PointF lastPoint = path.get(path.keyAt(path.size() - 1));
         setX(lastPoint.x);
         setY(lastPoint.y);
@@ -139,6 +151,12 @@ public class Trace extends ActiveEntity {
 
     public int getPathLength() {
         return path.size();
+    }
+
+    public void setCurrentPathPointAsStop() {
+        if (currentPathPointIdx < 0 || currentPathPointIdx > path.size() - 1) return;
+        TraceDataSource.INSTANCE.setVertexAsStop(path.keyAt(currentPathPointIdx));
+        stops.put(path.keyAt(currentPathPointIdx), path.valueAt(currentPathPointIdx));
     }
 
     public void moveAtPathPoint(int pathPointIdx) {

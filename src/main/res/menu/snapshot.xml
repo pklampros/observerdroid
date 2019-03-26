@@ -2,10 +2,10 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 
     <item
-        android:id="@+id/action_refresh"
+        android:id="@+id/action_switch_floors"
         android:orderInCategory="100"
         android:showAsAction="always"
-        android:title="Refresh" />
+        android:title="Switch floors" />
     <item
         android:id="@+id/action_settings"
         android:title="Settings"></item>

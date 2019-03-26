@@ -28,6 +28,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private float ratio, iWidth, iHeight;
     private GLESSnapshot snapshot;
 
+    private boolean eyeXexternal, eyeYexternal, zoomFactorExternal;
+
     GLESRenderer(Context context, GLESSnapshot snapshot) {
         this.snapshot = snapshot;
         preferencesUpdated(context);
@@ -53,12 +55,16 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         snapshot.initGL();
 
         RectF boundingBox = snapshot.getBoundingBox();
-        if (boundingBox.height() > boundingBox.width())
-            zoomFactor = boundingBox.height() * .5f;
-        else
-            zoomFactor = boundingBox.width() * .5f;
-        eyeX = +boundingBox.centerX();
-        eyeY = -boundingBox.centerY();
+        if (!zoomFactorExternal) {
+            if (boundingBox.height() > boundingBox.width())
+                zoomFactor = boundingBox.height() * .5f;
+            else
+                zoomFactor = boundingBox.width() * .5f;
+        }
+        if (!eyeXexternal)
+            eyeX = +boundingBox.centerX();
+        if (!eyeYexternal)
+            eyeY = -boundingBox.centerY();
 
         GLES20.glLineWidth(2);
     }
@@ -116,4 +122,30 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         this.ratio = (float) width / height;
     }
 
+    public void setZoomFactor(float zoomFactor) {
+        zoomFactorExternal = true;
+        this.zoomFactor = zoomFactor;
+    }
+
+    public void setEyeX(float eyeX) {
+        eyeXexternal = true;
+        this.eyeX = eyeX;
+    }
+
+    public void setEyeY(float eyeY) {
+        eyeYexternal = true;
+        this.eyeY = eyeY;
+    }
+
+    public float getEyeY() {
+        return eyeY;
+    }
+
+    public float getEyeX() {
+        return eyeX;
+    }
+
+    public float getZoomFactor() {
+        return zoomFactor;
+    }
 }

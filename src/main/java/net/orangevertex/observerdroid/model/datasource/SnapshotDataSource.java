@@ -179,4 +179,23 @@ public class SnapshotDataSource {
         }
         return hierarchy;
     }
+
+    public int getOtherSnapshotID(int dayID, int roundID, int snapshotID) {
+        int otherSnapshotID = -1;
+        try (Cursor cursor = Database.INSTANCE.getDatabase().rawQuery(
+                "SELECT " + DatabaseStructure.Column.SNAPSHOTS_ID + " FROM " + DatabaseStructure.Table.SNAPSHOTS + " WHERE "
+                        + DatabaseStructure.Column.SNAPSHOTS_DAY_ID + " = ? AND "
+                        + DatabaseStructure.Column.SNAPSHOTS_ROUND_ID + " = ? AND "
+                        + DatabaseStructure.Column.SNAPSHOTS_ID + " != ? ",
+                new String[]{String.valueOf(dayID), String.valueOf(roundID), String.valueOf(snapshotID)})) {
+
+
+            cursor.moveToFirst();
+            if (!cursor.isAfterLast())
+                otherSnapshotID = cursor.getInt(0);
+
+            cursor.close();
+        }
+        return otherSnapshotID;
+    }
 }

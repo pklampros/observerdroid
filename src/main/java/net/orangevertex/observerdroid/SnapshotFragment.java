@@ -1,11 +1,14 @@
 package net.orangevertex.observerdroid;
 
 import android.app.Fragment;
+import android.app.FragmentTransaction;
 import android.os.Bundle;
 import android.view.*;
 import net.orangevertex.observerdroid.gl.GLESSurfaceView;
+import net.orangevertex.observerdroid.gl.model.GLESActivitySnapshot;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
+import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
 /**
@@ -14,6 +17,7 @@ import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
  */
 public class SnapshotFragment extends Fragment {
     GLESSnapshot currentSnapshot;
+    GLESSurfaceView mGLView;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -21,12 +25,17 @@ public class SnapshotFragment extends Fragment {
 
         int snapshotID = getArguments().getInt("snapshot_id", -1);
         if (snapshotID == -1) throw new NullPointerException("GLESActivitySnapshot ID not given");
-        currentSnapshot = new GLESTraceSnapshot(getActivity(), SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
+        currentSnapshot = new GLESTraceSnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
 
         setHasOptionsMenu(true);
 
-        GLESSurfaceView mGLView = new GLESSurfaceView(getActivity(), currentSnapshot);
-
+        mGLView = new GLESSurfaceView(getActivity(), currentSnapshot);
+        if (getArguments().containsKey("zoomFactor"))
+            mGLView.setZoomFactor(getArguments().getFloat("zoomFactor", -1));
+        if (getArguments().containsKey("eyeX"))
+            mGLView.setEyeX(getArguments().getFloat("eyeX", -1));
+        if (getArguments().containsKey("eyeY"))
+            mGLView.setEyeY(getArguments().getFloat("eyeY", -1));
         return mGLView;
     }
 
@@ -56,7 +65,25 @@ public class SnapshotFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
-            case R.id.action_refresh:
+            case R.id.action_switch_floors:
+                int otherSnapshotID = SnapshotDataSource.INSTANCE.getOtherSnapshotID(
+                        currentSnapshot.getSnapshot().day, currentSnapshot.getSnapshot().round, currentSnapshot.getSnapshot().getID());
+                int spaceID = SnapshotDataSource.INSTANCE.getAllSnapshots().get(otherSnapshotID).getSpace().getID();
+                Bundle bundle = new Bundle();
+                bundle.putInt("snapshot_id", otherSnapshotID);
+//                bundle.putFloat("eyeX", mGLView.getEyeX());
+//                bundle.putFloat("eyeY", mGLView.getEyeY() + spaceID > currentSnapshot.getSnapshot().getSpace().getID() ? -26908 : 26908);
+//                bundle.putFloat("eyeY", mGLView.getEyeY());
+//                bundle.putFloat("zoomFactor", mGLView.getZoomFactor());
+//                bundle.putInt("activeTrace", otherSnapshotID);
+
+                SnapshotFragment snapshotFragment = new SnapshotFragment();
+                snapshotFragment.setArguments(bundle);
+
+                FragmentTransaction ft = getFragmentManager().beginTransaction();
+                ft.replace(android.R.id.content, snapshotFragment, "SNAPSHOT");
+                ft.addToBackStack("SNAPSHOT");
+                ft.commitAllowingStateLoss();
                 break;
             case R.id.action_settings:
                 break;
