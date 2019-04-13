@@ -5,12 +5,9 @@ import android.graphics.PointF;
 import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.Snapshot;
-import net.orangevertex.observerdroid.model.Space;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
-import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
 import java.util.*;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * An activity snapshot is a snapshot that contains observations of activities (sitting, standing, walking, interacting) for a specific day/time/floor
@@ -20,13 +17,13 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     private static final float minRecordDistanceMultiplier = 0.5f;
     private final SparseArray<List<ActiveEntity>> interactions;
     private final float minRecordDistance;
-    private final int newMovableEntityWaitTime = 300;
+    private final int longTouchWaitTime = 300;
     // if long pressing on blank space (not on an existing entity) then wait some more
     private final int additionalFromBlankWaitTime = 200;
     Date startDate;
     int prevPointerCount = 0;
     private PointF newEntityXY;
-    private Thread newEntityThread;
+    private Thread longTouchThread;
     private ActiveEntity currentEntity;
 
     public GLESActivitySnapshot(Snapshot snapshot) {
@@ -34,7 +31,6 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         interactions = new SparseArray<>();
         java.util.List<ActiveEntity> existingEntities = ActiveEntityDataSource.INSTANCE.getEntitiesForSnapshot(snapshot.getID());
         addEntities(existingEntities);
-        System.err.println("Found: " + existingEntities.size() + " entities");
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
     }
 
@@ -81,22 +77,26 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         return interactions;
     }
 
+    void interruptLondTouchThread() {
+
+    }
 
     @Override
     public boolean actionMove(float x, float y) {
-        if (null != newEntityThread && null != newEntityXY &&
+        if (null != longTouchThread && null != newEntityXY &&
                 Math.sqrt(Math.pow(x - newEntityXY.x, 2) + Math.pow(y - newEntityXY.y, 2))
                         > ActiveEntity.activeEntityRadius) {
-            newEntityThread.interrupt();
+            longTouchThread.interrupt();
         }
         return false;
     }
 
     @Override
     public boolean actionUp() {
-        if (null != newEntityThread) {
-            newEntityThread.interrupt();
+        if (null != longTouchThread) {
+            longTouchThread.interrupt();
         }
+        unsetTapped();
         return true;
     }
 
@@ -104,38 +104,31 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     public boolean actionDown(final float x, final float y, int pointerCount) {
         setTapped(getEntityAt(x, y));
         if (null != getTapped() && getTapped() instanceof ActiveEntity) {
-            unsetTapped();
+            System.err.println(getTapped().getIdInDB());
         }
-//        if (null != getTapped() && getTapped() instanceof Trace) {
-//            getTapped().startMoving();
-//        }
         newEntityXY = new PointF(x, y);
-        if (null != newEntityThread && newEntityThread.isAlive()) {
+        if (null != longTouchThread && longTouchThread.isAlive()) {
             if (pointerCount == 2 && prevPointerCount == 1) {
-                newEntityThread.interrupt();
+                longTouchThread.interrupt();
                 currentEntity = null;
             }
         } else if (pointerCount == 1) {
-            newEntityThread = new Thread() {
+            longTouchThread = new Thread() {
                 public void run() {
                     try {
-                        this.sleep(newMovableEntityWaitTime);
+                        this.sleep(longTouchWaitTime);
                     } catch (InterruptedException e) {
                         newEntityXY = null;
                         return;
                     }
-//                    if (null != getTapped()) {
-//                        if (getTapped() instanceof Trace) {
-//                            currentPathEntity = (Trace) getTapped();
-//                            unsetTapped();
-//                        } else {
-//                            currentPathEntity = TraceDataSource.INSTANCE.createTrace(getTapped().getX(), getTapped().getY(), 0, getSnapshot().getID());
-//                            unsetTapped();
-//                            addEntity(currentPathEntity);
-//                        }
-//                        newEntityXY = null;
-//                        return;
-//                    }
+                    if (null != getTapped()) {
+                        if (getTapped() instanceof ActiveEntity) {
+                            currentEntity = (ActiveEntity) getTapped();
+                            unsetTapped();
+                        }
+                        newEntityXY = null;
+                        return;
+                    }
                     try {
                         this.sleep(additionalFromBlankWaitTime);
                     } catch (InterruptedException e) {
@@ -145,14 +138,12 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                     currentEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(null, x, y, 0,
                             0, 0, -1, 0, getSnapshot().getID(),
                             getSnapshot().getSpace().getID());
-//                    currentEntity.startLife = fadeLife;
-//                    currentEntity.startMoving();
-
+                    unsetTapped();
                     addEntity(currentEntity);
                     newEntityXY = null;
                 }
             };
-            newEntityThread.start();
+            longTouchThread.start();
         }
         prevPointerCount = pointerCount;
         return true;

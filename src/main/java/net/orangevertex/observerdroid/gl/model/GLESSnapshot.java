@@ -111,7 +111,9 @@ public class GLESSnapshot {
     }
 
     public void unsetTapped() {
-        this.tapped = null;
+        if (null != getTapped()) {
+            this.tapped = null;
+        }
     }
 
     public ActiveEntity getTapped() {
