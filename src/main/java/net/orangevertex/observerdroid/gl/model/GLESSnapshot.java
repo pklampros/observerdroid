@@ -28,6 +28,7 @@ public class GLESSnapshot {
     private GLESLowPolyTorus lowPolyTorus;
     private ActiveEntity tapped;
     private RectF boundingBox;
+    final GLESActiveEntityHUD activeEntityHUD = new GLESActiveEntityHUD();
 
     public GLESSnapshot(Snapshot snapshot) {
         this.snapshot = snapshot;
@@ -36,6 +37,7 @@ public class GLESSnapshot {
     }
 
     public void initGL() {
+        activeEntityHUD.initGL();
         boundingBox = snapshot.getSpace().getBoundingBoxFromDB();
         spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
         lowPolyDisk = new GLESLowPolyDisk();
@@ -108,6 +110,7 @@ public class GLESSnapshot {
                 lowPolyTorus.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
             }
         }
+        activeEntityHUD.draw(mMVPMatrix);
     }
 
     public void unsetTapped() {

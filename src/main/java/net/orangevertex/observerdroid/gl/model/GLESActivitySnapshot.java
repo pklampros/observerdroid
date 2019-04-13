@@ -81,6 +81,11 @@ public class GLESActivitySnapshot extends GLESSnapshot {
 
     }
 
+    void showActiveEntityHUD(float x, float y) {
+        activeEntityHUD.setLocation(x, y);
+        activeEntityHUD.setShow(true);
+    }
+
     @Override
     public boolean actionMove(float x, float y) {
         if (null != longTouchThread && null != newEntityXY &&
@@ -124,6 +129,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                     if (null != getTapped()) {
                         if (getTapped() instanceof ActiveEntity) {
                             currentEntity = (ActiveEntity) getTapped();
+                            showActiveEntityHUD(currentEntity.getX(), currentEntity.getY());
                             unsetTapped();
                         }
                         newEntityXY = null;

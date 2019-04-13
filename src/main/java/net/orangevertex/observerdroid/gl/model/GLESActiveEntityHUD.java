@@ -1,0 +1,33 @@
+package net.orangevertex.observerdroid.gl.model;
+
+import android.graphics.PointF;
+import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
+
+/**
+ * Holds information to render a HUD over an entity. Meant as a singleton
+ * Created by Petros Koutsolampros on 2019-04-13.
+ */
+public class GLESActiveEntityHUD {
+    private boolean show = false;
+    private PointF location = new PointF(0,0);
+    private GLESLowPolyTorus lowPolyTorus;
+
+    public void setShow(boolean show) {
+        this.show = show;
+    }
+
+    public void setLocation(float x, float y) {
+        this.location.x = x;
+        this.location.y = y;
+    }
+
+    public void initGL() {
+        lowPolyTorus = new GLESLowPolyTorus();
+    }
+
+    public void draw(float[] mMVPMatrix) {
+        if(show) {
+            lowPolyTorus.draw(mMVPMatrix, new float[]{location.x, location.y});
+        }
+    }
+}
