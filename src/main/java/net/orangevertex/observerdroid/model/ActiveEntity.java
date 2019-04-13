@@ -49,41 +49,6 @@ public class ActiveEntity {
         return touchFactor;
     }
 
-//    void draw(PApplet parent, float scaleViewX, float scaleViewY) {
-//        parent.stroke(0);
-//        switch (state) {
-//            case 0:
-//                parent.noFill();
-//                break;
-//            case 1:
-//                parent.fill(0, 255, 0);
-//                break;
-//            case 2:
-//                parent.fill(255, 0, 0);
-//                break;
-//            case 3:
-//                parent.fill(0, 0, 255);
-//                break;
-//        }
-//        parent.ellipse(x * scaleViewX, y * scaleViewY, activeEntityRadius * 2 * Math.abs(scaleViewX), activeEntityRadius * 2 * Math.abs(scaleViewY));
-//        if (type == Type.COMMENT_POINT) {
-//            parent.fill(255, 255, 0);
-//            parent.rect(x * scaleViewX - activeEntityRadius * 0.5f * Math.abs(scaleViewX),
-//                    y * scaleViewY - activeEntityRadius * 0.5f * Math.abs(scaleViewY),
-//                    activeEntityRadius * Math.abs(scaleViewX),
-//                    activeEntityRadius * Math.abs(scaleViewY));
-//        } else if (type == Type.SEAT) {
-//            parent.line(x * scaleViewX - activeEntityRadius * 0.5f * Math.abs(scaleViewX),
-//                    y * scaleViewY - activeEntityRadius * 0.5f * Math.abs(scaleViewY),
-//                    x * scaleViewX + activeEntityRadius * 0.5f * Math.abs(scaleViewX),
-//                    y * scaleViewY + activeEntityRadius * 0.5f * Math.abs(scaleViewY));
-//            parent.line(x * scaleViewX + activeEntityRadius * 0.5f * Math.abs(scaleViewX),
-//                    y * scaleViewY - activeEntityRadius * 0.5f * Math.abs(scaleViewY),
-//                    x * scaleViewX - activeEntityRadius * 0.5f * Math.abs(scaleViewX),
-//                    y * scaleViewY + activeEntityRadius * 0.5f * Math.abs(scaleViewY));
-//        }
-//    }
-
     public int getState() {
         return state;
     }
