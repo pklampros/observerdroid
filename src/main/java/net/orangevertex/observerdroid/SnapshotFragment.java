@@ -25,7 +25,7 @@ public class SnapshotFragment extends Fragment {
 
         int snapshotID = getArguments().getInt("snapshot_id", -1);
         if (snapshotID == -1) throw new NullPointerException("GLESActivitySnapshot ID not given");
-        currentSnapshot = new GLESTraceSnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
+        currentSnapshot = new GLESActivitySnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
 
         setHasOptionsMenu(true);
 

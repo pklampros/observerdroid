@@ -24,6 +24,20 @@ public class ActiveEntity {
     private boolean isHovered;
 
     public ActiveEntity() {
+        switch (state) {
+            case 0:
+                colour = new float[]{1f, 0f, 1f, 1f};
+                break;
+            case 1:
+                colour = new float[]{1f, 0f, 0f, 1f};
+                break;
+            case 2:
+                colour = new float[]{0f, 1f, 0f, 1f};
+                break;
+            case 3:
+                colour = new float[]{0f, 0f, 1f, 1f};
+                break;
+        }
     }
 
     ActiveEntity(int primaryID, Integer idInDB, Type type) {
