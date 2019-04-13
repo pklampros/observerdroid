@@ -105,9 +105,9 @@ public class GLESSnapshot {
         }
         for (ActiveEntity entity : entities) {
             if (entity instanceof Trace && ((Trace) entity).life == 0) continue;
-            lowPolyDisk.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+            lowPolyDisk.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.getColour());
             if (tapped == entity) {
-                lowPolyTorus.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.colour);
+                lowPolyTorus.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.getColour());
             }
         }
         activeEntityHUD.draw(mMVPMatrix);

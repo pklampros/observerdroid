@@ -161,7 +161,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
                 movableEntityPaths.put(trace, lineStrip);
             } else if (trace.hasChanged())
                 lineStrip.updateCoords(trace.getPathAsFloatArray());
-            lineStrip.draw(mMVPMatrix, trace.colour);
+            lineStrip.draw(mMVPMatrix, trace.getColour());
         }
     }
 

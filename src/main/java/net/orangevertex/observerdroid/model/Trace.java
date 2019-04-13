@@ -28,6 +28,7 @@ public class Trace extends ActiveEntity {
             new float[]{0.000f, 0.784f, 0.000f, 1f}, //	0	200	0
             new float[]{0.502f, 0.110f, 0.000f, 1f}, //	128	28	0
     };
+    private float [] colour;
     private static int currCol;
     public int startLife;
     public int life;
@@ -41,6 +42,11 @@ public class Trace extends ActiveEntity {
         path = new SparseArray<>();
         stops = new SparseArray<>();
         colour = colours[currCol++ % colours.length].clone();
+    }
+
+    @Override
+    public float[] getColour() {
+        return colour;
     }
 
     public Trace(int ID) {

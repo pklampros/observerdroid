@@ -9,7 +9,6 @@ package net.orangevertex.observerdroid.model;
 public class ActiveEntity {
     public static final float activeEntityRadius = 0.225f * 1000;
     private static final float touchFactor = 2;
-    public float[] colour;
     int[] states = new int[]{0, 1, 2, 3};
     private float x;
     private float y;
@@ -24,26 +23,26 @@ public class ActiveEntity {
     private boolean isHovered;
 
     public ActiveEntity() {
-        switch (state) {
-            case 0:
-                colour = new float[]{1f, 0f, 1f, 1f};
-                break;
-            case 1:
-                colour = new float[]{1f, 0f, 0f, 1f};
-                break;
-            case 2:
-                colour = new float[]{0f, 1f, 0f, 1f};
-                break;
-            case 3:
-                colour = new float[]{0f, 0f, 1f, 1f};
-                break;
-        }
     }
 
     ActiveEntity(int primaryID, Integer idInDB, Type type) {
         this.setPrimaryID(primaryID);
         this.setIdInDB(idInDB);
         setType(type);
+    }
+
+    public float[] getColour() {
+        switch (state) {
+            case 0:
+                return new float[]{1f, 0f, 1f, 1f};
+            case 1:
+                return new float[]{1f, 0f, 0f, 1f};
+            case 2:
+                return new float[]{0f, 1f, 0f, 1f};
+            case 3:
+                return new float[]{0f, 0f, 1f, 1f};
+        }
+        return new float[]{1f, 0f, 1f, 1f};
     }
 
     public static float getTouchFactor() {
