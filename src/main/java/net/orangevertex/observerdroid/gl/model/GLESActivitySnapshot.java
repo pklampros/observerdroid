@@ -81,13 +81,23 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         return interactions;
     }
 
+
     @Override
     public boolean actionMove(float x, float y) {
         if (null != newEntityThread && null != newEntityXY &&
                 Math.sqrt(Math.pow(x - newEntityXY.x, 2) + Math.pow(y - newEntityXY.y, 2))
-                        > ActiveEntity.activeEntityRadius
-        ) newEntityThread.interrupt();
+                        > ActiveEntity.activeEntityRadius) {
+            newEntityThread.interrupt();
+        }
         return false;
+    }
+
+    @Override
+    public boolean actionUp() {
+        if (null != newEntityThread) {
+            newEntityThread.interrupt();
+        }
+        return true;
     }
 
     @Override
