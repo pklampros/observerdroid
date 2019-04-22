@@ -1,6 +1,7 @@
 package net.orangevertex.observerdroid.gl.model;
 
 import android.graphics.PointF;
+import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 
@@ -11,7 +12,8 @@ import net.orangevertex.observerdroid.model.ActiveEntity;
 public class GLESActiveEntityHUD {
     private boolean show = false;
     private PointF location = new PointF(0,0);
-    private GLESLowPolyTorus lowPolyTorus;
+    private GLESLowPolyDisk lowPolyTorus;
+    private static final float [] colour = new float [] {0, 0, 0, 0.2f};
 
     public void setShow(boolean show) {
         this.show = show;
@@ -23,13 +25,12 @@ public class GLESActiveEntityHUD {
     }
 
     public void initGL() {
-        lowPolyTorus = new GLESLowPolyTorus(ActiveEntity.activeEntityRadius*1.05f,
-                ActiveEntity.activeEntityRadius*.05f);
+        lowPolyTorus = new GLESLowPolyDisk(ActiveEntity.activeEntityRadius*5f);
     }
 
     public void draw(float[] mMVPMatrix) {
         if(show) {
-            lowPolyTorus.draw(mMVPMatrix, new float[]{location.x, location.y});
+            lowPolyTorus.draw(mMVPMatrix, new float[]{location.x, location.y}, colour);
         }
     }
 }
