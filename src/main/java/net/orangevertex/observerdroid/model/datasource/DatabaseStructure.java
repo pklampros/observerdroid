@@ -61,7 +61,7 @@ final class DatabaseStructure {
 
         ACTIVITY_ENTITY_TYPES_ID("activity_type_id", "INTEGER PRIMARY KEY"),
         ACTIVITY_ENTITY_TYPES_NAME("name", "TEXT NOT NULL"),
-        ACTIVITY_ENTITY_TYPES_RADIUS("radius", "REAL NOT NULL"),
+        ACTIVITY_ENTITY_TYPES_SIZE("size", "REAL NOT NULL"),
 
         ACTIVITY_ENTITY_TYPE_STATES_ID("activity_entity_type_state_id", "INTEGER NOT NULL"),
         ACTIVITY_ENTITY_TYPE_STATES_TYPE_ID("activity_entity_type_id", "INTEGER NOT NULL"),
@@ -172,7 +172,7 @@ final class DatabaseStructure {
         ACTIVITY_ENTITY_TYPES("activity_entity_types",
                 Column.ACTIVITY_ENTITY_TYPES_ID,
                 Column.ACTIVITY_ENTITY_TYPES_NAME,
-                Column.ACTIVITY_ENTITY_TYPES_RADIUS),
+                Column.ACTIVITY_ENTITY_TYPES_SIZE),
         ACTIVITY_ENTITY_TYPE_STATES("activity_entity_type_states",
                 Column.ACTIVITY_ENTITY_TYPE_STATES_ID,
                 Column.ACTIVITY_ENTITY_TYPE_STATES_TYPE_ID,

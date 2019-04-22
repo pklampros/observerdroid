@@ -20,6 +20,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * when they are visible that are heavy to hold in the model
  */
 public class GLESSnapshot {
+    final GLESActiveEntityHUD activeEntityHUD = new GLESActiveEntityHUD();
     private final Snapshot snapshot;
     private final List<ActiveEntity> entities;
     private final List<PersistentEntity> persistentEntities;
@@ -28,7 +29,6 @@ public class GLESSnapshot {
     private GLESLowPolyTorus lowPolyTorus;
     private ActiveEntity tapped;
     private RectF boundingBox;
-    final GLESActiveEntityHUD activeEntityHUD = new GLESActiveEntityHUD();
 
     public GLESSnapshot(Snapshot snapshot) {
         this.snapshot = snapshot;
@@ -40,8 +40,9 @@ public class GLESSnapshot {
         activeEntityHUD.initGL();
         boundingBox = snapshot.getSpace().getBoundingBoxFromDB();
         spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
-        lowPolyDisk = new GLESLowPolyDisk();
-        lowPolyTorus = new GLESLowPolyTorus();
+        lowPolyDisk = new GLESLowPolyDisk(ActiveEntity.activeEntityRadius);
+        lowPolyTorus = new GLESLowPolyTorus(ActiveEntity.activeEntityRadius*1.2f,
+                ActiveEntity.activeEntityRadius*.5f);
     }
 
     public Snapshot getSnapshot() {

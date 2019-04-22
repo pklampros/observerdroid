@@ -2,6 +2,7 @@ package net.orangevertex.observerdroid.gl.model;
 
 import android.graphics.PointF;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
+import net.orangevertex.observerdroid.model.ActiveEntity;
 
 /**
  * Holds information to render a HUD over an entity. Meant as a singleton
@@ -22,7 +23,8 @@ public class GLESActiveEntityHUD {
     }
 
     public void initGL() {
-        lowPolyTorus = new GLESLowPolyTorus();
+        lowPolyTorus = new GLESLowPolyTorus(ActiveEntity.activeEntityRadius*1.05f,
+                ActiveEntity.activeEntityRadius*.05f);
     }
 
     public void draw(float[] mMVPMatrix) {

@@ -86,7 +86,7 @@ public class ActiveEntityDataSource {
                         DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_PERSISTENT_ID
                 )
         ));
-        activeEntity.setType(cursor.getInt(
+        activeEntity.setTypeFromTypeID(cursor.getInt(
                 SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_TYPE
                 )
@@ -127,7 +127,7 @@ public class ActiveEntityDataSource {
     }
 
     public void updateEntity(ActiveEntity ae) {
-        updateEntity(ae.getPrimaryIDAsStringArray(), ae.getX(), ae.getY(), ae.getTypeID(), ae.getState(), 0, 0, ae.getComment());
+        updateEntity(ae.getPrimaryIDAsStringArray(), ae.getX(), ae.getY(), ae.getTypeID(), ae.getCurrStateID(), 0, 0, ae.getComment());
     }
 
     private void updateEntity(String[] primaryIDAsStringArray, float x, float y, int type, int state, int flagbit, float angle, String comment) {
@@ -195,6 +195,5 @@ public class ActiveEntityDataSource {
             }
         }
         return entities;
-
     }
 }

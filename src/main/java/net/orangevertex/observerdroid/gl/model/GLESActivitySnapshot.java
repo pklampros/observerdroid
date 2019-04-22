@@ -4,6 +4,7 @@ package net.orangevertex.observerdroid.gl.model;
 import android.graphics.PointF;
 import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.ActiveEntity;
+import net.orangevertex.observerdroid.model.ActiveEntityType;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
@@ -34,7 +35,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
     }
 
-    ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntity.Type type) {
+    ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntityType type) {
         ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.getID(), state, 0, -1, 0, getSnapshot().getID(),
                 getSnapshot().getSpace().getID());
         super.addEntity(activeEntity);
@@ -42,26 +43,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     }
 
     void setNextEntityState(ActiveEntity e) {
-        setState(e, e.getNextState());
-    }
-
-    private void setState(ActiveEntity e, int newState) {
-        e.setStateTo(newState);
-        ActiveEntityDataSource.INSTANCE.updateEntity(e);
-        if (e.getState() == 0) {
-            for (int i = 0; i < interactions.size(); i++) {
-                int key = interactions.keyAt(i);
-                List<ActiveEntity> interaction = interactions.get(key);
-                if (interaction.contains(e)) {
-                    interaction.remove(e);
-                    ActiveEntityDataSource.INSTANCE.updateEntityInteraction(e.getPrimaryIDAsStringArray(), -1);
-                    if (interaction.size() == 1) {
-                        ActiveEntityDataSource.INSTANCE.updateEntityInteraction(interaction.get(0).getPrimaryIDAsStringArray(), -1);
-                        interactions.remove(key);
-                    }
-                }
-            }
-        }
+        e.setNextState();
     }
 
     void addInteraction(int id, List<ActiveEntity> interaction) {
@@ -100,6 +82,9 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     public boolean actionUp() {
         if (null != longTouchThread) {
             longTouchThread.interrupt();
+        }
+        if (null != getTapped()) {
+            getTapped().setNextState();
         }
         unsetTapped();
         return true;

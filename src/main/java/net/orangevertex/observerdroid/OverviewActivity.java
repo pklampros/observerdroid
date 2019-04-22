@@ -6,6 +6,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.*;
+import net.orangevertex.observerdroid.model.Observation;
 import net.orangevertex.observerdroid.model.datasource.*;
 
 import java.io.File;
@@ -29,6 +30,9 @@ public class OverviewActivity extends Activity {
         SnapshotDataSource.createInstance(Database.INSTANCE);
         TraceDataSource.createInstance(Database.INSTANCE);
         ActiveEntityDataSource.createInstance(Database.INSTANCE);
+        ObservationDataSource.createInstance(Database.INSTANCE);
+        Observation.createInstance();
+        Observation.INSTANCE.setActiveEntityTypes(ObservationDataSource.INSTANCE.getActiveEntityTypes());
 
         // Restore local file if it exists
         restoreLocalFileIfExists();

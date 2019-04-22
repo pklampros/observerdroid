@@ -41,4 +41,17 @@ public class GeometryUtils {
         }
         return vertices;
     }
+
+    /**
+     * Returns a radius with the 3rd dimension as 0 if the inner circle or 1 if the outer
+     *
+     * @return
+     */
+    public static float[] generateAdaptiveTorusStrip(float innerRadius, float outerRadius, int sides, boolean close) {
+        float[] vertices = generateTorusStrip(innerRadius, outerRadius, sides, close, true);
+        for (int i = 5; i < vertices.length; i += 6) {
+            vertices[i] = 1;
+        }
+        return vertices;
+    }
 }

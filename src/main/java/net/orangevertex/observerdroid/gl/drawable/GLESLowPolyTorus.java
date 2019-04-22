@@ -12,16 +12,19 @@ import java.nio.FloatBuffer;
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class GLESLowPolyTorus {
-    private static final int COORDS_PER_VERTEX = 2;
-    private static final float[] coordinates = GeometryUtils.generateTorusStrip(350, 450, 12, false, false);
+    private static final int COORDS_PER_VERTEX = 3;
+    private static final float[] coordinates = GeometryUtils.generateAdaptiveTorusStrip(
+            1, 1f, 12, false);
     private static final int vertexStride = COORDS_PER_VERTEX * 4;
     private static final String vertexShaderCode =
             "uniform mat4 uMVPMatrix;" +
                     "attribute vec4 vPosition;" +
+                    "uniform vec2 fRadius;" +
                     "uniform vec2 wOffset;" +
                     "void main() {" +
-                    "  vec4 fPosition = vec4(vPosition[0] + wOffset[0]" +
-                    "  , vPosition[1] + wOffset[1],0,1);" +
+                    "  float radius = fRadius[0] + (vPosition[2] * fRadius[1]);" +
+                    "  vec4 fPosition = vec4(vPosition[0] * radius + wOffset[0]" +
+                    "  , vPosition[1] * radius + wOffset[1],0,1);" +
                     "  gl_Position = uMVPMatrix * fPosition;" +
                     "}";
     private static final String fragmentShaderCode =
@@ -36,11 +39,12 @@ public class GLESLowPolyTorus {
     private final FloatBuffer vertexBuffer;
     private final int mPositionHandle;
     private final int mOffsetHandle;
+    private final int mRadiusHandle;
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
     private final int buffer[] = new int[1];
 
-    public GLESLowPolyTorus() {
+    public GLESLowPolyTorus(float innerRadius, float outerRadius) {
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 coordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());
@@ -62,8 +66,11 @@ public class GLESLowPolyTorus {
         GLES20.glLinkProgram(mProgram);
         mPositionHandle = GLES20.glGetAttribLocation(mProgram, "vPosition");
         mOffsetHandle = GLES20.glGetUniformLocation(mProgram, "wOffset");
+        mRadiusHandle = GLES20.glGetUniformLocation(mProgram, "fRadius");
         mMVPMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uMVPMatrix");
         mColorHandle = GLES20.glGetUniformLocation(mProgram, "vColor");
+        GLES20.glUseProgram(mProgram);
+        GLES20.glUniform2fv(mRadiusHandle, 1, new float [] {innerRadius, outerRadius}, 0);
     }
 
     public void draw(float[] mvpMatrix, float[] offset) {

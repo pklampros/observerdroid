@@ -9,7 +9,6 @@ public class PersistentEntity extends ActiveEntity {
     public PersistentEntity(float posX, float posY) {
         setX(posX);
         setY(posY);
-        states = new int[]{0, 1};
     }
 
 }

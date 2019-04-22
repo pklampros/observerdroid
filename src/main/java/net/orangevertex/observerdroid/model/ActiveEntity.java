@@ -1,5 +1,10 @@
 package net.orangevertex.observerdroid.model;
 
+import android.util.Pair;
+import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
+
+import java.util.List;
+
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  * An active entity is the main resource captured through the observation app and
@@ -7,17 +12,18 @@ package net.orangevertex.observerdroid.model;
  * essentially points in space
  */
 public class ActiveEntity {
-    public static final float activeEntityRadius = 0.225f * 1000;
+//        public static final float activeEntityRadius = 0.225f * 1000;
+    public static final float activeEntityRadius = 0.0225f;
     private static final float touchFactor = 2;
-    int[] states = new int[]{0, 1, 2, 3};
     private float x;
     private float y;
     private Integer idInDB = null;
     private float a;
     private int primaryID;
     private String comment;
-    private int state = 0, flagBit;
-    private Type type = Type.PERSON;
+    private int flagBit;
+    private ActiveEntityType type;
+    private Pair<Integer, ActiveEntityTypeState> currState = null;
     private long timestamp;
     private String[] primaryIDAsStringArray;
     private boolean isHovered;
@@ -25,60 +31,55 @@ public class ActiveEntity {
     public ActiveEntity() {
     }
 
-    ActiveEntity(int primaryID, Integer idInDB, Type type) {
+    ActiveEntity(int primaryID, Integer idInDB, ActiveEntityType type) {
         this.setPrimaryID(primaryID);
         this.setIdInDB(idInDB);
         setType(type);
-    }
-
-    public float[] getColour() {
-        switch (state) {
-            case 0:
-                return new float[]{1f, 0f, 1f, 1f};
-            case 1:
-                return new float[]{1f, 0f, 0f, 1f};
-            case 2:
-                return new float[]{0f, 1f, 0f, 1f};
-            case 3:
-                return new float[]{0f, 0f, 1f, 1f};
-        }
-        return new float[]{1f, 0f, 1f, 1f};
     }
 
     public static float getTouchFactor() {
         return touchFactor;
     }
 
-    public int getState() {
-        return state;
+    public float[] getColour() {
+        return currState.second.colour;
     }
 
-    public void setStateTo(int state) {
-        this.state = state;
+    public void setStateTo(int stateID) {
+        currState = type.getStateByID(stateID);
     }
 
-    boolean isOfType(Type type) {
-        return this.type == type;
-    }
-
-    private void setType(Type type) {
+    private void setType(ActiveEntityType type) {
         this.type = type;
-        if (type == Type.SEAT) states = new int[]{0, 1};
-        else if (type == Type.COMMENT_POINT) states = new int[]{0};
+        currState = type.getDefaultState();
     }
 
-    public void setType(int typeID) {
-        this.type = Type.fromID(typeID);
-        if (this.type == Type.SEAT) states = new int[]{0, 1};
-        else if (this.type == Type.COMMENT_POINT) states = new int[]{0};
+    public void setTypeFromTypeID(int typeID) {
+        this.type = Observation.INSTANCE.getActiveEntityTypeFromID(typeID);
     }
 
     public int getTypeID() {
-        return type.ID;
+        return type.getID();
     }
 
-    public int getNextState() {
-        return (state + 1) % states.length;
+    public void setNextState() {
+        currState = type.getNextState(currState.first);
+        if (!currState.second.canInteract) removeFromInteractions();
+    }
+
+    public void removeFromInteractions() {
+//        for (int i = 0; i < interactions.size(); i++) {
+//            int key = interactions.keyAt(i);
+//            List<ActiveEntity> interaction = interactions.get(key);
+//            if (interaction.contains(e)) {
+//                interaction.remove(e);
+//                ActiveEntityDataSource.INSTANCE.updateEntityInteraction(e.getPrimaryIDAsStringArray(), -1);
+//                if (interaction.size() == 1) {
+//                    ActiveEntityDataSource.INSTANCE.updateEntityInteraction(interaction.get(0).getPrimaryIDAsStringArray(), -1);
+//                    interactions.remove(key);
+//                }
+//            }
+//        }
     }
 
     public void setFlagBit(int flagBit) {
@@ -151,23 +152,7 @@ public class ActiveEntity {
 
     }
 
-    public enum Type {
-        ROUND_IS_EMPTY(-3), COMMENT_ROUND(-2), COMMENT_POINT(-1), PERSON(0), SEAT(1), OBJECT(2);
-        final int ID;
-
-        Type(int ID) {
-            this.ID = ID;
-        }
-
-        static Type fromID(int ID) {
-            for (Type t : Type.values())
-                if (ID == t.ID)
-                    return t;
-            return null;
-        }
-
-        public int getID() {
-            return ID;
-        }
+    public int getCurrStateID() {
+        return currState.second.ID;
     }
 }
