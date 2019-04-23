@@ -38,6 +38,21 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         java.util.List<ActiveEntity> existingEntities = ActiveEntityDataSource.INSTANCE.getEntitiesForSnapshot(snapshot.getID());
         addEntities(existingEntities);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
+        SparseArray<List<Integer>> collectionData = ActiveEntityDataSource.INSTANCE.getCollectionsForSnapshot(snapshot.getID());
+
+        SparseArray<ActiveEntity> tempEntityMap = new SparseArray<>();
+        for (ActiveEntity e : existingEntities) {
+            tempEntityMap.put(e.getPrimaryID(), e);
+        }
+        for (int i = 0, nsize = collectionData.size(); i < nsize; i++) {
+            int collectionID = collectionData.keyAt(i);
+            List<Integer> entityIDs = collectionData.valueAt(i);
+            List<ActiveEntity> entities = new ArrayList<>(entityIDs.size());
+            for (Integer entityID : entityIDs) {
+                entities.add(tempEntityMap.get(entityID));
+            }
+            createCollection(collectionID, entities);
+        }
     }
 
     public void initGL() {

@@ -8,13 +8,11 @@ import java.util.List;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column;
 import net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Table;
 
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_ID;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID;
-import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Table.SNAPSHOT_ACTIVITY_ENTITIES;
 
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
@@ -22,9 +20,10 @@ import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.
  */
 public class ActiveEntityDataSource {
     public static ActiveEntityDataSource INSTANCE;
-    private final String findNextEntityIDQuery = "SELECT max(" + SNAPSHOT_ACTIVITY_ENTITIES_ID.toString()
-            + ") FROM " + SNAPSHOT_ACTIVITY_ENTITIES.toString() + " AS max_id";
-    private final String findNextInteractionIDQuery = "SELECT max(" + Column.COLLECTIONS_ID.toString() + ") FROM " + Table.COLLECTIONS.toString();
+    private final String findNextEntityIDQuery = "SELECT max(" + Column.SNAPSHOT_ACTIVITY_ENTITIES_ID.toString()
+            + ") FROM " + Table.SNAPSHOT_ACTIVITY_ENTITIES.toString() + " AS max_id";
+    private final String findNextInteractionIDQuery = "SELECT max(" + Column.COLLECTIONS_ID.toString() + ") FROM "
+            + Table.COLLECTIONS.toString();
     private final String getCollectionSnapshotQuery = "SELECT " + Column.COLLECTIONS_SNAPSHOT_ID.toString() +
             " FROM " + Table.COLLECTIONS.toString() + " WHERE " + Column.COLLECTIONS_ID.toString() + " = ?";
 
@@ -52,20 +51,21 @@ public class ActiveEntityDataSource {
         return database.query(table.toString(), cols, whereClause, args, null, null, null);
     }
 
-    public ActiveEntity createActiveEntity(Integer persistentID, float x, float y, int type, int state, int flagbit, int interaction, float angle, int snapshotID, int spaceID) {
+    public ActiveEntity createActiveEntity(Integer persistentID, float x, float y, int type, int state, int flagbit,
+                                           int interaction, float angle, int snapshotID, int spaceID) {
         database.beginTransaction();
         Cursor cursor = database.rawQuery(findNextEntityIDQuery, null);
         cursor.moveToFirst();
         int newEntityPrimaryID = cursor.getInt(0) + 1;
 
         ContentValues values = new ContentValues();
-        values.put(SNAPSHOT_ACTIVITY_ENTITIES_ID.toString(), newEntityPrimaryID);
+        values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_ID.toString(), newEntityPrimaryID);
         if (null != persistentID) {
             values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_PERSISTENT_ID.toString(), persistentID);
         } else {
             values.putNull(Column.SNAPSHOT_ACTIVITY_ENTITIES_PERSISTENT_ID.toString());
         }
-        values.put(SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID.toString(), snapshotID);
+        values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID.toString(), snapshotID);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_TYPE.toString(), type);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_STATE.toString(), state);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_FLAG_BIT.toString(), flagbit);
@@ -75,14 +75,15 @@ public class ActiveEntityDataSource {
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_TIMESTAMP.toString(), new Date().getTime());
 
 
-        database.insert(SNAPSHOT_ACTIVITY_ENTITIES.toString(), null,
+        database.insert(Table.SNAPSHOT_ACTIVITY_ENTITIES.toString(), null,
                 values);
 
         database.setTransactionSuccessful();
         database.endTransaction();
 
-        cursor = database.query(SNAPSHOT_ACTIVITY_ENTITIES.toString(),
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnStrings(), SNAPSHOT_ACTIVITY_ENTITIES_ID + " = " + newEntityPrimaryID, null,
+        cursor = database.query(Table.SNAPSHOT_ACTIVITY_ENTITIES.toString(),
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnStrings(), Column.SNAPSHOT_ACTIVITY_ENTITIES_ID +
+                        " = " + newEntityPrimaryID, null,
                 null, null, null);
         cursor.moveToFirst();
         ActiveEntity newActivity = cursorToActiveEntity(cursor);
@@ -93,47 +94,47 @@ public class ActiveEntityDataSource {
     private ActiveEntity cursorToActiveEntity(Cursor cursor) {
         ActiveEntity activeEntity = new ActiveEntity();
         activeEntity.setPrimaryID(cursor.getInt(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
-                        SNAPSHOT_ACTIVITY_ENTITIES_ID
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                        Column.SNAPSHOT_ACTIVITY_ENTITIES_ID
                 )
         ));
         activeEntity.setIdInDB(cursor.getInt(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_PERSISTENT_ID
                 )
         ));
         activeEntity.setTypeFromTypeID(cursor.getInt(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_TYPE
                 )
         ));
         activeEntity.setStateTo(cursor.getInt(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_STATE
                 )
         ));
         activeEntity.setFlagBit(cursor.getInt(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_FLAG_BIT
                 )
         ));
         activeEntity.setA(cursor.getFloat(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_ANGLE
                 )
         ));
         activeEntity.setX(cursor.getFloat(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_X
                 )
         ));
         activeEntity.setY(cursor.getFloat(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_Y
                 )
         ));
         activeEntity.setTimestamp(cursor.getLong(
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_TIMESTAMP
                 )
         ));
@@ -143,10 +144,12 @@ public class ActiveEntityDataSource {
     }
 
     public void updateEntity(ActiveEntity ae) {
-        updateEntity(ae.getPrimaryIDAsStringArray(), ae.getX(), ae.getY(), ae.getTypeID(), ae.getCurrStateID(), 0, 0, ae.getComment());
+        updateEntity(ae.getPrimaryIDAsStringArray(), ae.getX(), ae.getY(), ae.getTypeID(),
+                ae.getCurrStateID(), 0, 0, ae.getComment());
     }
 
-    private void updateEntity(String[] primaryIDAsStringArray, float x, float y, int type, int state, int flagbit, float angle, String comment) {
+    private void updateEntity(String[] primaryIDAsStringArray, float x, float y, int type,
+                              int state, int flagbit, float angle, String comment) {
 
         ContentValues values = new ContentValues();
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_TYPE.toString(), type);
@@ -156,7 +159,8 @@ public class ActiveEntityDataSource {
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_X.toString(), x);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_Y.toString(), y);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_TIMESTAMP.toString(), new Date().getTime());
-        database.update(SNAPSHOT_ACTIVITY_ENTITIES.toString(), values, SNAPSHOT_ACTIVITY_ENTITIES_ID.toString() + " = ?",
+        database.update(Table.SNAPSHOT_ACTIVITY_ENTITIES.toString(), values,
+                Column.SNAPSHOT_ACTIVITY_ENTITIES_ID.toString() + " = ?",
                 primaryIDAsStringArray);
     }
 
@@ -209,8 +213,9 @@ public class ActiveEntityDataSource {
     public List<ActiveEntity> getEntitiesForSnapshot(int snapshotID) {
         List<ActiveEntity> entities = new ArrayList<>();
 
-        try (Cursor cursor = Database.INSTANCE.getDatabase().query(SNAPSHOT_ACTIVITY_ENTITIES.toString(),
-                SNAPSHOT_ACTIVITY_ENTITIES.getColumnStrings(), SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID.toString() + " = ?",
+        try (Cursor cursor = Database.INSTANCE.getDatabase().query(Table.SNAPSHOT_ACTIVITY_ENTITIES.toString(),
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnStrings(),
+                Column.SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID.toString() + " = ?",
                 new String[]{String.valueOf(snapshotID)}, null, null, null)) {
 
 
@@ -221,5 +226,48 @@ public class ActiveEntityDataSource {
             }
         }
         return entities;
+    }
+
+    public List<Integer> getEntityIDsForCollection(int collectionID) {
+        List<Integer> entityIDs = new ArrayList<>();
+
+        try (Cursor cursor = Database.INSTANCE.getDatabase().query(Table.COLLECTION_ENTITIES.toString(),
+                Table.COLLECTION_ENTITIES.getColumnStrings(), Column.COLLECTION_ENTITIES_INTERACTION_ID.toString() + " = ?",
+                new String[]{String.valueOf(collectionID)}, null, null, null)) {
+
+
+            cursor.moveToFirst();
+            while (!cursor.isAfterLast()) {
+                int entityID = cursor.getInt(
+                        Table.COLLECTION_ENTITIES.getColumnIndex(
+                                Column.COLLECTION_ENTITIES_ENTITY_ID
+                        )
+                );
+                entityIDs.add(entityID);
+                cursor.moveToNext();
+            }
+        }
+        return entityIDs;
+    }
+
+    public SparseArray<List<Integer>> getCollectionsForSnapshot(int snapshotID) {
+        SparseArray<List<Integer>> collections = new SparseArray<>();
+        try (Cursor cursor = Database.INSTANCE.getDatabase().query(Table.COLLECTIONS.toString(),
+                Table.COLLECTIONS.getColumnStrings(), Column.COLLECTIONS_SNAPSHOT_ID.toString() + " = ?",
+                new String[]{String.valueOf(snapshotID)}, null, null, null)) {
+
+
+            cursor.moveToFirst();
+            while (!cursor.isAfterLast()) {
+                int collectionID = cursor.getInt(
+                        Table.COLLECTIONS.getColumnIndex(
+                                Column.COLLECTIONS_ID
+                        )
+                );
+                collections.put(collectionID, getEntityIDsForCollection(collectionID));
+                cursor.moveToNext();
+            }
+        }
+        return collections;
     }
 }
