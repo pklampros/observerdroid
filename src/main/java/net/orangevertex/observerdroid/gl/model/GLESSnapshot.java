@@ -41,8 +41,8 @@ public class GLESSnapshot {
         boundingBox = snapshot.getSpace().getBoundingBoxFromDB();
         spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
         lowPolyDisk = new GLESLowPolyDisk(ActiveEntity.activeEntityRadius);
-        lowPolyTorus = new GLESLowPolyTorus(ActiveEntity.activeEntityRadius*1.2f,
-                ActiveEntity.activeEntityRadius*.5f);
+        lowPolyTorus = new GLESLowPolyTorus(ActiveEntity.activeEntityRadius * 1.5f,
+                ActiveEntity.activeEntityRadius * .75f);
     }
 
     public Snapshot getSnapshot() {
