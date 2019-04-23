@@ -18,7 +18,7 @@ import java.util.*;
  */
 public class GLESActivitySnapshot extends GLESSnapshot {
     private static final float minRecordDistanceMultiplier = 0.5f;
-    private final SparseArray<List<ActiveEntity>> interactions;
+    private final SparseArray<GLESEntityCollection> collections;
     private final float minRecordDistance;
     private final int longTouchWaitTime = 300;
     // if long pressing on blank space (not on an existing entity) then wait some more
@@ -34,7 +34,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
 
     public GLESActivitySnapshot(Snapshot snapshot) {
         super(snapshot);
-        interactions = new SparseArray<>();
+        collections = new SparseArray<>();
         java.util.List<ActiveEntity> existingEntities = ActiveEntityDataSource.INSTANCE.getEntitiesForSnapshot(snapshot.getID());
         addEntities(existingEntities);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
@@ -56,16 +56,43 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         e.setNextState();
     }
 
-    void addInteraction(int id, List<ActiveEntity> interaction) {
-        interactions.put(id, interaction);
+    void collect(ActiveEntity entity1, ActiveEntity entity2) {
+        int collection1 = entity1.getCollectionID();
+        int collection2 = entity2.getCollectionID();
+        if (collection1 != -1 && collection2 != -1) {
+            // join collections
+        } else if (collection1 != -1 && collection2 == -1) {
+            addToCollection(collections.get(collection1), entity2);
+        } else if (collection1 == -1 && collection2 != -1) {
+            addToCollection(collections.get(collection2), entity1);
+        } else {
+            List<ActiveEntity> newEntities = new ArrayList<>(Arrays.asList(entity1, entity2));
+            int newCollectionID = ActiveEntityDataSource.INSTANCE.createCollection(getSnapshot().getID(), newEntities);
+            createCollection(newCollectionID, newEntities);
+        }
+    }
+
+    private void addToCollection(GLESEntityCollection collection, ActiveEntity entity) {
+        int collectionID = collection.getID();
+        ActiveEntityDataSource.INSTANCE.addToCollection(collectionID, new ArrayList<>(Arrays.asList(entity)));
+        collection.entities.add(entity);
+        entity.setCollectionID(collectionID);
+        collection.invalidate();
+    }
+
+    void createCollection(int id, List<ActiveEntity> entities) {
+        for (ActiveEntity e : entities) {
+            e.setCollectionID(id);
+        }
+        collections.put(id, new GLESEntityCollection(id, entities));
     }
 
     void removeInteraction(int id) {
-        interactions.remove(id);
+        collections.remove(id);
     }
 
-    SparseArray<List<ActiveEntity>> getInteractions() {
-        return interactions;
+    SparseArray<GLESEntityCollection> getCollections() {
+        return collections;
     }
 
     void interruptLondTouchThread() {
@@ -99,7 +126,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         }
         if (null != getTapped()) {
             if (null != movingHovered) {
-                // make interaction
+                collect(getTapped(), movingHovered);
             } else if (getEntityAt(x, y) == getTapped()) {
                 getTapped().setNextState();
             }
@@ -113,9 +140,6 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     @Override
     public boolean actionDown(final float x, final float y, int pointerCount) {
         setTapped(getEntityAt(x, y));
-        if (null != getTapped() && getTapped() instanceof ActiveEntity) {
-            System.err.println(getTapped().getIdInDB());
-        }
         newEntityXY = new PointF(x, y);
         if (null != longTouchThread && longTouchThread.isAlive()) {
             if (pointerCount == 2 && prevPointerCount == 1) {
@@ -168,6 +192,9 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         super.draw(mMVPMatrix);
         if (null != movingHovered) {
             lowPolyTorus.draw(mMVPMatrix, new float[]{movingHovered.getX(), movingHovered.getY()}, movingHovered.getColour());
+        }
+        for (int i = 0, nsize = collections.size(); i < nsize; i++) {
+            collections.valueAt(i).draw(mMVPMatrix);
         }
         if (isMoving) {
             collectionLine.draw(mMVPMatrix);

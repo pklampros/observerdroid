@@ -27,6 +27,7 @@ public class ActiveEntity {
     private long timestamp;
     private String[] primaryIDAsStringArray;
     private boolean isHovered;
+    private int collectionID = -1;
 
     public ActiveEntity() {
     }
@@ -155,5 +156,13 @@ public class ActiveEntity {
 
     public int getCurrStateID() {
         return currState.second.ID;
+    }
+
+    public void setCollectionID(int collectionID) {
+        this.collectionID = collectionID;
+    }
+
+    public int getCollectionID() {
+        return collectionID;
     }
 }
