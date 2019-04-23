@@ -51,7 +51,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     }
 
     @Override
-    public boolean actionUp() {
+    public boolean actionUp(float x, float y) {
         if (null != newMovableEntityThread) newMovableEntityThread.interrupt();
         lastModifiedTrace = null;
         if (null != currentPathEntity) {
@@ -80,7 +80,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
         if (null != newMovableEntityThread && null != newEntityXY &&
                 Math.sqrt(Math.pow(x - newEntityXY.x, 2) + Math.pow(y - newEntityXY.y, 2))
                         > ActiveEntity.activeEntityRadius
-                ) newMovableEntityThread.interrupt();
+        ) newMovableEntityThread.interrupt();
         if (null != currentPathEntity) {
             if (Math.sqrt(Math.pow(x - currentPathEntity.getX(), 2) + Math.pow(y - currentPathEntity.getY(), 2)) > minRecordDistance) {
                 currentPathEntity.setX(x);

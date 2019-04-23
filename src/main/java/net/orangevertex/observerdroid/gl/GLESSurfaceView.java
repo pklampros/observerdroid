@@ -99,7 +99,7 @@ public class GLESSurfaceView extends GLSurfaceView {
                     return true;
                 }
             case MotionEvent.ACTION_DOWN:
-            case MotionEvent.ACTION_POINTER_DOWN:
+            case MotionEvent.ACTION_POINTER_DOWN: {
                 float x = e.getX(validPointers.get(0));
                 float y = e.getY(validPointers.get(0));
                 final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
@@ -115,12 +115,15 @@ public class GLESSurfaceView extends GLSurfaceView {
                 // opportunity to handle it. If you have overlapping views this can be a sibling view. If not it will
                 // bubble up to the parent.
                 return true;
-
+            }
             case MotionEvent.ACTION_POINTER_UP:
                 were2PointersDown = false;
                 break;
             case MotionEvent.ACTION_UP:
-                return snapshot.actionUp();
+                float x = e.getX(validPointers.get(0));
+                float y = e.getY(validPointers.get(0));
+                final float[] worldXY = mRenderer.getOrthographicTouch(x, y);
+                return snapshot.actionUp(worldXY[0], worldXY[1]);
         }
         return false;
     }

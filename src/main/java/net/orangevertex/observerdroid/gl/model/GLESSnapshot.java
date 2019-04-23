@@ -3,6 +3,7 @@ package net.orangevertex.observerdroid.gl.model;
 import android.app.Activity;
 import android.graphics.RectF;
 import android.opengl.GLES20;
+import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
 import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
@@ -24,9 +25,9 @@ public class GLESSnapshot {
     private final Snapshot snapshot;
     private final List<ActiveEntity> entities;
     private final List<PersistentEntity> persistentEntities;
+    GLESLowPolyDisk lowPolyDisk;
+    GLESLowPolyTorus lowPolyTorus;
     private GLESMultiLine spaceLines;
-    private GLESLowPolyDisk lowPolyDisk;
-    private GLESLowPolyTorus lowPolyTorus;
     private ActiveEntity tapped;
     private RectF boundingBox;
 
@@ -83,7 +84,7 @@ public class GLESSnapshot {
         return requestedEntity;
     }
 
-    public boolean actionUp() {
+    public boolean actionUp(float x, float y) {
         return false;
     }
 

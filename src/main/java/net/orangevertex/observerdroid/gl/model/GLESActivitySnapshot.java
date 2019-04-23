@@ -2,7 +2,9 @@ package net.orangevertex.observerdroid.gl.model;
 
 
 import android.graphics.PointF;
+import android.opengl.GLES20;
 import android.util.SparseArray;
+import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.ActiveEntityType;
 import net.orangevertex.observerdroid.model.Snapshot;
@@ -23,9 +25,12 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     private final int additionalFromBlankWaitTime = 200;
     Date startDate;
     int prevPointerCount = 0;
+    GLESDynamicLine collectionLine;
+    boolean isMoving = false;
     private PointF newEntityXY;
     private Thread longTouchThread;
     private ActiveEntity currentEntity;
+    private ActiveEntity movingHovered;
 
     public GLESActivitySnapshot(Snapshot snapshot) {
         super(snapshot);
@@ -33,6 +38,11 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         java.util.List<ActiveEntity> existingEntities = ActiveEntityDataSource.INSTANCE.getEntitiesForSnapshot(snapshot.getID());
         addEntities(existingEntities);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
+    }
+
+    public void initGL() {
+        super.initGL();
+        collectionLine = new GLESDynamicLine(new float[]{1, 1, 0, 0}, GLES20.GL_LINES);
     }
 
     ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntityType type) {
@@ -54,7 +64,6 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         interactions.remove(id);
     }
 
-
     SparseArray<List<ActiveEntity>> getInteractions() {
         return interactions;
     }
@@ -75,18 +84,29 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                         > ActiveEntity.activeEntityRadius) {
             longTouchThread.interrupt();
         }
+        if (null != getTapped()) {
+            collectionLine.updateLocation(new float[]{getTapped().getX(), getTapped().getY(), x, y});
+            setMovingHovered(getEntityAt(x, y));
+            isMoving = true;
+        }
         return false;
     }
 
     @Override
-    public boolean actionUp() {
+    public boolean actionUp(float x, float y) {
         if (null != longTouchThread) {
             longTouchThread.interrupt();
         }
         if (null != getTapped()) {
-            getTapped().setNextState();
+            if (null != movingHovered) {
+                // make interaction
+            } else if (getEntityAt(x, y) == getTapped()) {
+                getTapped().setNextState();
+            }
         }
         unsetTapped();
+        movingHovered = null;
+        isMoving = false;
         return true;
     }
 
@@ -138,5 +158,19 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         }
         prevPointerCount = pointerCount;
         return true;
+    }
+
+    private void setMovingHovered(ActiveEntity movingHovered) {
+        this.movingHovered = movingHovered;
+    }
+
+    public void draw(float[] mMVPMatrix) {
+        super.draw(mMVPMatrix);
+        if (null != movingHovered) {
+            lowPolyTorus.draw(mMVPMatrix, new float[]{movingHovered.getX(), movingHovered.getY()}, movingHovered.getColour());
+        }
+        if (isMoving) {
+            collectionLine.draw(mMVPMatrix);
+        }
     }
 }
