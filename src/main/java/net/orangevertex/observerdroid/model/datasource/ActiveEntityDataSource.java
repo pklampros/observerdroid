@@ -140,7 +140,7 @@ public class ActiveEntityDataSource {
         values.put(DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_X.toString(), x);
         values.put(DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_Y.toString(), y);
         values.put(DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_TIMESTAMP.toString(), new Date().getTime());
-        database.update(SNAPSHOT_ACTIVITY_ENTITIES.toString(), values, SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID.toString(),
+        database.update(SNAPSHOT_ACTIVITY_ENTITIES.toString(), values, SNAPSHOT_ACTIVITY_ENTITIES_ID.toString() + " = ?",
                 primaryIDAsStringArray);
     }
 

@@ -65,6 +65,7 @@ public class ActiveEntity {
     public void setNextState() {
         currState = type.getNextState(currState.first);
         if (!currState.second.canInteract) removeFromInteractions();
+        ActiveEntityDataSource.INSTANCE.updateEntity(this);
     }
 
     public void removeFromInteractions() {
