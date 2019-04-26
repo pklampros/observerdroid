@@ -13,7 +13,8 @@ import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 import java.util.*;
 
 /**
- * An activity snapshot is a snapshot that contains observations of activities (sitting, standing, walking, interacting) for a specific day/time/floor
+ * An activity snapshot is a snapshot that contains observations of activities
+ * (sitting, standing, walking, interacting) for a specific day/time/floor
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class GLESActivitySnapshot extends GLESSnapshot {
