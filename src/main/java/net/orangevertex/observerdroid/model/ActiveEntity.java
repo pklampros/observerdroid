@@ -12,7 +12,7 @@ import java.util.List;
  * essentially points in space
  */
 public class ActiveEntity {
-//        public static final float activeEntityRadius = 0.225f * 1000;
+    //        public static final float activeEntityRadius = 0.225f * 1000;
     public static final float activeEntityRadius = 0.0225f;
     private static final float touchFactor = 2;
     private float x;
@@ -65,23 +65,10 @@ public class ActiveEntity {
 
     public void setNextState() {
         currState = type.getNextState(currState.first);
-        if (!currState.second.canInteract) removeFromInteractions();
-        ActiveEntityDataSource.INSTANCE.updateEntity(this);
     }
 
-    public void removeFromInteractions() {
-//        for (int i = 0; i < interactions.size(); i++) {
-//            int key = interactions.keyAt(i);
-//            List<ActiveEntity> interaction = interactions.get(key);
-//            if (interaction.contains(e)) {
-//                interaction.remove(e);
-//                ActiveEntityDataSource.INSTANCE.updateEntityInteraction(e.getPrimaryIDAsStringArray(), -1);
-//                if (interaction.size() == 1) {
-//                    ActiveEntityDataSource.INSTANCE.updateEntityInteraction(interaction.get(0).getPrimaryIDAsStringArray(), -1);
-//                    interactions.remove(key);
-//                }
-//            }
-//        }
+    public void updateInDB() {
+        ActiveEntityDataSource.INSTANCE.updateEntity(this);
     }
 
     public void setFlagBit(int flagBit) {
@@ -158,11 +145,15 @@ public class ActiveEntity {
         return currState.second.ID;
     }
 
+    public int getCollectionID() {
+        return collectionID;
+    }
+
     public void setCollectionID(int collectionID) {
         this.collectionID = collectionID;
     }
 
-    public int getCollectionID() {
-        return collectionID;
+    public boolean canInteract() {
+        return currState.second.canInteract;
     }
 }

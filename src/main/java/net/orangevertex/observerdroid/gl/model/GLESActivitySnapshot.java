@@ -62,14 +62,38 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         collectionLine = new GLESDynamicLine(new float[]{1, 1, 0, 0}, GLES20.GL_LINES);
     }
 
+    public void removeFromCollections(ActiveEntity e) {
+        // remove from its collection
+        int collectionID = e.getCollectionID();
+        GLESEntityCollection collection = collections.get(collectionID);
+        collection.entities.remove(e);
+        ActiveEntityDataSource.INSTANCE.removeEntityInteraction(e.getPrimaryID(), collectionID);
+        e.setCollectionID(-1);
+        // if this collection only contains one more entity then the whole must be deleted
+        if (collection.entities.size() == 1) {
+            ActiveEntity other = collection.entities.get(0);
+            ActiveEntityDataSource.INSTANCE.removeEntityInteraction(other.getPrimaryID(), collectionID);
+            other.setCollectionID(-1);
+            collections.remove(collectionID);
+        } else {
+            collection.invalidate();
+        }
+    }
+
     void setNextEntityState(ActiveEntity e) {
         e.setNextState();
+        if (!e.canInteract()) {
+            removeFromCollections(e);
+        }
+        e.updateInDB();
     }
 
     void collect(ActiveEntity entity1, ActiveEntity entity2) {
         int collectionID1 = entity1.getCollectionID();
         int collectionID2 = entity2.getCollectionID();
-        if (collectionID1 != -1 && collectionID2 != -1) {
+        if (collectionID1 != -1 && collectionID1 == collectionID2) {
+            return;
+        } else if (collectionID1 != -1 && collectionID2 != -1) {
             GLESEntityCollection collection1 = collections.get(collectionID1);
             List<ActiveEntity> toMove = collections.get(collectionID2).entities;
             ActiveEntityDataSource.INSTANCE.addToCollection(collectionID1, toMove, true);
@@ -135,7 +159,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             if (null != movingHovered) {
                 collect(getTapped(), movingHovered);
             } else if (getEntityAt(x, y) == getTapped()) {
-                getTapped().setNextState();
+                setNextEntityState(getTapped());
             }
         }
         unsetTapped();

@@ -171,6 +171,13 @@ public class ActiveEntityDataSource {
                 Column.COLLECTION_ENTITIES_ENTITY_ID.toString() + " = ?", primaryIDAsStringArray);
     }
 
+    public void removeEntityInteraction(int entityID, int interactionID) {
+        database.delete(Table.COLLECTION_ENTITIES.toString(),
+                Column.COLLECTION_ENTITIES_ENTITY_ID.toString() + " = ? AND " +
+                        Column.COLLECTION_ENTITIES_INTERACTION_ID.toString() + " = ?",
+                new String[]{String.valueOf(entityID), String.valueOf(interactionID)});
+    }
+
     public int getSingleNumberQuery(String query, String[] args) {
         Cursor cursor = database.rawQuery(query, args);
         cursor.moveToFirst();
