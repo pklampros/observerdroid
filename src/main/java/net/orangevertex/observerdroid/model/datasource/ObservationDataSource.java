@@ -53,6 +53,27 @@ public class ObservationDataSource {
         return defaultTypeState;
     }
 
+    public int getTypeDefaultCollectionStateID(int typeID) {
+        int defaultTypeCollectionState = 0;
+        try (Cursor cursor = Database.INSTANCE.getDatabase().query(
+                ACTIVITY_ENTITY_TYPE_STATES.toString(),
+                ACTIVITY_ENTITY_TYPE_STATES.getColumnStrings(),
+                ACTIVITY_ENTITY_TYPE_STATES_TYPE_ID.toString() + " = ? AND " +
+                        ACTIVITY_ENTITY_TYPE_STATES_IS_DEFAULT_INTERACT_TYPE_STATE.toString() + " = ?",
+                new String[]{String.valueOf(typeID), String.valueOf(1)},
+                null, null, null)) {
+            cursor.moveToFirst();
+            if (!cursor.isAfterLast()) {
+                defaultTypeCollectionState = cursor.getInt(
+                        ACTIVITY_ENTITY_TYPE_STATES.getColumnIndex(
+                                ACTIVITY_ENTITY_TYPE_STATES_ID
+                        )
+                );
+            }
+        }
+        return defaultTypeCollectionState;
+    }
+
     public List<ActiveEntityTypeState> getActiveEntityTypeStates(int typeID) {
         List<ActiveEntityTypeState> activeEntityTypeStates = new ArrayList<>();
         List<Integer> stateOrder = new ArrayList<>();
@@ -162,7 +183,16 @@ public class ObservationDataSource {
                         defaultStateIdx = i;
                     }
                 }
-                ActiveEntityType activeEntityType = new ActiveEntityType(id, name, size, typeStates, defaultStateIdx);
+                int defaultCollectionStateID = getTypeDefaultCollectionStateID(id);
+                int defaultCollectionStateIdx = 0;
+                for (int i = 0; i < typeStates.size(); i++) {
+                    if (typeStates.get(i).getID() == defaultStateID) {
+                        defaultStateIdx = i;
+                    }
+                }
+
+                ActiveEntityType activeEntityType = new ActiveEntityType(id, name, size, typeStates,
+                        defaultStateIdx, defaultCollectionStateIdx);
                 activeEntityTypes.put(id, activeEntityType);
                 cursor.moveToNext();
             }

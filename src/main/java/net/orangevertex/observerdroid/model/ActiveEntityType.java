@@ -13,17 +13,24 @@ public class ActiveEntityType {
     float size;
     private List<ActiveEntityTypeState> states;
     private int defaultStateIdx;
+    private int defaultCollectionStateIdx;
 
-    public ActiveEntityType(int ID, String name, float size, List<ActiveEntityTypeState> states, int defaultStateIdx) {
+    public ActiveEntityType(int ID, String name, float size, List<ActiveEntityTypeState> states,
+                            int defaultStateIdx, int defaultCollectionStateIdx) {
         this.ID = ID;
         this.name = name;
         this.size = size;
         this.states = states;
         this.defaultStateIdx = defaultStateIdx;
+        this.defaultCollectionStateIdx = defaultCollectionStateIdx;
     }
 
     public Pair<Integer, ActiveEntityTypeState> getDefaultState() {
         return new Pair<>(defaultStateIdx, states.get(defaultStateIdx));
+    }
+
+    public Pair<Integer, ActiveEntityTypeState> getDefaultCollectionState() {
+        return new Pair<>(defaultStateIdx, states.get(defaultCollectionStateIdx));
     }
 
     public Pair<Integer, ActiveEntityTypeState> getStateByID(int stateID) {

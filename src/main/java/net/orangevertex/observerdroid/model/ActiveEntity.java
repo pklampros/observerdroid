@@ -153,7 +153,11 @@ public class ActiveEntity {
         this.collectionID = collectionID;
     }
 
-    public boolean canInteract() {
+    public boolean canBeCollected() {
         return currState.second.canInteract;
+    }
+
+    public void setToDefaultCollectionState() {
+        setStateTo(type.getDefaultCollectionState().first);
     }
 }

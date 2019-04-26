@@ -20,6 +20,7 @@ import java.util.*;
  */
 public class GLESActivitySnapshot extends GLESSnapshot {
     private static final float minRecordDistanceMultiplier = 0.5f;
+    private static final boolean autoSwitchStateOnInteraction = true;
     private final SparseArray<GLESEntityCollection> collections;
     private final float minRecordDistance;
     private final int longTouchWaitTime = 300;
@@ -82,7 +83,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
 
     void setNextEntityState(ActiveEntity e) {
         e.setNextState();
-        if (!e.canInteract()) {
+        if (!e.canBeCollected()) {
             removeFromCollections(e);
         }
         e.updateInDB();
@@ -91,7 +92,8 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     void collect(ActiveEntity entity1, ActiveEntity entity2) {
         int collectionID1 = entity1.getCollectionID();
         int collectionID2 = entity2.getCollectionID();
-        if (collectionID1 != -1 && collectionID1 == collectionID2) {
+        if ((collectionID1 != -1 && collectionID1 == collectionID2) ||
+                !autoSwitchStateOnInteraction && (!entity1.canBeCollected() || !entity2.canBeCollected())) {
             return;
         } else if (collectionID1 != -1 && collectionID2 != -1) {
             GLESEntityCollection collection1 = collections.get(collectionID1);
@@ -100,16 +102,30 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             ActiveEntityDataSource.INSTANCE.removeCollection(collectionID2);
             collection1.entities.addAll(toMove);
             for (ActiveEntity e : toMove) {
+                if (!e.canBeCollected()) {
+                    e.setToDefaultCollectionState();
+                }
                 e.setCollectionID(collectionID1);
             }
             collection1.invalidate();
             collections.remove(collectionID2);
         } else if (collectionID1 != -1 && collectionID2 == -1) {
+            if (!entity2.canBeCollected()) {
+                entity2.setToDefaultCollectionState();
+            }
             addToCollection(collections.get(collectionID1), entity2, false);
         } else if (collectionID1 == -1 && collectionID2 != -1) {
+            if (!entity1.canBeCollected()) {
+                entity1.setToDefaultCollectionState();
+            }
             addToCollection(collections.get(collectionID2), entity1, false);
         } else {
             List<ActiveEntity> newEntities = new ArrayList<>(Arrays.asList(entity1, entity2));
+            for (ActiveEntity e : newEntities) {
+                if (!e.canBeCollected()) {
+                    e.setToDefaultCollectionState();
+                }
+            }
             int newCollectionID = ActiveEntityDataSource.INSTANCE.createCollection(getSnapshot().getID(), newEntities);
             createCollection(newCollectionID, newEntities);
         }
