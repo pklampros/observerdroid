@@ -159,5 +159,6 @@ public class ActiveEntity {
 
     public void setToDefaultCollectionState() {
         setStateTo(type.getDefaultCollectionState().first);
+        updateInDB();
     }
 }
