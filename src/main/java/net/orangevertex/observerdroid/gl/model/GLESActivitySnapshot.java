@@ -20,7 +20,7 @@ import java.util.*;
  */
 public class GLESActivitySnapshot extends GLESSnapshot {
     private static final float minRecordDistanceMultiplier = 0.5f;
-    private static final boolean autoSwitchStateOnInteraction = true;
+    private static final boolean autoSwitchStateOnCollect = true;
     private final SparseArray<GLESEntityCollection> collections;
     private final float minRecordDistance;
     private final int longTouchWaitTime = 300;
@@ -68,12 +68,12 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         int collectionID = e.getCollectionID();
         GLESEntityCollection collection = collections.get(collectionID);
         collection.entities.remove(e);
-        ActiveEntityDataSource.INSTANCE.removeEntityInteraction(e.getPrimaryID(), collectionID);
+        ActiveEntityDataSource.INSTANCE.removeEntityFromCollection(e.getPrimaryID(), collectionID);
         e.setCollectionID(-1);
         // if this collection only contains one more entity then the whole must be deleted
         if (collection.entities.size() == 1) {
             ActiveEntity other = collection.entities.get(0);
-            ActiveEntityDataSource.INSTANCE.removeEntityInteraction(other.getPrimaryID(), collectionID);
+            ActiveEntityDataSource.INSTANCE.removeEntityFromCollection(other.getPrimaryID(), collectionID);
             other.setCollectionID(-1);
             collections.remove(collectionID);
         } else {
@@ -93,7 +93,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         int collectionID1 = entity1.getCollectionID();
         int collectionID2 = entity2.getCollectionID();
         if ((collectionID1 != -1 && collectionID1 == collectionID2) ||
-                !autoSwitchStateOnInteraction && (!entity1.canBeCollected() || !entity2.canBeCollected())) {
+                !autoSwitchStateOnCollect && (!entity1.canBeCollected() || !entity2.canBeCollected())) {
             return;
         } else if (collectionID1 != -1 && collectionID2 != -1) {
             GLESEntityCollection collection1 = collections.get(collectionID1);

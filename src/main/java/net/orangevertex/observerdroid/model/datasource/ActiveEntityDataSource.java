@@ -171,7 +171,7 @@ public class ActiveEntityDataSource {
                 Column.COLLECTION_ENTITIES_ENTITY_ID.toString() + " = ?", primaryIDAsStringArray);
     }
 
-    public void removeEntityInteraction(int entityID, int interactionID) {
+    public void removeEntityFromCollection(int entityID, int interactionID) {
         database.delete(Table.COLLECTION_ENTITIES.toString(),
                 Column.COLLECTION_ENTITIES_ENTITY_ID.toString() + " = ? AND " +
                         Column.COLLECTION_ENTITIES_INTERACTION_ID.toString() + " = ?",
