@@ -72,14 +72,23 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     }
 
     void collect(ActiveEntity entity1, ActiveEntity entity2) {
-        int collection1 = entity1.getCollectionID();
-        int collection2 = entity2.getCollectionID();
-        if (collection1 != -1 && collection2 != -1) {
-            // join collections
-        } else if (collection1 != -1 && collection2 == -1) {
-            addToCollection(collections.get(collection1), entity2);
-        } else if (collection1 == -1 && collection2 != -1) {
-            addToCollection(collections.get(collection2), entity1);
+        int collectionID1 = entity1.getCollectionID();
+        int collectionID2 = entity2.getCollectionID();
+        if (collectionID1 != -1 && collectionID2 != -1) {
+            GLESEntityCollection collection1 = collections.get(collectionID1);
+            List<ActiveEntity> toMove = collections.get(collectionID2).entities;
+            ActiveEntityDataSource.INSTANCE.addToCollection(collectionID1, toMove, true);
+            ActiveEntityDataSource.INSTANCE.removeCollection(collectionID2);
+            collection1.entities.addAll(toMove);
+            for (ActiveEntity e : toMove) {
+                e.setCollectionID(collectionID1);
+            }
+            collection1.invalidate();
+            collections.remove(collectionID2);
+        } else if (collectionID1 != -1 && collectionID2 == -1) {
+            addToCollection(collections.get(collectionID1), entity2, false);
+        } else if (collectionID1 == -1 && collectionID2 != -1) {
+            addToCollection(collections.get(collectionID2), entity1, false);
         } else {
             List<ActiveEntity> newEntities = new ArrayList<>(Arrays.asList(entity1, entity2));
             int newCollectionID = ActiveEntityDataSource.INSTANCE.createCollection(getSnapshot().getID(), newEntities);
@@ -87,9 +96,9 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         }
     }
 
-    private void addToCollection(GLESEntityCollection collection, ActiveEntity entity) {
+    private void addToCollection(GLESEntityCollection collection, ActiveEntity entity, boolean removeFromExisting) {
         int collectionID = collection.getID();
-        ActiveEntityDataSource.INSTANCE.addToCollection(collectionID, new ArrayList<>(Arrays.asList(entity)));
+        ActiveEntityDataSource.INSTANCE.addToCollection(collectionID, new ArrayList<>(Arrays.asList(entity)), removeFromExisting);
         collection.entities.add(entity);
         entity.setCollectionID(collectionID);
         collection.invalidate();
@@ -100,18 +109,6 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             e.setCollectionID(id);
         }
         collections.put(id, new GLESEntityCollection(id, entities));
-    }
-
-    void removeInteraction(int id) {
-        collections.remove(id);
-    }
-
-    SparseArray<GLESEntityCollection> getCollections() {
-        return collections;
-    }
-
-    void interruptLondTouchThread() {
-
     }
 
     void showActiveEntityHUD(float x, float y) {

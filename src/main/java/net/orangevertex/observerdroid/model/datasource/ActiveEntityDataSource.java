@@ -191,23 +191,36 @@ public class ActiveEntityDataSource {
         database.insert(Table.COLLECTIONS.toString(), null,
                 values);
 
-        addToCollection(newCollectionID, entities);
+        // This method assumes that all entities have no collection
+        addToCollection(newCollectionID, entities, false);
         database.setTransactionSuccessful();
         database.endTransaction();
         return newCollectionID;
     }
 
-    public void addToCollection(int collectionID, List<ActiveEntity> entities) {
+    public void addToCollection(int collectionID, List<ActiveEntity> entities, boolean removeFromExisting) {
         ContentValues values;
         for (ActiveEntity entity : entities) {
+
+            if (removeFromExisting) {
+                database.delete(Table.COLLECTION_ENTITIES.toString(),
+                        Column.COLLECTION_ENTITIES_ENTITY_ID + " = ?",
+                        entity.getPrimaryIDAsStringArray());
+            }
+
             values = new ContentValues();
             values.put(Column.COLLECTION_ENTITIES_INTERACTION_ID.toString(), collectionID);
             values.put(Column.COLLECTION_ENTITIES_ENTITY_ID.toString(), entity.getPrimaryID());
 
-            database.insertWithOnConflict(Table.COLLECTION_ENTITIES.toString(), null,
-                    values, SQLiteDatabase.CONFLICT_REPLACE);
+            database.insert(Table.COLLECTION_ENTITIES.toString(), null,
+                    values);
             updateEntityInteraction(entity.getPrimaryIDAsStringArray(), collectionID);
         }
+    }
+
+    public void removeCollection(int collectionID) {
+        database.delete(Table.COLLECTIONS.toString(), Column.COLLECTIONS_ID + " = ?",
+                new String[]{String.valueOf(collectionID)});
     }
 
     public List<ActiveEntity> getEntitiesForSnapshot(int snapshotID) {
