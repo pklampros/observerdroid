@@ -130,12 +130,7 @@ public class ActiveEntity {
         return comment;
     }
 
-    public void setComment(String comment) {
-        this.comment = comment;
-    }
-
     public boolean isAtPoint(float x, float y) {
-//        System.out.println(x + " " + y + ", " + this.x + " " + this.y);
         return this.x - activeEntityRadius * touchFactor < x && x < this.x + activeEntityRadius * touchFactor
                 && this.y - activeEntityRadius * touchFactor < y && y < this.y + activeEntityRadius * touchFactor;
 
