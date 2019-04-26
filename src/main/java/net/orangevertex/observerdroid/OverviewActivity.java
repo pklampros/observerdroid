@@ -32,7 +32,8 @@ public class OverviewActivity extends Activity {
         ActiveEntityDataSource.createInstance(Database.INSTANCE);
         ObservationDataSource.createInstance(Database.INSTANCE);
         Observation.createInstance();
-        Observation.INSTANCE.setActiveEntityTypes(ObservationDataSource.INSTANCE.getActiveEntityTypes());
+        Observation.INSTANCE.setActiveEntityTypes(ObservationDataSource.INSTANCE.getActiveEntityTypes(),
+                ObservationDataSource.INSTANCE.getDefaultActiveEntityType());
 
         // Restore local file if it exists
         restoreLocalFileIfExists();

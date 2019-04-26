@@ -7,6 +7,7 @@ import android.util.SparseArray;
 import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.ActiveEntityType;
+import net.orangevertex.observerdroid.model.Observation;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
@@ -59,13 +60,6 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     public void initGL() {
         super.initGL();
         collectionLine = new GLESDynamicLine(new float[]{1, 1, 0, 0}, GLES20.GL_LINES);
-    }
-
-    ActiveEntity addEntity(Integer id, float x, float y, int state, ActiveEntityType type) {
-        ActiveEntity activeEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(id, x, y, type.getID(), state, 0, -1, 0, getSnapshot().getID(),
-                getSnapshot().getSpace().getID());
-        super.addEntity(activeEntity);
-        return activeEntity;
     }
 
     void setNextEntityState(ActiveEntity e) {
@@ -183,8 +177,11 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                         newEntityXY = null;
                         return;
                     }
-                    currentEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(null, x, y, 0,
-                            0, 0, -1, 0, getSnapshot().getID(),
+                    ActiveEntityType defaultEntityType = Observation.INSTANCE.getActiveEntityTypeFromID(
+                            Observation.INSTANCE.getDefaultActiveEntityType());
+                    currentEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(null, x, y,
+                            defaultEntityType.getID(), defaultEntityType.getDefaultState().first,
+                            0, -1, 0, getSnapshot().getID(),
                             getSnapshot().getSpace().getID());
                     unsetTapped();
                     addEntity(currentEntity);

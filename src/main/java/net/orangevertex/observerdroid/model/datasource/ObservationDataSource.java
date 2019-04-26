@@ -33,16 +33,16 @@ public class ObservationDataSource {
     }
 
     public int getTypeDefaultStateID(int typeID) {
-        int defaultTypeState = -1;
+        int defaultTypeState = 0;
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPE_STATES.toString(),
                 ACTIVITY_ENTITY_TYPE_STATES.getColumnStrings(),
                 ACTIVITY_ENTITY_TYPE_STATES_TYPE_ID.toString() + " = ? AND " +
                         ACTIVITY_ENTITY_TYPE_STATES_IS_DEFAULT_TYPE_STATE.toString() + " = ?",
-                new String[]{String.valueOf(typeID), String.valueOf(true)},
+                new String[]{String.valueOf(typeID), String.valueOf(1)},
                 null, null, null)) {
             cursor.moveToFirst();
-            while (!cursor.isAfterLast()) {
+            if (!cursor.isAfterLast()) {
                 defaultTypeState = cursor.getInt(
                         ACTIVITY_ENTITY_TYPE_STATES.getColumnIndex(
                                 ACTIVITY_ENTITY_TYPE_STATES_ID
@@ -106,6 +106,26 @@ public class ObservationDataSource {
             }
         }
         return activeEntityTypeStates;
+    }
+
+    public Integer getDefaultActiveEntityType() {
+        int defaultType = 0;
+        try (Cursor cursor = Database.INSTANCE.getDatabase().query(
+                ACTIVITY_ENTITY_TYPES.toString(),
+                ACTIVITY_ENTITY_TYPES.getColumnStrings(),
+                ACTIVITY_ENTITY_TYPES_IS_DEFAULT_TYPE.toString() + " = ?",
+                new String[]{String.valueOf(1)},
+                null, null, null)) {
+            cursor.moveToFirst();
+            if (!cursor.isAfterLast()) {
+                defaultType = cursor.getInt(
+                        ACTIVITY_ENTITY_TYPES.getColumnIndex(
+                                ACTIVITY_ENTITY_TYPES_ID
+                        )
+                );
+            }
+        }
+        return defaultType;
     }
 
     public Map<Integer, ActiveEntityType> getActiveEntityTypes() {
