@@ -22,10 +22,13 @@ public class OverviewActivity extends Activity {
             localDirectory.mkdirs();
         }
 
-
         // Initialise database and data sources
         Database.createInstance(this);
         Database.INSTANCE.open();
+
+        // Restore local file if it exists
+        restoreLocalFileIfExists();
+
         SpaceDataSource.createInstance(Database.INSTANCE);
         SnapshotDataSource.createInstance(Database.INSTANCE);
         TraceDataSource.createInstance(Database.INSTANCE);
@@ -35,8 +38,6 @@ public class OverviewActivity extends Activity {
         Observation.INSTANCE.setActiveEntityTypes(ObservationDataSource.INSTANCE.getActiveEntityTypes(),
                 ObservationDataSource.INSTANCE.getDefaultActiveEntityType());
 
-        // Restore local file if it exists
-        restoreLocalFileIfExists();
 
         getWindow().requestFeature(Window.FEATURE_ACTION_BAR_OVERLAY);
         getActionBar().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
