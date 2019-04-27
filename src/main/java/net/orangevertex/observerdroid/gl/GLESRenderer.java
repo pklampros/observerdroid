@@ -43,7 +43,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         if (snapshot instanceof GLESTraceSnapshot) {
             int def = context.getResources().getInteger(R.integer.trail_fade_seconds_default);
             SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-            ((GLESTraceSnapshot) snapshot).setFadeLife(Integer.parseInt(prefs.getString("trail_fade_seconds", String.valueOf(def))));
+            ((GLESTraceSnapshot) snapshot).setFadeLife(Integer.parseInt(prefs.getString(
+                    "trail_fade_seconds", String.valueOf(def))));
         }
     }
 
@@ -111,8 +112,10 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private void recalculateView() {
         float[] mProjectionMatrix = new float[16];
         float[] mViewMatrix = new float[16];
-        Matrix.orthoM(mProjectionMatrix, 0, -zoomFactor * ratio, zoomFactor * ratio, zoomFactor, -zoomFactor, 3, 7);
-        Matrix.setLookAtM(mViewMatrix, 0, eyeX, eyeY, 5, eyeX, eyeY, 0f, 0f, 1.0f, 0.0f);
+        Matrix.orthoM(mProjectionMatrix, 0, -zoomFactor * ratio, zoomFactor * ratio,
+                zoomFactor, -zoomFactor, 3, 7);
+        Matrix.setLookAtM(mViewMatrix, 0, eyeX, eyeY, 5, eyeX, eyeY, 0f,
+                0f, 1.0f, 0.0f);
         Matrix.multiplyMM(mMVPMatrix, 0, mProjectionMatrix, 0, mViewMatrix, 0);
     }
 
@@ -122,14 +125,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         this.ratio = (float) width / height;
     }
 
-    public void setZoomFactor(float zoomFactor) {
-        zoomFactorExternal = true;
-        this.zoomFactor = zoomFactor;
-    }
-
-    public void setEyeX(float eyeX) {
-        eyeXexternal = true;
-        this.eyeX = eyeX;
+    public float getEyeY() {
+        return eyeY;
     }
 
     public void setEyeY(float eyeY) {
@@ -137,15 +134,21 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         this.eyeY = eyeY;
     }
 
-    public float getEyeY() {
-        return eyeY;
-    }
-
     public float getEyeX() {
         return eyeX;
     }
 
+    public void setEyeX(float eyeX) {
+        eyeXexternal = true;
+        this.eyeX = eyeX;
+    }
+
     public float getZoomFactor() {
         return zoomFactor;
+    }
+
+    public void setZoomFactor(float zoomFactor) {
+        zoomFactorExternal = true;
+        this.zoomFactor = zoomFactor;
     }
 }
