@@ -6,18 +6,30 @@ package net.orangevertex.observerdroid.model;
  */
 public class PersistentEntity extends ActiveEntity {
 
-    public PersistentEntity(float posX, float posY, int typeID) {
+    private boolean isVisible;
+
+    public PersistentEntity(int id, float posX, float posY, int typeID) {
+        this(id, posX, posY, typeID, null);
+    }
+
+    public PersistentEntity(int id, float posX, float posY, int typeID, Integer stateID) {
+        setPrimaryID(id);
         setX(posX);
         setY(posY);
         setTypeFromTypeID(typeID);
-        setStateTo(type.getPlaceHolderState().first);
+        isVisible = true;
+        if (null == stateID) {
+            setStateTo(type.getPlaceHolderState().first);
+        } else {
+            setStateTo(stateID);
+        }
     }
 
-    public PersistentEntity(float posX, float posY, int typeID, int stateID) {
-        setX(posX);
-        setY(posY);
-        setTypeFromTypeID(typeID);
-        setStateTo(stateID);
+    public boolean isVisible() {
+        return isVisible;
     }
 
+    public void setVisible(boolean isVisible) {
+        this.isVisible = isVisible;
+    }
 }

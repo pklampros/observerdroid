@@ -75,7 +75,7 @@ public class ObservationDataSource {
     }
 
     public int getTypePlaceholderStateID(int typeID) {
-        int defaultTypeCollectionState = 0;
+        int defaultTypePlaceholderState = 0;
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPE_STATES.toString(),
                 ACTIVITY_ENTITY_TYPE_STATES.getColumnStrings(),
@@ -85,14 +85,14 @@ public class ObservationDataSource {
                 null, null, null)) {
             cursor.moveToFirst();
             if (!cursor.isAfterLast()) {
-                defaultTypeCollectionState = cursor.getInt(
+                defaultTypePlaceholderState = cursor.getInt(
                         ACTIVITY_ENTITY_TYPE_STATES.getColumnIndex(
                                 ACTIVITY_ENTITY_TYPE_STATES_ID
                         )
                 );
             }
         }
-        return defaultTypeCollectionState;
+        return defaultTypePlaceholderState;
     }
 
 

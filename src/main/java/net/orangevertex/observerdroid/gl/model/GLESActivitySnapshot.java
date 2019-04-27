@@ -3,12 +3,10 @@ package net.orangevertex.observerdroid.gl.model;
 
 import android.graphics.PointF;
 import android.opengl.GLES20;
+import android.util.Pair;
 import android.util.SparseArray;
 import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
-import net.orangevertex.observerdroid.model.ActiveEntity;
-import net.orangevertex.observerdroid.model.ActiveEntityType;
-import net.orangevertex.observerdroid.model.Observation;
-import net.orangevertex.observerdroid.model.Snapshot;
+import net.orangevertex.observerdroid.model.*;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
 import java.util.*;
@@ -46,9 +44,18 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
         SparseArray<List<Integer>> collectionData = ActiveEntityDataSource.INSTANCE.getCollectionsForSnapshot(snapshot.getID());
 
+        SparseArray<PersistentEntity> tempPersistentMap = new SparseArray<>();
+        for (PersistentEntity e : persistentEntities) {
+            tempPersistentMap.put(e.getPrimaryID(), e);
+        }
         SparseArray<ActiveEntity> tempEntityMap = new SparseArray<>();
         for (ActiveEntity e : existingEntities) {
             tempEntityMap.put(e.getPrimaryID(), e);
+            Integer persistentID = e.getIdInDB();
+            if (null != persistentID) {
+                PersistentEntity pe = tempPersistentMap.get(persistentID);
+                if (null != pe) pe.setVisible(false);
+            }
         }
         for (int i = 0, nsize = collectionData.size(); i < nsize; i++) {
             int collectionID = collectionData.keyAt(i);
@@ -117,7 +124,28 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         e.updateInDB();
     }
 
+    ActiveEntity createFromPersistent(PersistentEntity pe, boolean prevState) {
+        ActiveEntityType defaultEntityType = Observation.INSTANCE.getActiveEntityTypeFromID(
+                pe.getTypeID());
+        Pair<Integer, ActiveEntityTypeState> newState = defaultEntityType.getDefaultState();
+        if (prevState) newState = defaultEntityType.getPrevState(newState.first);
+        ActiveEntity newEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(pe.getPrimaryID(),
+                pe.getX(), pe.getY(),
+                pe.getTypeID(), newState.second.getID(),
+                0, -1, 0, getSnapshot().getID(),
+                getSnapshot().getSpace().getID());
+        addEntity(newEntity);
+        pe.setVisible(false);
+        return newEntity;
+    }
+
     void collect(ActiveEntity entity1, ActiveEntity entity2) {
+        if (entity1 instanceof PersistentEntity) {
+            entity1 = createFromPersistent((PersistentEntity) entity1, false);
+        }
+        if (entity2 instanceof PersistentEntity) {
+            entity2 = createFromPersistent((PersistentEntity) entity2, false);
+        }
         int collectionID1 = entity1.getCollectionID();
         int collectionID2 = entity2.getCollectionID();
         if ((collectionID1 != -1 && collectionID1 == collectionID2) ||
@@ -248,7 +276,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                     ActiveEntityType defaultEntityType = Observation.INSTANCE.getActiveEntityTypeFromID(
                             Observation.INSTANCE.getDefaultActiveEntityType());
                     currentEntity = ActiveEntityDataSource.INSTANCE.createActiveEntity(null, x, y,
-                            defaultEntityType.getID(), defaultEntityType.getDefaultState().first,
+                            defaultEntityType.getID(), defaultEntityType.getDefaultState().second.getID(),
                             0, -1, 0, getSnapshot().getID(),
                             getSnapshot().getSpace().getID());
                     unsetTapped();
@@ -277,5 +305,14 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         if (isMoving) {
             collectionLine.draw(mMVPMatrix);
         }
+    }
+
+    @Override
+    public void setTapped(ActiveEntity tapped) {
+        if (tapped instanceof PersistentEntity) {
+            this.tapped = createFromPersistent((PersistentEntity) tapped, true);
+            return;
+        }
+        this.tapped = tapped;
     }
 }

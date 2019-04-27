@@ -3,7 +3,6 @@ package net.orangevertex.observerdroid.gl.model;
 import android.app.Activity;
 import android.graphics.RectF;
 import android.opengl.GLES20;
-import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
 import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
@@ -22,13 +21,13 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public class GLESSnapshot {
     final GLESActiveEntityHUD activeEntityHUD = new GLESActiveEntityHUD();
+    final List<PersistentEntity> persistentEntities;
     private final Snapshot snapshot;
     private final List<ActiveEntity> entities;
-    private final List<PersistentEntity> persistentEntities;
+    protected ActiveEntity tapped;
     GLESLowPolyDisk lowPolyDisk;
     GLESLowPolyTorus lowPolyTorus;
     private GLESMultiLine spaceLines;
-    private ActiveEntity tapped;
     private RectF boundingBox;
 
     public GLESSnapshot(Snapshot snapshot) {
@@ -100,9 +99,9 @@ public class GLESSnapshot {
         spaceLines.draw(mMVPMatrix);
 
         for (PersistentEntity persistentEntity : persistentEntities) {
-            lowPolyDisk.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
-            if (tapped == persistentEntity) {
-                lowPolyTorus.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()});
+            if (persistentEntity.isVisible()) {
+                lowPolyDisk.draw(mMVPMatrix, new float[]{persistentEntity.getX(), persistentEntity.getY()},
+                        persistentEntity.getColour());
             }
         }
         for (ActiveEntity entity : entities) {

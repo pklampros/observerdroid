@@ -70,6 +70,11 @@ public class SpaceDataSource {
                 null, null, null);
         cursor.moveToFirst();
         while (!cursor.isAfterLast()) {
+            int id = cursor.getInt(
+                    DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnIndex(
+                            DatabaseStructure.Column.PERSISTENT_ENTITIES_ID
+                    )
+            );
             float posX = cursor.getFloat(
                     DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnIndex(
                             DatabaseStructure.Column.PERSISTENT_ENTITIES_POS_X
@@ -85,7 +90,7 @@ public class SpaceDataSource {
                             DatabaseStructure.Column.PERSISTENT_ENTITIES_TYPE
                     )
             );
-            persistentEntities.add(new PersistentEntity(posX, -posY, typeID));
+            persistentEntities.add(new PersistentEntity(id, posX, -posY, typeID));
             cursor.moveToNext();
         }
         cursor.close();

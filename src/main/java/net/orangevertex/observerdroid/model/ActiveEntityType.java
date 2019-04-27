@@ -32,11 +32,11 @@ public class ActiveEntityType {
     }
 
     public Pair<Integer, ActiveEntityTypeState> getDefaultCollectionState() {
-        return new Pair<>(defaultStateIdx, states.get(defaultCollectionStateIdx));
+        return new Pair<>(defaultCollectionStateIdx, states.get(defaultCollectionStateIdx));
     }
 
     public Pair<Integer, ActiveEntityTypeState> getPlaceHolderState() {
-        return new Pair<>(defaultStateIdx, states.get(placeholderStateIdx));
+        return new Pair<>(placeholderStateIdx, states.get(placeholderStateIdx));
     }
 
     public Pair<Integer, ActiveEntityTypeState> getStateByID(int stateID) {
