@@ -12,9 +12,9 @@ import java.util.List;
  * essentially points in space
  */
 public class ActiveEntity {
-    //        public static final float activeEntityRadius = 0.225f * 1000;
-    public static final float activeEntityRadius = 0.0225f;
+    public static final float activeEntityRadius = 0.225f * 1000;
     private static final float touchFactor = 2;
+    public Thread entityOutOfCollectionFade;
     private float x;
     private float y;
     private Integer idInDB = null;
@@ -22,7 +22,7 @@ public class ActiveEntity {
     private int primaryID;
     private String comment;
     private int flagBit;
-    private ActiveEntityType type;
+    protected ActiveEntityType type;
     private Pair<Integer, ActiveEntityTypeState> currState = null;
     private long timestamp;
     private String[] primaryIDAsStringArray;

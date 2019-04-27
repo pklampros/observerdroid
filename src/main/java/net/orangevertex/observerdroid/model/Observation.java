@@ -19,7 +19,7 @@ public class Observation {
     public void setActiveEntityTypes(Map<Integer, ActiveEntityType> activeEntityTypes, Integer defaultEntityType) {
         this.activeEntityTypes = activeEntityTypes;
         if (null == defaultEntityType) {
-            this.defaultEntityType = activeEntityTypes.values().iterator().next().ID;
+            this.defaultEntityType = activeEntityTypes.values().iterator().next().getID();
         } else {
             this.defaultEntityType = defaultEntityType;
         }

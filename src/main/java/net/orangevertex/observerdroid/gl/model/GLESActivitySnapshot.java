@@ -32,6 +32,9 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     boolean isMoving = false;
     private PointF newEntityXY;
     private Thread longTouchThread;
+    // time it takes for the entity to be removed from collections
+    // after it is made gray (milliseconds)
+    private int entityOutOfCollectionFadeTime = 5000;
     private ActiveEntity currentEntity;
     private ActiveEntity movingHovered;
 
@@ -66,6 +69,10 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     public void removeFromCollections(ActiveEntity e) {
         // remove from its collection
         int collectionID = e.getCollectionID();
+        if (collectionID == -1) {
+            // race condition, has already been removed nevermind
+            return;
+        }
         GLESEntityCollection collection = collections.get(collectionID);
         collection.entities.remove(e);
         ActiveEntityDataSource.INSTANCE.removeEntityFromCollection(e.getPrimaryID(), collectionID);
@@ -81,10 +88,31 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         }
     }
 
+    void startCollectionEntityRemoval(final ActiveEntity e) {
+        e.entityOutOfCollectionFade = new Thread() {
+            public void run() {
+                try {
+                    this.sleep(entityOutOfCollectionFadeTime);
+                } catch (InterruptedException e) {
+                    return;
+                }
+                removeFromCollections(e);
+            }
+        };
+        e.entityOutOfCollectionFade.start();
+    }
+
+    void interructCollectionEntityRemoval(final ActiveEntity e) {
+        if (null != e.entityOutOfCollectionFade && e.entityOutOfCollectionFade.isAlive()) {
+            e.entityOutOfCollectionFade.interrupt();
+        }
+    }
+
     void setNextEntityState(ActiveEntity e) {
+        interructCollectionEntityRemoval(e);
         e.setNextState();
-        if (!e.canBeCollected()) {
-            removeFromCollections(e);
+        if (!e.canBeCollected() && e.getCollectionID() != -1) {
+            startCollectionEntityRemoval(e);
         }
         e.updateInDB();
     }

@@ -80,7 +80,12 @@ public class SpaceDataSource {
                             DatabaseStructure.Column.PERSISTENT_ENTITIES_POS_Y
                     )
             );
-            persistentEntities.add(new PersistentEntity(posX, -posY));
+            int typeID = cursor.getInt(
+                    DatabaseStructure.Table.PERSISTENT_ENTITIES.getColumnIndex(
+                            DatabaseStructure.Column.PERSISTENT_ENTITIES_TYPE
+                    )
+            );
+            persistentEntities.add(new PersistentEntity(posX, -posY, typeID));
             cursor.moveToNext();
         }
         cursor.close();

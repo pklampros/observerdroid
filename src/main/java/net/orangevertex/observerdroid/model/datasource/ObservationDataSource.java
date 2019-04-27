@@ -74,6 +74,28 @@ public class ObservationDataSource {
         return defaultTypeCollectionState;
     }
 
+    public int getTypePlaceholderStateID(int typeID) {
+        int defaultTypeCollectionState = 0;
+        try (Cursor cursor = Database.INSTANCE.getDatabase().query(
+                ACTIVITY_ENTITY_TYPE_STATES.toString(),
+                ACTIVITY_ENTITY_TYPE_STATES.getColumnStrings(),
+                ACTIVITY_ENTITY_TYPE_STATES_TYPE_ID.toString() + " = ? AND " +
+                        ACTIVITY_ENTITY_TYPE_STATES_IS_PLACEHOLDER_STATE.toString() + " = ?",
+                new String[]{String.valueOf(typeID), String.valueOf(1)},
+                null, null, null)) {
+            cursor.moveToFirst();
+            if (!cursor.isAfterLast()) {
+                defaultTypeCollectionState = cursor.getInt(
+                        ACTIVITY_ENTITY_TYPE_STATES.getColumnIndex(
+                                ACTIVITY_ENTITY_TYPE_STATES_ID
+                        )
+                );
+            }
+        }
+        return defaultTypeCollectionState;
+    }
+
+
     public List<ActiveEntityTypeState> getActiveEntityTypeStates(int typeID) {
         List<ActiveEntityTypeState> activeEntityTypeStates = new ArrayList<>();
         List<Integer> stateOrder = new ArrayList<>();
@@ -113,6 +135,11 @@ public class ObservationDataSource {
                                 ACTIVITY_ENTITY_TYPE_STATES_CAN_INTERACT
                         )
                 ) == 1;
+                boolean inRotation = cursor.getInt(
+                        ACTIVITY_ENTITY_TYPE_STATES.getColumnIndex(
+                                ACTIVITY_ENTITY_TYPE_STATES_IN_ROTATION
+                        )
+                ) == 1;
                 int col = Color.parseColor(colour);
                 float[] rgb = {
                         Color.red(col) / 255f,
@@ -120,7 +147,7 @@ public class ObservationDataSource {
                         Color.blue(col) / 255f,
                         Color.alpha(col) / 255f
                 };
-                ActiveEntityTypeState activeEntityTypeState = new ActiveEntityTypeState(id, name, rgb, canInteract);
+                ActiveEntityTypeState activeEntityTypeState = new ActiveEntityTypeState(id, name, rgb, canInteract, inRotation);
                 activeEntityTypeStates.add(activeEntityTypeState);
                 stateOrder.add(order);
                 cursor.moveToNext();
@@ -178,21 +205,24 @@ public class ObservationDataSource {
                 List<ActiveEntityTypeState> typeStates = getActiveEntityTypeStates(id);
                 int defaultStateID = getTypeDefaultStateID(id);
                 int defaultStateIdx = 0;
+                int defaultCollectionStateID = getTypeDefaultCollectionStateID(id);
+                int defaultCollectionStateIdx = 0;
+                int placeholderStateID = getTypePlaceholderStateID(id);
+                int placeholderStateIdx = 0;
                 for (int i = 0; i < typeStates.size(); i++) {
                     if (typeStates.get(i).getID() == defaultStateID) {
                         defaultStateIdx = i;
                     }
-                }
-                int defaultCollectionStateID = getTypeDefaultCollectionStateID(id);
-                int defaultCollectionStateIdx = 0;
-                for (int i = 0; i < typeStates.size(); i++) {
-                    if (typeStates.get(i).getID() == defaultStateID) {
-                        defaultStateIdx = i;
+                    if (typeStates.get(i).getID() == defaultCollectionStateID) {
+                        defaultCollectionStateIdx = i;
+                    }
+                    if (typeStates.get(i).getID() == placeholderStateID) {
+                        placeholderStateIdx = i;
                     }
                 }
 
                 ActiveEntityType activeEntityType = new ActiveEntityType(id, name, size, typeStates,
-                        defaultStateIdx, defaultCollectionStateIdx);
+                        defaultStateIdx, defaultCollectionStateIdx, placeholderStateIdx);
                 activeEntityTypes.put(id, activeEntityType);
                 cursor.moveToNext();
             }
