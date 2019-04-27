@@ -8,4 +8,8 @@
         android:summary="@string/trail_fade_seconds_summary"
         android:inputType="number" />
 
+    <Preference android:title="Export data"
+        android:key="@string/exportDataPreference"
+        android:summary="Exports data to the app folder"/>
+
 </PreferenceScreen>

@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">observerdroid</string>
+    <string name="exportDataPreference">exportDataPreference</string>
 </resources>

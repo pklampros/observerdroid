@@ -69,4 +69,12 @@ public class Database {
 
         cursor.close();
     }
+
+    public void exportDB(Context context, File file) {
+        try {
+            FileUtils.copyFile(context.getDatabasePath(dbHelper.getDatabaseName()), file);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
 }
