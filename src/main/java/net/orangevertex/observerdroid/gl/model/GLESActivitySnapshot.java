@@ -294,6 +294,15 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         this.movingHovered = movingHovered;
     }
 
+    @Override
+    public void preDrawGLCompute() {
+        for (int i = 0, nsize = collections.size(); i < nsize; i++) {
+            collections.valueAt(i).preDrawGLCompute();
+        }
+        collectionLine.preDrawGLCompute();
+    }
+
+    @Override
     public void draw(float[] mMVPMatrix) {
         super.draw(mMVPMatrix);
         if (null != movingHovered) {

@@ -26,16 +26,16 @@ public class GLESDynamicLine {
                     "void main() {" +
                     "  gl_FragColor = vColor;" +
                     "}";
-    private int vertexCount;
     private final int mProgram;
     private final int drawMode;
     private final float[] color = new float[]{0, 0, 0, 1};
-    private FloatBuffer vertexBuffer;
     private final int buffer[] = new int[1];
     private final int mPositionHandle;
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
-    private float [] newLocation = null;
+    private int vertexCount;
+    private FloatBuffer vertexBuffer;
+    private float[] newLocation = null;
 
     public GLESDynamicLine(float[] coordinates, int drawMode) {
         this.drawMode = drawMode;
@@ -64,14 +64,14 @@ public class GLESDynamicLine {
         mColorHandle = GLES20.glGetUniformLocation(mProgram, "vColor");
     }
 
-    public void updateLocation(float [] coordinates) {
+    public void updateLocation(float[] coordinates) {
         newLocation = coordinates;
     }
 
     private void updateLocation() {
-        if(newLocation == null) return;
+        if (newLocation == null) return;
         vertexBuffer.clear();
-        vertexBuffer.put(newLocation );
+        vertexBuffer.put(newLocation);
         vertexBuffer.position(0);
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, buffer[0]);
         GLES20.glBufferSubData(GLES20.GL_ARRAY_BUFFER, 0, vertexBuffer.capacity() * 4, vertexBuffer);
@@ -80,7 +80,6 @@ public class GLESDynamicLine {
     }
 
     public void draw(float[] mvpMatrix) {
-        updateLocation();
         GLES20.glUseProgram(mProgram);
         GLES20.glUniformMatrix4fv(mMVPMatrixHandle, 1, false, mvpMatrix, 0);
         GLES20.glEnableVertexAttribArray(mPositionHandle);
@@ -92,5 +91,9 @@ public class GLESDynamicLine {
         GLES20.glDrawArrays(drawMode, 0, vertexCount);
         GLES20.glDisableVertexAttribArray(mPositionHandle);
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0);
+    }
+
+    public void preDrawGLCompute() {
+        updateLocation();
     }
 }

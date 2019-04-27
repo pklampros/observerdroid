@@ -95,7 +95,11 @@ public class GLESSnapshot {
         return false;
     }
 
+    public void preDrawGLCompute() {
+    }
+
     public void draw(float[] mMVPMatrix) {
+        preDrawGLCompute();
         spaceLines.draw(mMVPMatrix);
 
         for (PersistentEntity persistentEntity : persistentEntities) {

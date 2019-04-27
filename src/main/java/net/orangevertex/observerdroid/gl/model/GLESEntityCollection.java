@@ -43,11 +43,14 @@ public class GLESEntityCollection {
     }
 
     public void draw(float[] mMVPMatrix) {
-        if (!initialised) initGL();
         lines.draw(mMVPMatrix);
     }
 
     public void invalidate() {
         initialised = false;
+    }
+
+    public void preDrawGLCompute() {
+        if (!initialised) initGL();
     }
 }
