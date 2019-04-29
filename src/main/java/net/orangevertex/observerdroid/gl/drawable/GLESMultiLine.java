@@ -29,7 +29,6 @@ public class GLESMultiLine {
     private final int mProgram;
     private final int drawMode;
     private final float[] color = new float[]{0, 0, 0, 1};
-    private final FloatBuffer vertexBuffer;
     private final int[] buffer = new int[1];
     private final int mPositionHandle;
     private final int mColorHandle;
@@ -41,7 +40,7 @@ public class GLESMultiLine {
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 coordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());
-        vertexBuffer = bb.asFloatBuffer();
+        FloatBuffer vertexBuffer = bb.asFloatBuffer();
         vertexBuffer.put(coordinates);
         vertexBuffer.position(0);
         GLES20.glGenBuffers(1, buffer, 0);

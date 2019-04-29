@@ -5,9 +5,9 @@
         android:id="@+id/action_switch_floors"
         android:orderInCategory="100"
         android:showAsAction="always"
-        android:title="Switch floors" />
+        android:title="@string/switch_floors" />
     <item
         android:id="@+id/action_settings"
-        android:title="Settings"></item>
+        android:title="@string/settings" />
 
 </menu>

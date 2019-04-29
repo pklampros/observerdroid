@@ -3,6 +3,7 @@ package net.orangevertex.observerdroid.model.datasource;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
+import android.util.SparseArray;
 import net.orangevertex.observerdroid.model.ActiveEntityType;
 import net.orangevertex.observerdroid.model.ActiveEntityTypeState;
 
@@ -32,7 +33,7 @@ public class ObservationDataSource {
         if (null == INSTANCE) INSTANCE = new ObservationDataSource(database);
     }
 
-    public int getTypeDefaultStateID(int typeID) {
+    private int getTypeDefaultStateID(int typeID) {
         int defaultTypeState = 0;
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPE_STATES.toString(),
@@ -53,7 +54,7 @@ public class ObservationDataSource {
         return defaultTypeState;
     }
 
-    public int getTypeDefaultCollectionStateID(int typeID) {
+    private int getTypeDefaultCollectionStateID(int typeID) {
         int defaultTypeCollectionState = 0;
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPE_STATES.toString(),
@@ -74,7 +75,7 @@ public class ObservationDataSource {
         return defaultTypeCollectionState;
     }
 
-    public int getTypePlaceholderStateID(int typeID) {
+    private int getTypePlaceholderStateID(int typeID) {
         int defaultTypePlaceholderState = 0;
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPE_STATES.toString(),
@@ -96,9 +97,8 @@ public class ObservationDataSource {
     }
 
 
-    public List<ActiveEntityTypeState> getActiveEntityTypeStates(int typeID) {
+    private List<ActiveEntityTypeState> getActiveEntityTypeStates(int typeID) {
         List<ActiveEntityTypeState> activeEntityTypeStates = new ArrayList<>();
-        List<Integer> stateOrder = new ArrayList<>();
 
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPE_STATES.toString(),
@@ -149,7 +149,6 @@ public class ObservationDataSource {
                 };
                 ActiveEntityTypeState activeEntityTypeState = new ActiveEntityTypeState(id, name, rgb, canInteract, inRotation);
                 activeEntityTypeStates.add(activeEntityTypeState);
-                stateOrder.add(order);
                 cursor.moveToNext();
             }
         }
@@ -176,8 +175,8 @@ public class ObservationDataSource {
         return defaultType;
     }
 
-    public Map<Integer, ActiveEntityType> getActiveEntityTypes() {
-        Map<Integer, ActiveEntityType> activeEntityTypes = new HashMap<>();
+    public SparseArray<ActiveEntityType> getActiveEntityTypes() {
+        SparseArray<ActiveEntityType> activeEntityTypes = new SparseArray<>();
 
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(
                 ACTIVITY_ENTITY_TYPES.toString(),

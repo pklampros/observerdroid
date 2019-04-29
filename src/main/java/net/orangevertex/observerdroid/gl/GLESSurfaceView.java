@@ -18,17 +18,17 @@ import java.util.List;
 public class GLESSurfaceView extends GLSurfaceView {
 
     private final GLESRenderer mRenderer;
-    SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+    private final SharedPreferences.OnSharedPreferenceChangeListener preferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String key) {
             mRenderer.preferencesUpdated(getContext());
         }
     };
-    private boolean ignoreFingerTouch = false;
-    private PointF prevMidPointerPos;
+    private final boolean ignoreFingerTouch = false;
+    private final PointF prevMidPointerPos;
     private boolean were2PointersDown = false;
     private float mPrevious2PointerDistance;
-    private GLESSnapshot snapshot;
+    private final GLESSnapshot snapshot;
 
     public GLESSurfaceView(Context context, GLESSnapshot snapshot) {
         super(context);

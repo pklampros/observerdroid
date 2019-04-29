@@ -12,7 +12,7 @@ import static org.junit.Assert.*;
 public class GLESRendererTest {
 
     @Test
-    public void getOrthographicTouch() throws Exception {
+    public void getOrthographicTouch() {
         int width = 1200;
         int height = 1662;
         GLESRenderer renderer = new GLESRenderer();

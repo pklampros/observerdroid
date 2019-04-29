@@ -3,7 +3,7 @@ package net.orangevertex.observerdroid;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.os.Bundle;
-import android.util.SparseArray;
+import android.util.SparseBooleanArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,7 +20,6 @@ import java.util.Map;
  */
 public class SnapshotSelectionFragment extends Fragment {
 
-    private ArrayAdapter<Snapshot.Date> dayAdapter;
     private ArrayAdapter<Snapshot.Round> roundAdapter;
     private ArrayAdapter<Space> spaceAdapter;
     private Map<Snapshot.Round, Map<Space, Integer>> visibleRoundHierarchy;
@@ -41,14 +40,14 @@ public class SnapshotSelectionFragment extends Fragment {
         return fragmentView;
     }
 
-    void generateListItems() {
+    private void generateListItems() {
 
         final Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> snapshotHierarchy =
                 SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
-        final SparseArray<Boolean> snapshotHasTraces = SnapshotDataSource.INSTANCE.getSnapshotHasTracesMap();
+        final SparseBooleanArray snapshotHasTraces = SnapshotDataSource.INSTANCE.getSnapshotHasTracesMap();
 
         ArrayList<Snapshot.Date> dayItems = new ArrayList<>();
-        dayAdapter = new ArrayAdapter<Snapshot.Date>(getActivity(),
+        ArrayAdapter<Snapshot.Date> dayAdapter = new ArrayAdapter<Snapshot.Date>(getActivity(),
                 android.R.layout.simple_list_item_1,
                 dayItems) {
             @Override
@@ -213,7 +212,7 @@ public class SnapshotSelectionFragment extends Fragment {
 
     }
 
-    public void switchToSnapshot(int snapshotID) {
+    private void switchToSnapshot(int snapshotID) {
         Bundle bundle = new Bundle();
         bundle.putInt("snapshot_id", snapshotID);
 

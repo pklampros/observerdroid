@@ -5,16 +5,16 @@ package net.orangevertex.observerdroid.model;
  */
 public class ActiveEntityTypeState {
     final int ID;
-    final String name;
+    private final String name;
     final float[] colour;
-    final boolean canInteract;
-    final boolean inRotation;
+    final boolean isCollectable;
+    private final boolean inRotation;
 
     public ActiveEntityTypeState(int ID, String name, float[] colour, boolean canInteract, boolean inRotation) {
         this.ID = ID;
         this.name = name;
         this.colour = colour;
-        this.canInteract = canInteract;
+        this.isCollectable = canInteract;
         this.inRotation = inRotation;
     }
 

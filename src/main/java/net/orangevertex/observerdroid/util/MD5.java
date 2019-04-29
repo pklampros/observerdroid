@@ -37,10 +37,10 @@ public class MD5 {
     }
 
     private static String convertHashToString(byte[] md5Bytes) {
-        String returnVal = "";
+        StringBuilder returnVal = new StringBuilder();
         for (byte md5Byte : md5Bytes) {
-            returnVal += Integer.toString((md5Byte & 0xff) + 0x100, 16).substring(1);
+            returnVal.append(Integer.toString((md5Byte & 0xff) + 0x100, 16).substring(1));
         }
-        return returnVal.toUpperCase();
+        return returnVal.toString().toUpperCase();
     }
 }

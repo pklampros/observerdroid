@@ -8,9 +8,7 @@ import net.orangevertex.observerdroid.model.PersistentEntity;
 import net.orangevertex.observerdroid.model.Space;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Fetches space-related data from the database
@@ -18,7 +16,7 @@ import java.util.Map;
  */
 public class SpaceDataSource {
     public static SpaceDataSource INSTANCE;
-    private SQLiteDatabase database;
+    private final SQLiteDatabase database;
     private SparseArray<Space> allSpaces;
 
     private SpaceDataSource(Database database) {
@@ -33,7 +31,7 @@ public class SpaceDataSource {
         return getAllSpaces().get(spaceID);
     }
 
-    public SparseArray<Space> getAllSpaces() {
+    private SparseArray<Space> getAllSpaces() {
         if (null == allSpaces) {
             allSpaces = new SparseArray<>();
             Cursor cursor = database.query(DatabaseStructure.Table.SPACES.toString(),

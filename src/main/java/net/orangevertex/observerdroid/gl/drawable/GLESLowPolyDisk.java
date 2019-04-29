@@ -34,10 +34,8 @@ public class GLESLowPolyDisk {
     private final int vertexCount = coordinates.length / COORDS_PER_VERTEX;
     private final int mProgram;
     private final float[] color = new float[]{0, 1, 0, 1};
-    private final FloatBuffer vertexBuffer;
     private final int mPositionHandle;
     private final int mOffsetHandle;
-    private final int mRadiusHandle;
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
     private final int[] buffer = new int[1];
@@ -46,7 +44,7 @@ public class GLESLowPolyDisk {
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 coordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());
-        vertexBuffer = bb.asFloatBuffer();
+        FloatBuffer vertexBuffer = bb.asFloatBuffer();
         vertexBuffer.put(coordinates);
         vertexBuffer.position(0);
         GLES20.glGenBuffers(1, buffer, 0);
@@ -64,7 +62,7 @@ public class GLESLowPolyDisk {
         GLES20.glLinkProgram(mProgram);
         mPositionHandle = GLES20.glGetAttribLocation(mProgram, "vPosition");
         mOffsetHandle = GLES20.glGetUniformLocation(mProgram, "wOffset");
-        mRadiusHandle = GLES20.glGetUniformLocation(mProgram, "fRadius");
+        int mRadiusHandle = GLES20.glGetUniformLocation(mProgram, "fRadius");
         mMVPMatrixHandle = GLES20.glGetUniformLocation(mProgram, "uMVPMatrix");
         mColorHandle = GLES20.glGetUniformLocation(mProgram, "vColor");
         GLES20.glUseProgram(mProgram);

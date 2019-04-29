@@ -27,7 +27,7 @@ public class ActiveEntityDataSource {
     private final String getCollectionSnapshotQuery = "SELECT " + Column.COLLECTIONS_SNAPSHOT_ID.toString() +
             " FROM " + Table.COLLECTIONS.toString() + " WHERE " + Column.COLLECTIONS_ID.toString() + " = ?";
 
-    private SQLiteDatabase database;
+    private final SQLiteDatabase database;
 
     private ActiveEntityDataSource(Database database) {
         this.database = database.getDatabase();
@@ -42,13 +42,13 @@ public class ActiveEntityDataSource {
         for (int i = 0; i < select.length; i++) {
             cols[i] = select[i].toString();
         }
-        String whereClause = "";
+        StringBuilder whereClause = new StringBuilder();
         for (Column w : where) {
             if (w != where[0])
-                whereClause += " AND ";
-            whereClause += w.toString() + " = ?";
+                whereClause.append(" AND ");
+            whereClause.append(w.toString()).append(" = ?");
         }
-        return database.query(table.toString(), cols, whereClause, args, null, null, null);
+        return database.query(table.toString(), cols, whereClause.toString(), args, null, null, null);
     }
 
     public ActiveEntity createActiveEntity(Integer persistentID, float x, float y, int type, int state, int flagbit,
@@ -164,7 +164,7 @@ public class ActiveEntityDataSource {
                 primaryIDAsStringArray);
     }
 
-    public void updateEntityInteraction(String[] primaryIDAsStringArray, int interactionID) {
+    private void updateEntityInteraction(String[] primaryIDAsStringArray, int interactionID) {
         ContentValues values = new ContentValues();
         values.put(Column.COLLECTION_ENTITIES_INTERACTION_ID.toString(), interactionID);
         database.update(Table.COLLECTION_ENTITIES.toString(), values,
@@ -178,7 +178,7 @@ public class ActiveEntityDataSource {
                 new String[]{String.valueOf(entityID), String.valueOf(interactionID)});
     }
 
-    public int getSingleNumberQuery(String query, String[] args) {
+    private int getSingleNumberQuery(String query, String[] args) {
         Cursor cursor = database.rawQuery(query, args);
         cursor.moveToFirst();
         int result = cursor.getInt(0);
@@ -248,7 +248,7 @@ public class ActiveEntityDataSource {
         return entities;
     }
 
-    public List<Integer> getEntityIDsForCollection(int collectionID) {
+    private List<Integer> getEntityIDsForCollection(int collectionID) {
         List<Integer> entityIDs = new ArrayList<>();
 
         try (Cursor cursor = Database.INSTANCE.getDatabase().query(Table.COLLECTION_ENTITIES.toString(),

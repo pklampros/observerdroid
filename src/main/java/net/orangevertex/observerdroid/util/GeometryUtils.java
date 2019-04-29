@@ -20,7 +20,7 @@ public class GeometryUtils {
         return vertices;
     }
 
-    public static float[] generateTorusStrip(float radius1, float radius2, int sides, boolean close, boolean includeZ) {
+    private static float[] generateTorusStrip(float radius1, float radius2, int sides, boolean close, boolean includeZ) {
 
         int dimensions = includeZ ? 3 : 2;
         float[] vertices = new float[sides * 2 * dimensions + 2 * dimensions + (close ? dimensions : 0)];
@@ -44,8 +44,6 @@ public class GeometryUtils {
 
     /**
      * Returns a radius with the 3rd dimension as 0 if the inner circle or 1 if the outer
-     *
-     * @return
      */
     public static float[] generateAdaptiveTorusStrip(float innerRadius, float outerRadius, int sides, boolean close) {
         float[] vertices = generateTorusStrip(innerRadius, outerRadius, sides, close, true);

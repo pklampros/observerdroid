@@ -33,8 +33,8 @@ public class GLESDynamicLine {
     private final int mPositionHandle;
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
-    private int vertexCount;
-    private FloatBuffer vertexBuffer;
+    private final int vertexCount;
+    private final FloatBuffer vertexBuffer;
     private float[] newLocation = null;
 
     public GLESDynamicLine(float[] coordinates, int drawMode) {

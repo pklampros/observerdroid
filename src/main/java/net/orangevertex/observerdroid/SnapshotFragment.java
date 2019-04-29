@@ -7,8 +7,6 @@ import android.view.*;
 import net.orangevertex.observerdroid.gl.GLESSurfaceView;
 import net.orangevertex.observerdroid.gl.model.GLESActivitySnapshot;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
-import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
-import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
 /**
@@ -16,8 +14,8 @@ import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
  * Created by Petros Koutsolampros on 16/02/2017.
  */
 public class SnapshotFragment extends Fragment {
-    GLESSnapshot currentSnapshot;
-    GLESSurfaceView mGLView;
+    private GLESSnapshot currentSnapshot;
+    private GLESSurfaceView mGLView;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {

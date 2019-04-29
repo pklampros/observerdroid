@@ -1,5 +1,7 @@
 package net.orangevertex.observerdroid.model;
 
+import android.util.SparseArray;
+
 import java.util.Map;
 
 /**
@@ -9,17 +11,17 @@ import java.util.Map;
  */
 public class Observation {
     public static Observation INSTANCE;
-    Map<Integer, ActiveEntityType> activeEntityTypes;
-    int defaultEntityType;
+    private SparseArray<ActiveEntityType> activeEntityTypes;
+    private int defaultEntityType;
 
     public static void createInstance() {
         if (null == INSTANCE) INSTANCE = new Observation();
     }
 
-    public void setActiveEntityTypes(Map<Integer, ActiveEntityType> activeEntityTypes, Integer defaultEntityType) {
+    public void setActiveEntityTypes(SparseArray<ActiveEntityType> activeEntityTypes, Integer defaultEntityType) {
         this.activeEntityTypes = activeEntityTypes;
         if (null == defaultEntityType) {
-            this.defaultEntityType = activeEntityTypes.values().iterator().next().getID();
+            this.defaultEntityType = activeEntityTypes.valueAt(0).getID();
         } else {
             this.defaultEntityType = defaultEntityType;
         }

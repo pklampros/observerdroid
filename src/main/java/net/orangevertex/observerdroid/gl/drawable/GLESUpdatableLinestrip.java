@@ -32,7 +32,6 @@ public class GLESUpdatableLinestrip {
     private final int mMVPMatrixHandle;
     private final int[] buffer = new int[1];
     private int vertexCount;
-    private FloatBuffer vertexBuffer;
 
     public GLESUpdatableLinestrip(float[] coordinates) {
         updateCoords(coordinates);
@@ -55,7 +54,7 @@ public class GLESUpdatableLinestrip {
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 coordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());
-        vertexBuffer = bb.asFloatBuffer();
+        FloatBuffer vertexBuffer = bb.asFloatBuffer();
         vertexBuffer.put(coordinates);
         vertexBuffer.position(0);
         GLES20.glGenBuffers(1, buffer, 0);

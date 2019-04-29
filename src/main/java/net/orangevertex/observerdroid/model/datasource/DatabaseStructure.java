@@ -108,11 +108,11 @@ final class DatabaseStructure {
             this.type = type;
         }
 
-        public String getName() {
+        String getName() {
             return name;
         }
 
-        public String getType() {
+        String getType() {
             return type;
         }
 
@@ -259,16 +259,16 @@ final class DatabaseStructure {
         }
 
         String getCreateStatement() {
-            String DATABASE_CREATE = "CREATE TABLE "
-                    + name + "( ";
+            StringBuilder DATABASE_CREATE = new StringBuilder("CREATE TABLE "
+                    + name + "( ");
             for (DatabaseStructure.Column column : columns) {
                 if (column != columns.get(0)) {
-                    DATABASE_CREATE += ", ";
+                    DATABASE_CREATE.append(", ");
                 }
-                DATABASE_CREATE += column.getName() + " " + column.getType();
+                DATABASE_CREATE.append(column.getName()).append(" ").append(column.getType());
             }
-            DATABASE_CREATE += ")";
-            return DATABASE_CREATE;
+            DATABASE_CREATE.append(")");
+            return DATABASE_CREATE.toString();
         }
 
         String getDeleteStatement() {

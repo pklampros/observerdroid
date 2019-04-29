@@ -5,7 +5,7 @@ import android.opengl.GLES20;
 /**
  * Created by Petros Koutsolampros on 20/07/2017.
  */
-public class GLESDrawable {
+class GLESDrawable {
 
     static int loadShader(int type, String shaderCode) {
 

@@ -12,7 +12,7 @@ public class PersistentEntity extends ActiveEntity {
         this(id, posX, posY, typeID, null);
     }
 
-    public PersistentEntity(int id, float posX, float posY, int typeID, Integer stateID) {
+    private PersistentEntity(int id, float posX, float posY, int typeID, Integer stateID) {
         setPrimaryID(id);
         setX(posX);
         setY(posY);

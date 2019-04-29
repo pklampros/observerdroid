@@ -24,15 +24,15 @@ public class GLESActivitySnapshot extends GLESSnapshot {
     private final int longTouchWaitTime = 300;
     // if long pressing on blank space (not on an existing entity) then wait some more
     private final int additionalFromBlankWaitTime = 200;
-    Date startDate;
-    int prevPointerCount = 0;
-    GLESDynamicLine collectionLine;
-    boolean isMoving = false;
-    private PointF newEntityXY;
-    private Thread longTouchThread;
     // time it takes for the entity to be removed from collections
     // after it is made gray (milliseconds)
-    private int entityOutOfCollectionFadeTime = 5000;
+    private final int entityOutOfCollectionFadeTime = 5000;
+    Date startDate;
+    private int prevPointerCount = 0;
+    private GLESDynamicLine collectionLine;
+    private boolean isMoving = false;
+    private PointF newEntityXY;
+    private Thread longTouchThread;
     private ActiveEntity currentEntity;
     private ActiveEntity movingHovered;
 
@@ -57,7 +57,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                 if (null != pe) pe.setVisible(false);
             }
         }
-        for (int i = 0, nsize = collectionData.size(); i < nsize; i++) {
+        for (int i = 0, n = collectionData.size(); i < n; i++) {
             int collectionID = collectionData.keyAt(i);
             List<Integer> entityIDs = collectionData.valueAt(i);
             List<ActiveEntity> entities = new ArrayList<>(entityIDs.size());
@@ -73,7 +73,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         collectionLine = new GLESDynamicLine(new float[]{1, 1, 0, 0}, GLES20.GL_LINES);
     }
 
-    public void removeFromCollections(ActiveEntity e) {
+    private void removeFromCollections(ActiveEntity e) {
         // remove from its collection
         int collectionID = e.getCollectionID();
         if (collectionID == -1) {
@@ -95,7 +95,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         }
     }
 
-    void startCollectionEntityRemoval(final ActiveEntity e) {
+    private void startCollectionEntityRemoval(final ActiveEntity e) {
         e.entityOutOfCollectionFade = new Thread() {
             public void run() {
                 try {
@@ -109,22 +109,22 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         e.entityOutOfCollectionFade.start();
     }
 
-    void interructCollectionEntityRemoval(final ActiveEntity e) {
+    private void interruptCollectionEntityRemoval(final ActiveEntity e) {
         if (null != e.entityOutOfCollectionFade && e.entityOutOfCollectionFade.isAlive()) {
             e.entityOutOfCollectionFade.interrupt();
         }
     }
 
-    void setNextEntityState(ActiveEntity e) {
-        interructCollectionEntityRemoval(e);
+    private void setNextEntityState(ActiveEntity e) {
+        interruptCollectionEntityRemoval(e);
         e.setNextState();
-        if (!e.canBeCollected() && e.getCollectionID() != -1) {
+        if (e.notCollectable() && e.getCollectionID() != -1) {
             startCollectionEntityRemoval(e);
         }
         e.updateInDB();
     }
 
-    ActiveEntity createFromPersistent(PersistentEntity pe, boolean prevState) {
+    private ActiveEntity createFromPersistent(PersistentEntity pe, boolean prevState) {
         ActiveEntityType defaultEntityType = Observation.INSTANCE.getActiveEntityTypeFromID(
                 pe.getTypeID());
         Pair<Integer, ActiveEntityTypeState> newState = defaultEntityType.getDefaultState();
@@ -139,7 +139,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         return newEntity;
     }
 
-    void collect(ActiveEntity entity1, ActiveEntity entity2) {
+    private void collect(ActiveEntity entity1, ActiveEntity entity2) {
         if (entity1 instanceof PersistentEntity) {
             entity1 = createFromPersistent((PersistentEntity) entity1, false);
         }
@@ -149,8 +149,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         int collectionID1 = entity1.getCollectionID();
         int collectionID2 = entity2.getCollectionID();
         if ((collectionID1 != -1 && collectionID1 == collectionID2) ||
-                !autoSwitchStateOnCollect && (!entity1.canBeCollected() || !entity2.canBeCollected())) {
-            return;
+                !autoSwitchStateOnCollect && (entity1.notCollectable() || entity2.notCollectable())) {
         } else if (collectionID1 != -1 && collectionID2 != -1) {
             GLESEntityCollection collection1 = collections.get(collectionID1);
             List<ActiveEntity> toMove = collections.get(collectionID2).entities;
@@ -158,7 +157,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             ActiveEntityDataSource.INSTANCE.removeCollection(collectionID2);
             collection1.entities.addAll(toMove);
             for (ActiveEntity e : toMove) {
-                if (!e.canBeCollected()) {
+                if (e.notCollectable()) {
                     e.setToDefaultCollectionState();
                 }
                 e.setCollectionID(collectionID1);
@@ -166,19 +165,19 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             collection1.invalidate();
             collections.remove(collectionID2);
         } else if (collectionID1 != -1 && collectionID2 == -1) {
-            if (!entity2.canBeCollected()) {
+            if (entity2.notCollectable()) {
                 entity2.setToDefaultCollectionState();
             }
             addToCollection(collections.get(collectionID1), entity2, false);
         } else if (collectionID1 == -1 && collectionID2 != -1) {
-            if (!entity1.canBeCollected()) {
+            if (entity1.notCollectable()) {
                 entity1.setToDefaultCollectionState();
             }
             addToCollection(collections.get(collectionID2), entity1, false);
         } else {
             List<ActiveEntity> newEntities = new ArrayList<>(Arrays.asList(entity1, entity2));
             for (ActiveEntity e : newEntities) {
-                if (!e.canBeCollected()) {
+                if (e.notCollectable()) {
                     e.setToDefaultCollectionState();
                 }
             }
@@ -189,25 +188,26 @@ public class GLESActivitySnapshot extends GLESSnapshot {
 
     private void addToCollection(GLESEntityCollection collection, ActiveEntity entity, boolean removeFromExisting) {
         int collectionID = collection.getID();
-        ActiveEntityDataSource.INSTANCE.addToCollection(collectionID, new ArrayList<>(Arrays.asList(entity)), removeFromExisting);
+        ActiveEntityDataSource.INSTANCE.addToCollection(collectionID, new ArrayList<>(Collections.singletonList(entity)),
+                removeFromExisting);
         collection.entities.add(entity);
         entity.setCollectionID(collectionID);
         collection.invalidate();
     }
 
-    void createCollection(int id, List<ActiveEntity> entities) {
+    private void createCollection(int id, List<ActiveEntity> entities) {
         for (ActiveEntity e : entities) {
             e.setCollectionID(id);
         }
         collections.put(id, new GLESEntityCollection(id, entities));
     }
 
-    void showActiveEntityHUD(float x, float y) {
+    private void showActiveEntityHUD(float x, float y) {
         activeEntityHUD.setLocation(x, y);
         activeEntityHUD.setShow(true);
     }
 
-    double dist(float x1, float y1, float x2, float y2) {
+    private double dist(float x1, float y1, float x2, float y2) {
         return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
     }
 
@@ -265,7 +265,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                         return;
                     }
                     if (null != getTapped()) {
-                        if (getTapped() instanceof ActiveEntity) {
+                        if (getTapped() != null) {
                             currentEntity = getTapped();
                             showActiveEntityHUD(currentEntity.getX(), currentEntity.getY());
                             unsetTapped();
@@ -314,7 +314,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         if (null != movingHovered) {
             lowPolyTorus.draw(mMVPMatrix, new float[]{movingHovered.getX(), movingHovered.getY()}, movingHovered.getColour());
         }
-        for (int i = 0, nsize = collections.size(); i < nsize; i++) {
+        for (int i = 0, n = collections.size(); i < n; i++) {
             collections.valueAt(i).draw(mMVPMatrix);
         }
         if (isMoving) {

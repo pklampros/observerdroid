@@ -18,7 +18,7 @@ import static net.orangevertex.observerdroid.model.datasource.DatabaseStructure.
  */
 public class TraceDataSource {
     public static TraceDataSource INSTANCE;
-    private SQLiteDatabase database;
+    private final SQLiteDatabase database;
 
     private TraceDataSource(Database database) {
         this.database = database.getDatabase();
@@ -105,7 +105,6 @@ public class TraceDataSource {
                 cursor.moveToNext();
             }
 
-            cursor.close();
         }
         for (Trace trace : traces) {
             try (Cursor cursor = Database.INSTANCE.getDatabase().query(TRACE_VERTICES.toString(),
@@ -128,7 +127,6 @@ public class TraceDataSource {
                     cursor.moveToNext();
                 }
                 trace.setPositionToLastOfPath();
-                cursor.close();
             }
         }
         return traces;

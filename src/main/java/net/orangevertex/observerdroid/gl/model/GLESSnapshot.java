@@ -24,13 +24,13 @@ public class GLESSnapshot {
     final List<PersistentEntity> persistentEntities;
     private final Snapshot snapshot;
     private final List<ActiveEntity> entities;
-    protected ActiveEntity tapped;
-    GLESLowPolyDisk lowPolyDisk;
+    ActiveEntity tapped;
+    private GLESLowPolyDisk lowPolyDisk;
     GLESLowPolyTorus lowPolyTorus;
     private GLESMultiLine spaceLines;
     private RectF boundingBox;
 
-    public GLESSnapshot(Snapshot snapshot) {
+    GLESSnapshot(Snapshot snapshot) {
         this.snapshot = snapshot;
         entities = new CopyOnWriteArrayList<>();
         persistentEntities = snapshot.getSpace().getPersistentEntitiesFromDB();
@@ -49,19 +49,19 @@ public class GLESSnapshot {
         return snapshot;
     }
 
-    protected void addEntities(List<? extends ActiveEntity> newEntities) {
+    void addEntities(List<? extends ActiveEntity> newEntities) {
         entities.addAll(newEntities);
     }
 
-    protected void addEntity(ActiveEntity newEntity) {
+    void addEntity(ActiveEntity newEntity) {
         entities.add(newEntity);
     }
 
-    protected List<ActiveEntity> getEntities() {
+    List<ActiveEntity> getEntities() {
         return entities;
     }
 
-    public PersistentEntity getPersistentEntityAt(float x, float y) {
+    private PersistentEntity getPersistentEntityAt(float x, float y) {
         PersistentEntity requestedEntity = null;
         for (PersistentEntity ae : persistentEntities) {
             if (ae.isAtPoint(x, y)) {
@@ -72,7 +72,7 @@ public class GLESSnapshot {
         return requestedEntity;
     }
 
-    public ActiveEntity getEntityAt(float x, float y) {
+    ActiveEntity getEntityAt(float x, float y) {
         ActiveEntity requestedEntity = getPersistentEntityAt(x, y);
         for (ActiveEntity ae : entities) {
             if (ae.isAtPoint(x, y)) {
@@ -118,17 +118,17 @@ public class GLESSnapshot {
         activeEntityHUD.draw(mMVPMatrix);
     }
 
-    public void unsetTapped() {
+    void unsetTapped() {
         if (null != getTapped()) {
             this.tapped = null;
         }
     }
 
-    public ActiveEntity getTapped() {
+    ActiveEntity getTapped() {
         return tapped;
     }
 
-    public void setTapped(ActiveEntity tapped) {
+    void setTapped(ActiveEntity tapped) {
         this.tapped = tapped;
     }
 

@@ -11,10 +11,10 @@ import static org.junit.Assert.*;
  * @see <a href="http://d.android.com/tools/testing">Testing documentation</a>
  */
 public class GeometryUtilsTest {
-    private static float DELTA = 0.0001f;
+    private static final float DELTA = 0.0001f;
 
     @Test
-    public void generatePolygonTest() throws Exception {
+    public void generatePolygonTest() {
 
         float[] coordinatesExpected = new float[]{
                 0.0f, 250.0f,
@@ -31,7 +31,7 @@ public class GeometryUtilsTest {
     }
 
     @Test
-    public void generatePolygonTestClosed() throws Exception {
+    public void generatePolygonTestClosed() {
 
         float[] coordinatesExpected = new float[]{
                 0.0f, 250.0f,
@@ -49,7 +49,7 @@ public class GeometryUtilsTest {
     }
 
     @Test
-    public void generatePolygonTestIncludeZ() throws Exception {
+    public void generatePolygonTestIncludeZ() {
 
         float[] coordinatesExpected = new float[]{
                 0.0f, 250.0f, 0.0f,

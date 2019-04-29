@@ -28,9 +28,9 @@ public class GLESTraceSnapshot extends GLESSnapshot {
     private final int additionalFromBlankWaitTime = 200;
     private final Map<Trace, GLESUpdatableLinestrip> movableEntityPaths = new HashMap<>();
     private final int fadeInterval = 1000; // every how many milliseconds to reduce the "life" of a trace by one.
-    public boolean coordsInvalid;
-    int prevPointerCount = 0;
-    LinearLayout seekBarOverlay;
+    private boolean coordsInvalid;
+    private int prevPointerCount = 0;
+    private LinearLayout seekBarOverlay;
     private SeekBar seekBar;
     private int fadeLife = 60; // The life of a trace from the moment it is not moved/tapped anymore
     private Trace currentPathEntity;

@@ -1,17 +1,17 @@
 package net.orangevertex.observerdroid;
 
-/**
- * Created by Petros Koutsolampros on 23/07/2017.
- */
 
 import android.os.Bundle;
 import android.os.Environment;
 import android.preference.Preference;
 import android.preference.PreferenceFragment;
 import net.orangevertex.observerdroid.model.datasource.Database;
-import net.orangevertex.observerdroid.util.FileUtils;
 
 import java.io.File;
+
+/**
+ * Created by Petros Koutsolampros on 23/07/2017.
+ */
 
 public class SettingsFragment extends PreferenceFragment {
     @Override

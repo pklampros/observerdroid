@@ -2,16 +2,15 @@ package net.orangevertex.observerdroid.gl.model;
 
 import android.graphics.PointF;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
-import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 
 /**
  * Holds information to render a HUD over an entity. Meant as a singleton
  * Created by Petros Koutsolampros on 2019-04-13.
  */
-public class GLESActiveEntityHUD {
+class GLESActiveEntityHUD {
     private boolean show = false;
-    private PointF location = new PointF(0,0);
+    private final PointF location = new PointF(0,0);
     private GLESLowPolyDisk lowPolyTorus;
     private static final float [] colour = new float [] {0, 0, 0, 0.2f};
 

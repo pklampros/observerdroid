@@ -3,8 +3,6 @@ package net.orangevertex.observerdroid.model;
 import android.util.Pair;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
-import java.util.List;
-
 /**
  * Created by Petros Koutsolampros on 16/02/2017.
  * An active entity is the main resource captured through the observation app and
@@ -22,7 +20,7 @@ public class ActiveEntity {
     private int primaryID;
     private String comment;
     private int flagBit;
-    protected ActiveEntityType type;
+    ActiveEntityType type;
     private Pair<Integer, ActiveEntityTypeState> currState = null;
     private long timestamp;
     private String[] primaryIDAsStringArray;
@@ -148,8 +146,8 @@ public class ActiveEntity {
         this.collectionID = collectionID;
     }
 
-    public boolean canBeCollected() {
-        return currState.second.canInteract;
+    public boolean notCollectable() {
+        return !currState.second.isCollectable;
     }
 
     public void setToDefaultCollectionState() {

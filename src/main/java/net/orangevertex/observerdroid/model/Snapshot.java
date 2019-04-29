@@ -3,20 +3,19 @@ package net.orangevertex.observerdroid.model;
 import android.text.format.DateFormat;
 
 import java.util.*;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Created by Petros Koutsolampros on 21/03/2017.
  * A snapshot is a collection of observations
  */
 public class Snapshot {
-    public static Comparator<Round> roundComparator = new Comparator<Round>() {
+    public static final Comparator<Round> roundComparator = new Comparator<Round>() {
         @Override
         public int compare(Round item1, Round item2) {
             return (int) (item1.snapshot.startTimestamp - item2.snapshot.startTimestamp);
         }
     };
-    public static Comparator<Date> dateComparator = new Comparator<Date>() {
+    public static final Comparator<Date> dateComparator = new Comparator<Date>() {
         @Override
         public int compare(Date item1, Date item2) {
             return (int) (item1.snapshot.startTimestamp - item2.snapshot.startTimestamp);
@@ -50,7 +49,7 @@ public class Snapshot {
     }
 
     public class Date {
-        Snapshot snapshot;
+        final Snapshot snapshot;
 
         public Date() {
             this.snapshot = Snapshot.this;
@@ -72,7 +71,7 @@ public class Snapshot {
     }
 
     public class Round {
-        Snapshot snapshot;
+        final Snapshot snapshot;
 
         public Round() {
             this.snapshot = Snapshot.this;

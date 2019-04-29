@@ -3,5 +3,5 @@
     <item
         android:id="@+id/action_settings"
         android:showAsAction="always"
-        android:title="Settings"></item>
+        android:title="@string/settings" />
 </menu>

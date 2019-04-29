@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.text.format.DateFormat;
 import android.util.SparseArray;
+import android.util.SparseBooleanArray;
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.Space;
 
@@ -15,7 +16,7 @@ import java.util.*;
  */
 public class SnapshotDataSource {
     public static SnapshotDataSource INSTANCE;
-    private SQLiteDatabase database;
+    private final SQLiteDatabase database;
     private SparseArray<Snapshot> allSnapshots;
 
     private SnapshotDataSource(Database database) {
@@ -108,14 +109,13 @@ public class SnapshotDataSource {
                     allSnapshots.put(snapshotID, new Snapshot(snapshotID, space, day, round, startTimestamp, endTimestamp));
                     cursor.moveToNext();
                 }
-                cursor.close();
             }
         }
         return allSnapshots;
     }
 
-    public SparseArray<Boolean> getSnapshotHasTracesMap() {
-        SparseArray<Boolean> snapshotHasTraces = new SparseArray<>();
+    public SparseBooleanArray getSnapshotHasTracesMap() {
+        SparseBooleanArray snapshotHasTraces = new SparseBooleanArray();
         for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {
             int snapshotID = getAllSnapshots().keyAt(i);
             snapshotHasTraces.put(snapshotID, false);
@@ -127,8 +127,6 @@ public class SnapshotDataSource {
 
                 cursor.moveToFirst();
                 snapshotHasTraces.put(snapshotID, cursor.getInt(0) > 0);
-
-                cursor.close();
             }
         }
         return snapshotHasTraces;
@@ -194,7 +192,6 @@ public class SnapshotDataSource {
             if (!cursor.isAfterLast())
                 otherSnapshotID = cursor.getInt(0);
 
-            cursor.close();
         }
         return otherSnapshotID;
     }

@@ -52,7 +52,7 @@ public class OverviewActivity extends Activity {
         setContentView(R.layout.overview_activity);
     }
 
-    public void restoreLocalFileIfExists() {
+    private void restoreLocalFileIfExists() {
         File restore = new File(localDirectory, "data.db");
         if (restore.exists())
             Database.INSTANCE.loadFromFile(this, restore);
@@ -80,13 +80,12 @@ public class OverviewActivity extends Activity {
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_settings:
-                getFragmentManager().beginTransaction()
-                        .replace(android.R.id.content, new SettingsFragment())
-                        .addToBackStack(null)
-                        .commit();
-                return true;
+        if (item.getItemId() == R.id.action_settings) {
+            getFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new SettingsFragment())
+                    .addToBackStack(null)
+                    .commit();
+            return true;
         }
         return false;
     }
