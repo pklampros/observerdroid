@@ -112,7 +112,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
             newMovableEntityThread = new Thread() {
                 public void run() {
                     try {
-                        this.sleep(newMovableEntityWaitTime);
+                        sleep(newMovableEntityWaitTime);
                     } catch (InterruptedException e) {
                         newEntityXY = null;
                         return;
@@ -130,7 +130,7 @@ public class GLESTraceSnapshot extends GLESSnapshot {
                         return;
                     }
                     try {
-                        this.sleep(additionalFromBlankWaitTime);
+                        sleep(additionalFromBlankWaitTime);
                     } catch (InterruptedException e) {
                         newEntityXY = null;
                         return;

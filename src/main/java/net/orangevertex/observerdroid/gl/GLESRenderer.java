@@ -35,7 +35,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         preferencesUpdated(context);
     }
 
-    GLESRenderer() {
+    public GLESRenderer() {
         // dummy constructor
     }
 
@@ -92,7 +92,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
      * @param y touch y coordinate
      * @return [0] = real world x, [1] = real world y
      */
-    float[] getOrthographicTouch(float x, float y) {
+    public float[] getOrthographicTouch(float x, float y) {
         return new float[]{2 * (zoomFactor * ratio * (x * iWidth - 0.5f)) + eyeX, 2 * zoomFactor * ((y) * iHeight - 0.5f) + eyeY};
     }
 
@@ -119,7 +119,7 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         Matrix.multiplyMM(mMVPMatrix, 0, mProjectionMatrix, 0, mViewMatrix, 0);
     }
 
-    void setWindowData(int width, int height) {
+    public void setWindowData(int width, int height) {
         this.iWidth = 1f / width;
         this.iHeight = 1f / height;
         this.ratio = (float) width / height;

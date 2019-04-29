@@ -40,7 +40,7 @@ public class GLESLowPolyDisk {
     private final int mRadiusHandle;
     private final int mColorHandle;
     private final int mMVPMatrixHandle;
-    private final int buffer[] = new int[1];
+    private final int[] buffer = new int[1];
 
     public GLESLowPolyDisk(float radius) {
         ByteBuffer bb = ByteBuffer.allocateDirect(

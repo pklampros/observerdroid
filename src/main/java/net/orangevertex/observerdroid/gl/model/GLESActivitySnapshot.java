@@ -99,7 +99,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         e.entityOutOfCollectionFade = new Thread() {
             public void run() {
                 try {
-                    this.sleep(entityOutOfCollectionFadeTime);
+                    sleep(entityOutOfCollectionFadeTime);
                 } catch (InterruptedException e) {
                     return;
                 }
@@ -207,6 +207,10 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         activeEntityHUD.setShow(true);
     }
 
+    double dist(float x1, float y1, float x2, float y2) {
+        return Math.sqrt(Math.pow(x1 - x2, 2) + Math.pow(y1 - y2, 2));
+    }
+
     @Override
     public boolean actionMove(float x, float y) {
         if (null != longTouchThread && null != newEntityXY &&
@@ -214,7 +218,9 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                         > ActiveEntity.activeEntityRadius) {
             longTouchThread.interrupt();
         }
-        if (null != getTapped()) {
+        setMovingHovered(null);
+        isMoving = false;
+        if (null != getTapped() && dist(getTapped().getX(), getTapped().getY(), x, y) > ActiveEntity.activeEntityRadius) {
             collectionLine.updateLocation(new float[]{getTapped().getX(), getTapped().getY(), x, y});
             setMovingHovered(getEntityAt(x, y));
             isMoving = true;
@@ -253,14 +259,14 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             longTouchThread = new Thread() {
                 public void run() {
                     try {
-                        this.sleep(longTouchWaitTime);
+                        sleep(longTouchWaitTime);
                     } catch (InterruptedException e) {
                         newEntityXY = null;
                         return;
                     }
                     if (null != getTapped()) {
                         if (getTapped() instanceof ActiveEntity) {
-                            currentEntity = (ActiveEntity) getTapped();
+                            currentEntity = getTapped();
                             showActiveEntityHUD(currentEntity.getX(), currentEntity.getY());
                             unsetTapped();
                         }
@@ -268,7 +274,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                         return;
                     }
                     try {
-                        this.sleep(additionalFromBlankWaitTime);
+                        sleep(additionalFromBlankWaitTime);
                     } catch (InterruptedException e) {
                         newEntityXY = null;
                         return;
