@@ -13,6 +13,7 @@ import android.util.Log;
 class DatabaseHelper extends SQLiteOpenHelper {
     private static final String DATABASE_NAME = "observation.db";
     private static final int DATABASE_VERSION = 1;
+    private static final String TAG = DatabaseHelper.class.getName();
 
 
     DatabaseHelper(Context context) {
@@ -28,7 +29,7 @@ class DatabaseHelper extends SQLiteOpenHelper {
 
         // the "android_metadata" table is required
 
-        Log.v("Database", "Creating database...");
+        Log.v(TAG, "Creating database...");
         for (DatabaseStructure.Table table : DatabaseStructure.Table.values()) {
             database.execSQL(table.getCreateStatement());
         }

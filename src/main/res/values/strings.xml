@@ -3,4 +3,9 @@
     <string name="exportDataPreference">exportDataPreference</string>
     <string name="settings">Settings</string>
     <string name="switch_floors">Switch floors</string>
+    <string name="permissions_necessary_title">Permissions necessary</string>
+    <string name="permissions_necessary_message">Storage permissions are necessary to import and export data</string>
+    <string name="file_not_loaded_title">File could not be loaded</string>
+    <string name="file_not_loaded_message">The file could not be loaded, try again?</string>
+    ""
 </resources>
