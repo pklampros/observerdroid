@@ -5,6 +5,7 @@ import android.graphics.PointF;
 import android.opengl.GLES20;
 import android.util.Pair;
 import android.util.SparseArray;
+
 import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
 import net.orangevertex.observerdroid.model.*;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
@@ -78,10 +79,11 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         // remove from its collection
         int collectionID = e.getCollectionID();
         if (collectionID == -1) {
-            // race condition, has already been removed nevermind
+            // race condition, has already been removed never mind
             return;
         }
         GLESEntityCollection collection = collections.get(collectionID);
+        if (null == collection) return;
         collection.entities.remove(e);
         ActiveEntityDataSource.INSTANCE.removeEntityFromCollection(e.getPrimaryID(), collectionID);
         e.setCollectionID(-1);
@@ -149,11 +151,15 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         }
         int collectionID1 = entity1.getCollectionID();
         int collectionID2 = entity2.getCollectionID();
+        //noinspection StatementWithEmptyBody
         if ((collectionID1 != -1 && collectionID1 == collectionID2) ||
                 !autoSwitchStateOnCollect && (entity1.notCollectable() || entity2.notCollectable())) {
+            // do nothing
         } else if (collectionID1 != -1 && collectionID2 != -1) {
             GLESEntityCollection collection1 = collections.get(collectionID1);
-            List<ActiveEntity> toMove = collections.get(collectionID2).entities;
+            GLESEntityCollection collection2 = collections.get(collectionID1);
+            if (null == collection1 || null == collection2) return;
+            List<ActiveEntity> toMove = collection2.entities;
             ActiveEntityDataSource.INSTANCE.addToCollection(collectionID1, toMove, true);
             ActiveEntityDataSource.INSTANCE.removeCollection(collectionID2);
             collection1.entities.addAll(toMove);
@@ -165,16 +171,20 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             }
             collection1.invalidate();
             collections.remove(collectionID2);
-        } else if (collectionID1 != -1 && collectionID2 == -1) {
+        } else if (collectionID1 != -1) { // assumes collectionID2 == -1
             if (entity2.notCollectable()) {
                 entity2.setToDefaultCollectionState();
             }
-            addToCollection(collections.get(collectionID1), entity2, false);
-        } else if (collectionID1 == -1 && collectionID2 != -1) {
+            GLESEntityCollection collection = collections.get(collectionID1);
+            if (null != collection)
+                addToCollection(collection, entity2, false);
+        } else if (collectionID2 != -1) { // assumes collectionID1 == -1
             if (entity1.notCollectable()) {
                 entity1.setToDefaultCollectionState();
             }
-            addToCollection(collections.get(collectionID2), entity1, false);
+            GLESEntityCollection collection = collections.get(collectionID2);
+            if (null != collection)
+                addToCollection(collection, entity1, false);
         } else {
             List<ActiveEntity> newEntities = new ArrayList<>(Arrays.asList(entity1, entity2));
             for (ActiveEntity e : newEntities) {
