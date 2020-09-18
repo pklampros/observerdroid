@@ -10,6 +10,7 @@ import net.orangevertex.observerdroid.model.*;
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * An activity snapshot is a snapshot that contains observations of activities
@@ -19,7 +20,7 @@ import java.util.*;
 public class GLESActivitySnapshot extends GLESSnapshot {
     private static final float minRecordDistanceMultiplier = 0.5f;
     private static final boolean autoSwitchStateOnCollect = true;
-    private final SparseArray<GLESEntityCollection> collections;
+    private final ConcurrentHashMap<Integer, GLESEntityCollection> collections;
     private final float minRecordDistance;
     private final int longTouchWaitTime = 300;
     // if long pressing on blank space (not on an existing entity) then wait some more
@@ -38,7 +39,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
 
     public GLESActivitySnapshot(Snapshot snapshot) {
         super(snapshot);
-        collections = new SparseArray<>();
+        collections = new ConcurrentHashMap<>();
         java.util.List<ActiveEntity> existingEntities = ActiveEntityDataSource.INSTANCE.getEntitiesForSnapshot(snapshot.getID());
         addEntities(existingEntities);
         minRecordDistance = ActiveEntity.activeEntityRadius * ActiveEntity.getTouchFactor() * minRecordDistanceMultiplier;
@@ -302,8 +303,8 @@ public class GLESActivitySnapshot extends GLESSnapshot {
 
     @Override
     public void preDrawGLCompute() {
-        for (int i = 0, nsize = collections.size(); i < nsize; i++) {
-            collections.valueAt(i).preDrawGLCompute();
+        for (GLESEntityCollection collection : collections.values()) {
+            collection.preDrawGLCompute();
         }
         collectionLine.preDrawGLCompute();
     }
@@ -314,8 +315,8 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         if (null != movingHovered) {
             lowPolyTorus.draw(mMVPMatrix, new float[]{movingHovered.getX(), movingHovered.getY()}, movingHovered.getColour());
         }
-        for (int i = 0, n = collections.size(); i < n; i++) {
-            collections.valueAt(i).draw(mMVPMatrix);
+        for (GLESEntityCollection collection : collections.values()) {
+            collection.draw(mMVPMatrix);
         }
         if (isMoving) {
             collectionLine.draw(mMVPMatrix);

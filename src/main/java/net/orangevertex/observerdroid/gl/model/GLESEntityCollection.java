@@ -1,6 +1,7 @@
 package net.orangevertex.observerdroid.gl.model;
 
 import android.opengl.GLES20;
+
 import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
 import net.orangevertex.observerdroid.model.ActiveEntity;
 
@@ -43,6 +44,7 @@ class GLESEntityCollection {
     }
 
     public void draw(float[] mMVPMatrix) {
+        if (!initialised) return;
         lines.draw(mMVPMatrix);
     }
 
