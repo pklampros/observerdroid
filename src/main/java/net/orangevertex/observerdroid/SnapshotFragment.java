@@ -4,6 +4,7 @@ import android.app.Fragment;
 import android.app.FragmentTransaction;
 import android.os.Bundle;
 import android.view.*;
+
 import net.orangevertex.observerdroid.gl.GLESSurfaceView;
 import net.orangevertex.observerdroid.gl.model.GLESActivitySnapshot;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
@@ -84,6 +85,16 @@ public class SnapshotFragment extends Fragment {
                 ft.commitAllowingStateLoss();
                 break;
             case R.id.action_settings:
+                getFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new SettingsFragment())
+                        .addToBackStack(null)
+                        .commit();
+                break;
+            case R.id.action_help:
+                getFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new HelpFragment())
+                        .addToBackStack(null)
+                        .commit();
                 break;
             default:
                 break;

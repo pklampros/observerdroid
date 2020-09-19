@@ -10,10 +10,13 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+
 import android.util.Log;
 import android.view.*;
+
 import net.orangevertex.observerdroid.model.Observation;
 import net.orangevertex.observerdroid.model.datasource.*;
 
@@ -163,7 +166,7 @@ public class OverviewActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if(null != Database.INSTANCE) {
+        if (null != Database.INSTANCE) {
             Database.INSTANCE.open();
         }
     }
@@ -173,22 +176,4 @@ public class OverviewActivity extends Activity {
         super.onPause();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        MenuInflater inflater = getMenuInflater();
-        inflater.inflate(R.menu.overview, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_settings) {
-            getFragmentManager().beginTransaction()
-                    .replace(android.R.id.content, new SettingsFragment())
-                    .addToBackStack(null)
-                    .commit();
-            return true;
-        }
-        return false;
-    }
 }

@@ -1,15 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/preferenceScreen">
 
     <EditTextPreference
-        android:key="trail_fade_seconds"
         android:defaultValue="@integer/trail_fade_seconds_default"
-        android:title="@string/trail_fade_seconds_title"
+        android:inputType="number"
+        android:key="trail_fade_seconds"
         android:summary="@string/trail_fade_seconds_summary"
-        android:inputType="number" />
+        android:title="@string/trail_fade_seconds_title" />
 
-    <Preference android:title="Export data"
+    <Preference
         android:key="@string/exportDataPreference"
-        android:summary="Exports data to the app folder"/>
+        android:summary="@string/export_data_pref_summary"
+        android:title="@string/export_data_pref_title" />
+
+    <CheckBoxPreference
+        android:defaultValue="false"
+        android:key="@string/displayNextPreviousFloorPreference"
+        android:summary="@string/show_next_prev_buttons_pref_summary"
+        android:title="@string/show_next_prev_buttons_pref" />
 
 </PreferenceScreen>

@@ -1,11 +1,19 @@
 <resources>
     <string name="app_name">observerdroid</string>
-    <string name="exportDataPreference">exportDataPreference</string>
     <string name="settings">Settings</string>
+    <string name="toggle_legend">Show legend</string>
+    <string name="help">Help</string>
     <string name="switch_floors">Switch floors</string>
     <string name="permissions_necessary_title">Permissions necessary</string>
     <string name="permissions_necessary_message">Storage permissions are necessary to import and export data</string>
     <string name="file_not_loaded_title">File could not be loaded</string>
     <string name="file_not_loaded_message">The file could not be loaded, try again?</string>
-    ""
+    <string name="export_data_pref_title">Export data</string>
+    <string name="show_next_prev_buttons_pref">Show next/previous floor buttons</string>
+    <string name="show_next_prev_buttons_pref_summary">Exports data to the app folder</string>
+    <string name="export_data_pref_summary">Exports data to the app folder</string>
+
+    <string name="displayNextPreviousFloorPreference" translatable="false">display_next_previous_floor_preference</string>
+    <string name="exportDataPreference" translatable="false">export_data_preference</string>
+    <string name="preferences">Preferences</string>
 </resources>

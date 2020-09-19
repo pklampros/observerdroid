@@ -5,9 +5,13 @@ import android.app.FragmentTransaction;
 import android.os.Bundle;
 import android.util.SparseBooleanArray;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.*;
+
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.Space;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
@@ -30,10 +34,14 @@ public class SnapshotSelectionFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setHasOptionsMenu(true);
     }
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        if (container != null) {
+            container.removeAllViews();
+        }
         View fragmentView = inflater.inflate(R.layout.snapshot_selection_fragment, container, false);
         this.view = fragmentView;
         generateListItems();
@@ -224,5 +232,33 @@ public class SnapshotSelectionFragment extends Fragment {
         ft.addToBackStack("SNAPSHOT");
         ft.commitAllowingStateLoss();
 
+    }
+
+    @Override
+    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        menu.clear();
+        inflater.inflate(R.menu.overview, menu);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        switch (item.getItemId()) {
+            case R.id.action_settings:
+                getFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new SettingsFragment())
+                        .addToBackStack(null)
+                        .commit();
+                break;
+            case R.id.action_help:
+                getFragmentManager().beginTransaction()
+                        .replace(android.R.id.content, new HelpFragment())
+                        .addToBackStack(null)
+                        .commit();
+                break;
+            default:
+                break;
+        }
+        return true;
     }
 }
