@@ -9,11 +9,6 @@
         android:summary="@string/trail_fade_seconds_summary"
         android:title="@string/trail_fade_seconds_title" />
 
-    <Preference
-        android:key="@string/exportDataPreference"
-        android:summary="@string/export_data_pref_summary"
-        android:title="@string/export_data_pref_title" />
-
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="@string/displayNextPreviousFloorPreference"

@@ -1,8 +1,20 @@
 package net.orangevertex.observerdroid;
 
+import android.annotation.TargetApi;
+import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Fragment;
 import android.app.FragmentTransaction;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.preference.PreferenceManager;
+import android.util.Log;
 import android.util.SparseBooleanArray;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -10,13 +22,25 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.*;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.TextView;
 
 import net.orangevertex.observerdroid.model.Snapshot;
 import net.orangevertex.observerdroid.model.Space;
+import net.orangevertex.observerdroid.model.datasource.Database;
 import net.orangevertex.observerdroid.model.datasource.SnapshotDataSource;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -241,6 +265,72 @@ public class SnapshotSelectionFragment extends Fragment {
         inflater.inflate(R.menu.overview, menu);
     }
 
+    private void restoreLocalFile(Uri localFileURI) {
+        if (Database.INSTANCE.loadFromURI(getActivity(), localFileURI)) {
+            // reset project-related preferences
+            SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+            prefs.edit().putInt("snapshot_id", -1).commit();
+            AlertDialog.Builder alertBuilder = new AlertDialog.Builder(getActivity());
+            alertBuilder.setCancelable(true);
+            alertBuilder.setTitle(getString(R.string.new_db_restart_app_title));
+            alertBuilder.setMessage(R.string.new_db_restart_app_message);
+            alertBuilder.show();
+        } else {
+            AlertDialog.Builder alertBuilder = new AlertDialog.Builder(getActivity());
+            alertBuilder.setCancelable(true);
+            alertBuilder.setTitle(getString(R.string.file_not_loaded_title));
+            alertBuilder.setMessage(R.string.file_not_loaded_message);
+            alertBuilder.setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
+                @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
+                public void onClick(DialogInterface dialog, int which) {
+                    performFileSearch("Select data.db file");
+                }
+            });
+            alertBuilder.show();
+        }
+    }
+
+    private void performFileSearch(String messageTitle) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+        intent.setType("*/*");
+//        String[] mimeTypes = new String[]{"application/x-binary,application/octet-stream"};
+//        if (mimeTypes.length > 0) {
+//            intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes);
+//        }
+
+        if (intent.resolveActivity(getActivity().getPackageManager()) != null) {
+            startActivityForResult(Intent.createChooser(intent, messageTitle), OPEN_FILE_REQUEST_CODE);
+        } else {
+//            Log.d("Unable to resolve Intent.ACTION_OPEN_DOCUMENT {}");
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, final Intent resultData) {
+        if (requestCode == OPEN_FILE_REQUEST_CODE) {
+            if (resultCode == Activity.RESULT_OK) {
+                // The document selected by the user won't be returned in the intent.
+                // Instead, a URI to that document will be contained in the return intent
+                // provided to this method as a parameter.  Pull that uri using "resultData.getData()"
+                if (resultData != null && resultData.getData() != null) {
+//                    System.out.println(resultData.getData());
+                    restoreLocalFile(resultData.getData());
+                } else {
+//                    Log.d("File uri not found {}");
+                }
+            } else {
+//                Log.d("User cancelled file browsing {}");
+            }
+        } else if (requestCode == OPEN_DIRECTORY_REQUEST_CODE) {
+            if (resultCode == Activity.RESULT_OK) {
+                Database.INSTANCE.exportDBToUri(getActivity(), resultData.getData());
+            }
+        }
+    }
+
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
@@ -255,6 +345,24 @@ public class SnapshotSelectionFragment extends Fragment {
                         .replace(android.R.id.content, new HelpFragment())
                         .addToBackStack(null)
                         .commit();
+                break;
+            case R.id.action_load_dataset:
+                performFileSearch("Select data.db file");
+                break;
+            case R.id.action_export_data:
+
+                File localDirectory = new File(Environment.getExternalStorageDirectory().getAbsolutePath(),
+                        getResources().getString(R.string.app_name));
+                if (!localDirectory.exists()) {
+                    localDirectory.mkdirs();
+                }
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.putExtra(Intent.EXTRA_TITLE, "export.db");
+                intent.setFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                intent.setType("*/*");
+
+                startActivityForResult(intent, OPEN_DIRECTORY_REQUEST_CODE);
                 break;
             default:
                 break;

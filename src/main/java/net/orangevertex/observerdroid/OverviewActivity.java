@@ -4,6 +4,8 @@ import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -14,6 +16,7 @@ import android.os.Environment;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import android.preference.PreferenceManager;
 import android.util.Log;
 import android.view.*;
 
@@ -26,7 +29,6 @@ import static android.Manifest.permission.READ_EXTERNAL_STORAGE;
 import static android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
 
 public class OverviewActivity extends Activity {
-    private File localDirectory;
     private static final String TAG = OverviewActivity.class.getName();
 
     private static final int PERMISSION_REQUEST_CODE = 200;
@@ -92,18 +94,14 @@ public class OverviewActivity extends Activity {
         }
     }
 
+    void createDataSources() {
+    }
+
     private void openActivity() {
-        localDirectory = new File(Environment.getExternalStorageDirectory().getAbsolutePath(), getResources().getString(R.string.app_name));
-        if (!localDirectory.exists()) {
-            localDirectory.mkdirs();
-        }
 
         // Initialise database and data sources
         Database.createInstance(this);
         Database.INSTANCE.open();
-
-        // Restore local file if it exists
-        restoreLocalFileIfExists();
 
         SpaceDataSource.createInstance(Database.INSTANCE);
         SnapshotDataSource.createInstance(Database.INSTANCE);
@@ -139,26 +137,6 @@ public class OverviewActivity extends Activity {
                 requestPermissionAndContinue();
             } else {
                 openActivity();
-            }
-        }
-    }
-
-    private void restoreLocalFileIfExists() {
-        File restore = new File(localDirectory, "data.db");
-        if (restore.exists()) {
-            if (Database.INSTANCE.loadFromFile(this, restore)) {
-                restore.delete();
-            } else {
-                AlertDialog.Builder alertBuilder = new AlertDialog.Builder(this);
-                alertBuilder.setCancelable(true);
-                alertBuilder.setTitle(getString(R.string.file_not_loaded_title));
-                alertBuilder.setMessage(R.string.file_not_loaded_message);
-                alertBuilder.setPositiveButton(android.R.string.yes, new DialogInterface.OnClickListener() {
-                    @TargetApi(Build.VERSION_CODES.JELLY_BEAN)
-                    public void onClick(DialogInterface dialog, int which) {
-                        restoreLocalFileIfExists();
-                    }
-                });
             }
         }
     }

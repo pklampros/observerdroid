@@ -1,6 +1,7 @@
 package net.orangevertex.observerdroid;
 
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
 import android.preference.Preference;
@@ -8,18 +9,28 @@ import android.preference.PreferenceFragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+
+import androidx.annotation.Nullable;
 
 import net.orangevertex.observerdroid.model.datasource.Database;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
 /**
  * Created by Petros Koutsolampros on 23/07/2017.
  */
 
 public class SettingsFragment extends PreferenceFragment {
+
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,22 +38,6 @@ public class SettingsFragment extends PreferenceFragment {
         setHasOptionsMenu(false);
 
         addPreferencesFromResource(R.xml.global_preferences);
-
-        Preference button = findPreference(getString(R.string.exportDataPreference));
-        button.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-            @Override
-            public boolean onPreferenceClick(Preference preference) {
-                File localDirectory = new File(Environment.getExternalStorageDirectory().getAbsolutePath(),
-                        getResources().getString(R.string.app_name));
-                if (!localDirectory.exists()) {
-                    localDirectory.mkdirs();
-                }
-                File export = new File(localDirectory, "export.db");
-                Database.INSTANCE.exportDB(getActivity(), export);
-                return true;
-            }
-        });
-
     }
 
     @Override
@@ -54,10 +49,16 @@ public class SettingsFragment extends PreferenceFragment {
         if (null != view) {
             ListView lv = (ListView) view.findViewById(android.R.id.list);
             if (null != lv) {
-                LinearLayout ll = (LinearLayout) lv.getParent();
-                View child = getActivity().getLayoutInflater().inflate(R.layout.preferences_title, null);
-
-                ll.addView(child, 0);
+                ViewGroup.LayoutParams layoutParams = lv.getLayoutParams();
+                if (layoutParams instanceof FrameLayout.LayoutParams) {
+                    FrameLayout ll = (FrameLayout) lv.getParent();
+                    View child = getActivity().getLayoutInflater().inflate(R.layout.preferences_title, null);
+                    ll.addView(child, 0);
+                } else {
+                    LinearLayout ll = (LinearLayout) lv.getParent();
+                    View child = getActivity().getLayoutInflater().inflate(R.layout.preferences_title, null);
+                    ll.addView(child, 0);
+                }
             }
         }
         return view;

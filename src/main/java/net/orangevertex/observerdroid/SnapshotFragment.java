@@ -2,8 +2,15 @@ package net.orangevertex.observerdroid;
 
 import android.app.Fragment;
 import android.app.FragmentTransaction;
+import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.*;
+import android.preference.PreferenceManager;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
 
 import net.orangevertex.observerdroid.gl.GLESSurfaceView;
 import net.orangevertex.observerdroid.gl.model.GLESActivitySnapshot;
@@ -59,6 +66,13 @@ public class SnapshotFragment extends Fragment {
         super.onCreateOptionsMenu(menu, inflater);
         menu.clear();
         inflater.inflate(R.menu.snapshot, menu);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        if(prefs.getBoolean("display_next_previous_floor_preference", false)) {
+            MenuItem item = menu.findItem(R.id.action_switch_floors);
+            if (item != null) {
+                item.setVisible(true);
+            }
+        }
     }
 
     @Override

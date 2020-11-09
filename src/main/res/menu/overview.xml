@@ -9,4 +9,12 @@
         android:id="@+id/action_help"
         android:title="@string/help"
         app:showAsAction="always"/>
+    <item
+        android:id="@+id/action_load_dataset"
+        android:title="@string/load_dataset"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/action_export_data"
+        android:title="@string/export_data"
+        app:showAsAction="never"/>
 </menu>
