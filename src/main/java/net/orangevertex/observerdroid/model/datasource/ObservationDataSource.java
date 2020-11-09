@@ -4,6 +4,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.graphics.Color;
 import android.util.SparseArray;
+
 import net.orangevertex.observerdroid.model.ActiveEntityType;
 import net.orangevertex.observerdroid.model.ActiveEntityTypeState;
 

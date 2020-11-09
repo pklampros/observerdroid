@@ -6,6 +6,7 @@ import android.graphics.PointF;
 import android.opengl.GLSurfaceView;
 import android.preference.PreferenceManager;
 import android.view.MotionEvent;
+
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 
 import java.util.ArrayList;
@@ -55,6 +56,7 @@ public class GLESSurfaceView extends GLSurfaceView {
 
     @Override
     public boolean onTouchEvent(MotionEvent e) {
+        mRenderer.hideLegend();
         int pointerCount = e.getPointerCount();
         List<Integer> validPointers = new ArrayList<>();
         for (int i = 0; i < pointerCount; i++) {
@@ -152,4 +154,7 @@ public class GLESSurfaceView extends GLSurfaceView {
         mRenderer.setEyeY(eyeY);
     }
 
+    public void showLegend(Context context, final int resourceID) {
+        mRenderer.showLegend(context, resourceID);
+    }
 }

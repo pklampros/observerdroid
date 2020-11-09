@@ -23,10 +23,15 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
 
     private static final float minZoomFactor = 0.1f, maxZoomFactor = 20000f;
     private final float[] mMVPMatrix = new float[16];
+    private final float[] vMVPMatrix = new float[16];
     float mouseX, mouseY;
     private float eyeX = 0.0f, eyeY = 0.0f, zoomFactor = 20000;
     private float ratio, iWidth, iHeight;
     private GLESSnapshot snapshot;
+    private GLESTexture legend = null;
+    private GLESMultiLine overlay = null;
+    private Context legendContext = null;
+    private int legendResourceID = -1;
 
     private boolean eyeXexternal, eyeYexternal, zoomFactorExternal;
 
@@ -70,12 +75,40 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         GLES20.glLineWidth(2);
     }
 
+    public void generateOverlay() {
+        overlay = new GLESMultiLine(new float[]{
+                -vMVPMatrix[0], -vMVPMatrix[5],
+                -vMVPMatrix[0], vMVPMatrix[5],
+                vMVPMatrix[0], vMVPMatrix[5],
+                vMVPMatrix[0], -vMVPMatrix[5]
+        }, GLES20.GL_TRIANGLE_FAN);
+        overlay.color[0] = overlay.color[1] = overlay.color[2] = 1;
+        overlay.color[3] = 0.85f;
+    }
+
     @Override
     public void onDrawFrame(GL10 unused) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         snapshot.draw(mMVPMatrix);
+        if (snapshot.hasOverlay()) {
+            if (null == overlay) {
+                generateOverlay();
+            }
+            overlay.draw(vMVPMatrix);
+        }
+        snapshot.drawOverlay(mMVPMatrix);
+        if (null == legend && null != legendContext) {
+            legend = new GLESTexture(legendContext, -0.4f, -0.3f, 0.8f, 0.6f, legendResourceID);
+            if (null == overlay) {
+                generateOverlay();
+            }
+        }
+        if (null != legend) {
+            overlay.draw(vMVPMatrix);
+            legend.draw(vMVPMatrix);
+        }
     }
 
     @Override
@@ -83,6 +116,10 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
         setWindowData(width, height);
         GLES20.glViewport(0, 0, width, height);
         recalculateView();
+        vMVPMatrix[0] = 1;
+        vMVPMatrix[5] = -1.0f * width / height;
+        vMVPMatrix[10] = 1;
+        vMVPMatrix[15] = 1;
     }
 
     /**
@@ -93,7 +130,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
      * @return [0] = real world x, [1] = real world y
      */
     public float[] getOrthographicTouch(float x, float y) {
-        return new float[]{2 * (zoomFactor * ratio * (x * iWidth - 0.5f)) + eyeX, 2 * zoomFactor * ((y) * iHeight - 0.5f) + eyeY};
+        return new float[]{2 * (zoomFactor * ratio * (x * iWidth - 0.5f)) + eyeX,
+                2 * zoomFactor * ((y) * iHeight - 0.5f) + eyeY};
     }
 
 
@@ -112,8 +150,8 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     private void recalculateView() {
         float[] mProjectionMatrix = new float[16];
         float[] mViewMatrix = new float[16];
-        Matrix.orthoM(mProjectionMatrix, 0, -zoomFactor * ratio, zoomFactor * ratio,
-                zoomFactor, -zoomFactor, 3, 7);
+        Matrix.orthoM(mProjectionMatrix, 0, -zoomFactor * ratio,
+                zoomFactor * ratio, zoomFactor, -zoomFactor, 3, 7);
         Matrix.setLookAtM(mViewMatrix, 0, eyeX, eyeY, 5, eyeX, eyeY, 0f,
                 0f, 1.0f, 0.0f);
         Matrix.multiplyMM(mMVPMatrix, 0, mProjectionMatrix, 0, mViewMatrix, 0);
@@ -150,5 +188,16 @@ public class GLESRenderer implements GLSurfaceView.Renderer {
     public void setZoomFactor(float zoomFactor) {
         zoomFactorExternal = true;
         this.zoomFactor = zoomFactor;
+    }
+
+    public void showLegend(Context context, final int resourceID) {
+        legendContext = context;
+        legendResourceID = resourceID;
+    }
+
+    public void hideLegend() {
+        legend = null;
+        legendContext = null;
+        legendResourceID = -1;
     }
 }

@@ -115,7 +115,19 @@ public class GLESSnapshot {
                 lowPolyTorus.draw(mMVPMatrix, new float[]{entity.getX(), entity.getY()}, entity.getColour());
             }
         }
-        activeEntityHUD.draw(mMVPMatrix);
+    }
+
+    public boolean hasOverlay() {
+        return (null != activeEntityHUD && activeEntityHUD.getShow());
+    }
+
+    // these are drawn on top of the overlay
+    public void drawOverlay(float[] mMVPMatrix) {
+        if (hasOverlay()) {
+            activeEntityHUD.draw(mMVPMatrix, this.hudEntity);
+            lowPolyDisk.draw(mMVPMatrix, new float[]{this.hudEntity.getX(), this.hudEntity.getY()},
+                    this.hudEntity.getColour());
+        }
     }
 
     void unsetTapped() {

@@ -112,6 +112,8 @@ public class SnapshotFragment extends Fragment {
                         .addToBackStack(null)
                         .commit();
                 break;
+            case R.id.action_toggle_legend:
+                mGLView.showLegend(getActivity(), R.drawable.observerdroid_llegenda);
             default:
                 break;
         }

@@ -6,6 +6,7 @@
         android:id="@+id/action_switch_floors"
         android:orderInCategory="100"
         android:title="@string/switch_floors"
+        android:visible="false"
         app:showAsAction="always" />
     <item
         android:id="@+id/action_settings"
