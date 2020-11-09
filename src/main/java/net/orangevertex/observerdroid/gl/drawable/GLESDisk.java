@@ -11,9 +11,8 @@ import java.nio.FloatBuffer;
  * A regular polygon in place of a circular disk
  * Created by Petros Koutsolampros on 16/02/2017.
  */
-public class GLESLowPolyDisk {
+public class GLESDisk {
     private static final int COORDS_PER_VERTEX = 2;
-    private static final float[] coordinates = GeometryUtils.generatePolygon(1, 12, true, false);
     private static final int vertexStride = COORDS_PER_VERTEX * 4;
     private static final String vertexShaderCode =
             "uniform mat4 uMVPMatrix;" +
@@ -31,7 +30,8 @@ public class GLESLowPolyDisk {
                     "void main() {" +
                     "  gl_FragColor = vColor;" +
                     "}";
-    private final int vertexCount = coordinates.length / COORDS_PER_VERTEX;
+    private final float[] coordinates;
+    private final int vertexCount;
     private final int mProgram;
     private final float[] color = new float[]{0, 1, 0, 1};
     private final int mPositionHandle;
@@ -40,7 +40,9 @@ public class GLESLowPolyDisk {
     private final int mMVPMatrixHandle;
     private final int[] buffer = new int[1];
 
-    public GLESLowPolyDisk(float radius) {
+    public GLESDisk(float radius, int sides) {
+        this.coordinates = GeometryUtils.generatePolygon(1, sides, true, false);
+        vertexCount = coordinates.length / COORDS_PER_VERTEX;
         ByteBuffer bb = ByteBuffer.allocateDirect(
                 coordinates.length * 4);
         bb.order(ByteOrder.nativeOrder());

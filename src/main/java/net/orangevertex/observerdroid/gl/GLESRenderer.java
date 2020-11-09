@@ -7,7 +7,10 @@ import android.opengl.GLES20;
 import android.opengl.GLSurfaceView;
 import android.opengl.Matrix;
 import android.preference.PreferenceManager;
+
 import net.orangevertex.observerdroid.R;
+import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
+import net.orangevertex.observerdroid.gl.drawable.GLESTexture;
 import net.orangevertex.observerdroid.gl.model.GLESSnapshot;
 import net.orangevertex.observerdroid.gl.model.GLESTraceSnapshot;
 import net.orangevertex.observerdroid.model.datasource.Database;

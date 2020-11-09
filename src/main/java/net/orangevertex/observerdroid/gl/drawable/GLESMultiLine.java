@@ -28,7 +28,7 @@ public class GLESMultiLine {
     private final int vertexCount;
     private final int mProgram;
     private final int drawMode;
-    private final float[] color = new float[]{0, 0, 0, 1};
+    public final float[] color = new float[]{0, 0, 0, 1};
     private final int[] buffer = new int[1];
     private final int mPositionHandle;
     private final int mColorHandle;
