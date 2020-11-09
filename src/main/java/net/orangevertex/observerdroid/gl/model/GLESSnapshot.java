@@ -1,9 +1,11 @@
 package net.orangevertex.observerdroid.gl.model;
 
 import android.app.Activity;
+import android.content.Context;
 import android.graphics.RectF;
 import android.opengl.GLES20;
-import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyDisk;
+
+import net.orangevertex.observerdroid.gl.drawable.GLESDisk;
 import net.orangevertex.observerdroid.gl.drawable.GLESLowPolyTorus;
 import net.orangevertex.observerdroid.gl.drawable.GLESMultiLine;
 import net.orangevertex.observerdroid.model.ActiveEntity;
@@ -25,8 +27,10 @@ public class GLESSnapshot {
     private final Snapshot snapshot;
     private final List<ActiveEntity> entities;
     ActiveEntity tapped;
-    private GLESLowPolyDisk lowPolyDisk;
     GLESLowPolyTorus lowPolyTorus;
+    ActiveEntity hudEntity;
+    Context context;
+    private GLESDisk lowPolyDisk;
     private GLESMultiLine spaceLines;
     private RectF boundingBox;
 
@@ -36,11 +40,15 @@ public class GLESSnapshot {
         persistentEntities = snapshot.getSpace().getPersistentEntitiesFromDB();
     }
 
+    public void setContext(Context context) {
+        this.context = context;
+    }
+
     public void initGL() {
         activeEntityHUD.initGL();
         boundingBox = snapshot.getSpace().getBoundingBoxFromDB();
         spaceLines = new GLESMultiLine(snapshot.getSpace().getLineCoordsFromDB(), GLES20.GL_LINES);
-        lowPolyDisk = new GLESLowPolyDisk(ActiveEntity.activeEntityRadius);
+        lowPolyDisk = new GLESDisk(ActiveEntity.activeEntityRadius, 12);
         lowPolyTorus = new GLESLowPolyTorus(ActiveEntity.activeEntityRadius * 1.5f,
                 ActiveEntity.activeEntityRadius * .75f);
     }

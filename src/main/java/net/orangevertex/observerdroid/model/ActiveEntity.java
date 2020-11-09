@@ -1,6 +1,7 @@
 package net.orangevertex.observerdroid.model;
 
 import android.util.Pair;
+
 import net.orangevertex.observerdroid.model.datasource.ActiveEntityDataSource;
 
 /**
@@ -26,6 +27,7 @@ public class ActiveEntity {
     private String[] primaryIDAsStringArray;
     private boolean isHovered;
     private int collectionID = -1;
+    public boolean isHUDVisible = false;
 
     public ActiveEntity() {
     }

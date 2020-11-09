@@ -1,10 +1,15 @@
 package net.orangevertex.observerdroid.gl.model;
 
 
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.DialogInterface;
 import android.graphics.PointF;
 import android.opengl.GLES20;
+import android.text.InputType;
 import android.util.Pair;
 import android.util.SparseArray;
+import android.widget.EditText;
 
 import net.orangevertex.observerdroid.gl.drawable.GLESDynamicLine;
 import net.orangevertex.observerdroid.model.*;
@@ -244,6 +249,9 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         if (null != longTouchThread) {
             longTouchThread.interrupt();
         }
+        if (null != this.hudEntity) {
+//            this.hudEntity
+        }
         if (null != getTapped()) {
             if (null != movingHovered) {
                 collect(getTapped(), movingHovered);
@@ -257,8 +265,87 @@ public class GLESActivitySnapshot extends GLESSnapshot {
         return true;
     }
 
+//    ActiveEntity getEntityHUDAt(float x, float y) {
+//        ActiveEntity requestedEntity = null;
+//        for (ActiveEntity ae : getEntities()) {
+//            if (ae.isHUDVisible) {
+//                float hudMultiplier = 5f;
+//                if (ae.getX() - ActiveEntity.activeEntityRadius * hudMultiplier < x
+//                        && x < ae.getX() + ActiveEntity.activeEntityRadius * hudMultiplier
+//                        && ae.getY() - ActiveEntity.activeEntityRadius * hudMultiplier < y
+//                        && y < ae.getY() + ActiveEntity.activeEntityRadius * hudMultiplier) {
+//                    requestedEntity = ae;
+//                    break;
+//                }
+//            }
+//        }
+//        return requestedEntity;
+//    }
+
+    private void setActivityComment(final ActiveEntity e) {
+        AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        builder.setTitle("Notes");
+
+        // Set up the input
+        final EditText input = new EditText(context);
+        String entityComment = e.getComment();
+        if (null != entityComment)
+            input.setText(entityComment);
+
+        // Specify the type of input expected;
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
+        builder.setView(input);
+
+        // Set up the buttons
+        builder.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                e.setComment(input.getText().toString());
+                e.updateInDB();;
+            }
+        });
+        builder.setNegativeButton("Cancel", new DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.cancel();
+            }
+        });
+
+        builder.show();
+    }
+
     @Override
     public boolean actionDown(final float x, final float y, int pointerCount) {
+        if (null != this.hudEntity) {
+            float ahm = ActiveEntity.activeEntityRadius * 5f;
+            float ai1 = ActiveEntity.activeEntityRadius * 1.5f;
+            float am3 = ActiveEntity.activeEntityRadius * 3f;
+            if (this.hudEntity.getX() - ahm < x
+                    && x < this.hudEntity.getX() + ahm
+                    && this.hudEntity.getY() - ahm < y
+                    && y < this.hudEntity.getY() + ahm) {
+                // clicked within HUD
+                if (this.hudEntity.getX() - am3 - ai1 < x
+                        && x < this.hudEntity.getX() - am3 + ai1
+                        && this.hudEntity.getY() - ai1 < y
+                        && y < this.hudEntity.getY() + ai1) {
+                    // clicked on item 1
+                    this.hudEntity.setFlagBit(this.hudEntity.getFlagBit() == 1 ? 0 : 1);
+                    this.hudEntity.updateInDB();
+                } else if (this.hudEntity.getX() - ai1 < x
+                        && x < this.hudEntity.getX() + ai1
+                        && this.hudEntity.getY() - am3 - ai1 < y
+                        && y < this.hudEntity.getY() - am3 + ai1) {
+                    // clicked on item 2
+                    setActivityComment(this.hudEntity);
+                }
+            } else {
+                this.hudEntity = null;
+                activeEntityHUD.setShow(false);
+            }
+            return false;
+        }
+        activeEntityHUD.setShow(false);
         setTapped(getEntityAt(x, y));
         newEntityXY = new PointF(x, y);
         if (null != longTouchThread && longTouchThread.isAlive()) {
@@ -279,6 +366,8 @@ public class GLESActivitySnapshot extends GLESSnapshot {
                         if (getTapped() != null) {
                             currentEntity = getTapped();
                             showActiveEntityHUD(currentEntity.getX(), currentEntity.getY());
+                            currentEntity.isHUDVisible = true;
+                            hudEntity = currentEntity;
                             unsetTapped();
                         }
                         newEntityXY = null;
