@@ -162,7 +162,7 @@ public class GLESActivitySnapshot extends GLESSnapshot {
             // do nothing
         } else if (collectionID1 != -1 && collectionID2 != -1) {
             GLESEntityCollection collection1 = collections.get(collectionID1);
-            GLESEntityCollection collection2 = collections.get(collectionID1);
+            GLESEntityCollection collection2 = collections.get(collectionID2);
             if (null == collection1 || null == collection2) return;
             List<ActiveEntity> toMove = collection2.entities;
             ActiveEntityDataSource.INSTANCE.addToCollection(collectionID1, toMove, true);
