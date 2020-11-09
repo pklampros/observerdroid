@@ -148,7 +148,8 @@ public class ObservationDataSource {
                         Color.blue(col) / 255f,
                         Color.alpha(col) / 255f
                 };
-                ActiveEntityTypeState activeEntityTypeState = new ActiveEntityTypeState(id, name, rgb, canInteract, inRotation);
+                ActiveEntityTypeState activeEntityTypeState = new ActiveEntityTypeState(id, name,
+                        rgb, canInteract, inRotation, order);
                 activeEntityTypeStates.add(activeEntityTypeState);
                 cursor.moveToNext();
             }
