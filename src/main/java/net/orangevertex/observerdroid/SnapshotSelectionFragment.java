@@ -54,6 +54,9 @@ public class SnapshotSelectionFragment extends Fragment {
     private Map<Space, Integer> visibleSpaceHierarchy;
     private View view;
 
+    private static final int OPEN_FILE_REQUEST_CODE = 201;
+    private static final int OPEN_DIRECTORY_REQUEST_CODE = 202;
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -73,13 +76,16 @@ public class SnapshotSelectionFragment extends Fragment {
     }
 
     private void generateListItems() {
-
         final Map<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> snapshotHierarchy =
                 SnapshotDataSource.INSTANCE.getSnapshotHierarchy();
+
         final SparseBooleanArray snapshotHasTraces = SnapshotDataSource.INSTANCE.getSnapshotHasTracesMap();
+        final SparseBooleanArray snapshotHasEntities = SnapshotDataSource.INSTANCE.getSnapshotHasEntitiesMap();
+
+        final ArrayList<Snapshot.Date> selectedDays = new ArrayList<>();
 
         ArrayList<Snapshot.Date> dayItems = new ArrayList<>();
-        ArrayAdapter<Snapshot.Date> dayAdapter = new ArrayAdapter<Snapshot.Date>(getActivity(),
+        final ArrayAdapter<Snapshot.Date> dayAdapter = new ArrayAdapter<Snapshot.Date>(getActivity(),
                 android.R.layout.simple_list_item_1,
                 dayItems) {
             @Override
@@ -96,11 +102,17 @@ public class SnapshotSelectionFragment extends Fragment {
                 int assignedSnapshots = 0;
                 for (Map<Space, Integer> rrrr : rdz.values()) {
                     for (Integer snapshotID : rrrr.values()) {
-                        if (snapshotHasTraces.get(snapshotID)) {
+                        if (snapshotHasTraces.get(snapshotID) || snapshotHasEntities.get(snapshotID)) {
                             completedSnapshots++;
                         }
                         assignedSnapshots++;
                     }
+                }
+                TextView snapshotitemopen = (TextView) convertView.findViewById(R.id.snapshotitemopen);
+                if(selectedDays.size() > 0 && selectedDays.get(0) == date) {
+                    snapshotitemopen.setVisibility(TextView.VISIBLE);
+                } else {
+                    snapshotitemopen.setVisibility(TextView.INVISIBLE);
                 }
 
                 View complete = convertView.findViewById(R.id.item_complete);
@@ -121,7 +133,11 @@ public class SnapshotSelectionFragment extends Fragment {
         ListView dayListView = (ListView) view.findViewById(R.id.day_list);
         dayListView.setAdapter(dayAdapter);
 
+        final ListView roundListView = (ListView) view.findViewById(R.id.round_list);
         ArrayList<Snapshot.Round> roundItems = new ArrayList<>();
+
+        final ArrayList<Snapshot.Round> selectedRounds = new ArrayList<>();
+
         roundAdapter = new ArrayAdapter<Snapshot.Round>(getActivity(),
                 android.R.layout.simple_list_item_1,
                 roundItems) {
@@ -134,18 +150,22 @@ public class SnapshotSelectionFragment extends Fragment {
                 TextView selection = (TextView) convertView.findViewById(R.id.selection);
                 selection.setText(round.getGUIString());
 
-
                 Map<Space, Integer> rrrr = visibleRoundHierarchy.get(round);
                 int completedSnapshots = 0;
                 int assignedSnapshots = 0;
                 for (Integer snapshotID : rrrr.values()) {
-                    if (snapshotHasTraces.get(snapshotID)) {
+                    if (snapshotHasTraces.get(snapshotID) || snapshotHasEntities.get(snapshotID)) {
                         completedSnapshots++;
                     }
                     assignedSnapshots++;
 
                 }
-
+                TextView snapshotitemopen = (TextView) convertView.findViewById(R.id.snapshotitemopen);
+                if(selectedRounds.size() > 0 && selectedRounds.get(0) == round) {
+                    snapshotitemopen.setVisibility(TextView.VISIBLE);
+                } else {
+                    snapshotitemopen.setVisibility(TextView.INVISIBLE);
+                }
                 View complete = convertView.findViewById(R.id.item_complete);
                 LinearLayout.LayoutParams params = (LinearLayout.LayoutParams)
                         complete.getLayoutParams();
@@ -161,7 +181,6 @@ public class SnapshotSelectionFragment extends Fragment {
                 return convertView;
             }
         };
-        ListView roundListView = (ListView) view.findViewById(R.id.round_list);
         roundListView.setAdapter(roundAdapter);
 
         ArrayList<Space> spaceItems = new ArrayList<>();
@@ -182,7 +201,7 @@ public class SnapshotSelectionFragment extends Fragment {
                 int completedSnapshots = 0;
                 int assignedSnapshots = 1;
 
-                if (snapshotHasTraces.get(snapshotID)) {
+                if (snapshotHasTraces.get(snapshotID) || snapshotHasEntities.get(snapshotID)) {
                     completedSnapshots++;
                 }
 
@@ -214,12 +233,16 @@ public class SnapshotSelectionFragment extends Fragment {
             @Override
             public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
                 Snapshot.Date item = (Snapshot.Date) adapter.getItemAtPosition(position);
+                selectedDays.clear();
+                selectedDays.add(item);
+                dayAdapter.notifyDataSetChanged();
                 roundAdapter.clear();
                 visibleRoundHierarchy = snapshotHierarchy.get(item);
                 for (Snapshot.Round round : visibleRoundHierarchy.keySet()) {
                     roundAdapter.add(round);
                 }
                 roundAdapter.sort(Snapshot.roundComparator);
+                spaceAdapter.clear();
             }
         });
 
@@ -227,6 +250,9 @@ public class SnapshotSelectionFragment extends Fragment {
             @Override
             public void onItemClick(AdapterView<?> adapter, View v, int position, long id) {
                 Snapshot.Round item = (Snapshot.Round) adapter.getItemAtPosition(position);
+                selectedRounds.clear();
+                selectedRounds.add(item);
+                roundAdapter.notifyDataSetChanged();
                 spaceAdapter.clear();
                 visibleSpaceHierarchy = visibleRoundHierarchy.get(item);
                 for (Space space : visibleSpaceHierarchy.keySet()) {
@@ -242,19 +268,43 @@ public class SnapshotSelectionFragment extends Fragment {
             }
         });
 
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        int shownSnapshotID = prefs.getInt("snapshot_id", -1);
+
+
+        for (Map.Entry<Snapshot.Date, Map<Snapshot.Round, Map<Space, Integer>>> dateEntry :  snapshotHierarchy.entrySet()){
+            for (Map.Entry<Snapshot.Round, Map<Space, Integer>> roundEntry :  dateEntry.getValue().entrySet()) {
+                for (Integer snapshotID : roundEntry.getValue().values()) {
+                    if (-1 != shownSnapshotID && shownSnapshotID == snapshotID) {
+                        int dayPosition = dayAdapter.getPosition(dateEntry.getKey());
+                        dayListView.performItemClick(
+                                dayListView.getAdapter().getView(dayPosition, null, null),
+                                dayPosition,
+                                dayListView.getAdapter().getItemId(dayPosition));
+                        int roundPosition = roundAdapter.getPosition(roundEntry.getKey());
+                        roundListView.performItemClick(
+                                roundListView.getAdapter().getView(roundPosition, null, null),
+                                roundPosition,
+                                roundListView.getAdapter().getItemId(roundPosition));
+                    }
+                }
+            }
+        }
+
     }
 
     private void switchToSnapshot(int snapshotID) {
         Bundle bundle = new Bundle();
-        bundle.putInt("snapshot_id", snapshotID);
 
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        prefs.edit().putInt("snapshot_id", snapshotID).commit();
         SnapshotFragment snapshotFragment = new SnapshotFragment();
         snapshotFragment.setArguments(bundle);
 
         FragmentTransaction ft = getFragmentManager().beginTransaction();
         ft.replace(android.R.id.content, snapshotFragment, "SNAPSHOT");
         ft.addToBackStack("SNAPSHOT");
-        ft.commitAllowingStateLoss();
+        ft.commit();
 
     }
 

@@ -114,6 +114,24 @@ public class SnapshotDataSource {
         return allSnapshots;
     }
 
+    public SparseBooleanArray getSnapshotHasEntitiesMap() {
+        SparseBooleanArray snapshotHasEntities = new SparseBooleanArray();
+        for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {
+            int snapshotID = getAllSnapshots().keyAt(i);
+            snapshotHasEntities.put(snapshotID, false);
+            try (Cursor cursor = Database.INSTANCE.getDatabase().rawQuery(
+                    "SELECT count(*) FROM " + DatabaseStructure.Table.SNAPSHOT_ACTIVITY_ENTITIES + " WHERE "
+                            + DatabaseStructure.Column.SNAPSHOT_ACTIVITY_ENTITIES_SNAPSHOT_ID + " = ? ",
+                    new String[]{String.valueOf(snapshotID)})) {
+
+
+                cursor.moveToFirst();
+                snapshotHasEntities.put(snapshotID, cursor.getInt(0) > 0);
+            }
+        }
+        return snapshotHasEntities;
+    }
+
     public SparseBooleanArray getSnapshotHasTracesMap() {
         SparseBooleanArray snapshotHasTraces = new SparseBooleanArray();
         for (int i = 0, n = getAllSnapshots().size(); i < n; i++) {

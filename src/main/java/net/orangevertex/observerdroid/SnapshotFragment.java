@@ -29,9 +29,11 @@ public class SnapshotFragment extends Fragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        int snapshotID = getArguments().getInt("snapshot_id", -1);
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(getActivity());
+        int snapshotID = prefs.getInt("snapshot_id", -1);
         if (snapshotID == -1) throw new NullPointerException("GLESActivitySnapshot ID not given");
         currentSnapshot = new GLESActivitySnapshot(SnapshotDataSource.INSTANCE.getSnapshotFromID(snapshotID));
+        currentSnapshot.setContext(getActivity());
 
         setHasOptionsMenu(true);
 
