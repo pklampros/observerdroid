@@ -73,6 +73,10 @@ public class ActiveEntity {
         this.flagBit = flagBit;
     }
 
+    public int getFlagBit() {
+        return this.flagBit;
+    }
+
     public void setTimestamp(long timestamp) {
         this.timestamp = timestamp;
     }
@@ -126,6 +130,10 @@ public class ActiveEntity {
 
     public String getComment() {
         return comment;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 
     public boolean isAtPoint(float x, float y) {

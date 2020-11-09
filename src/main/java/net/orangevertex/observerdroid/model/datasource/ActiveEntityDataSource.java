@@ -9,6 +9,7 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.SparseArray;
+
 import net.orangevertex.observerdroid.model.ActiveEntity;
 import net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Column;
 import net.orangevertex.observerdroid.model.datasource.DatabaseStructure.Table;
@@ -118,6 +119,11 @@ public class ActiveEntityDataSource {
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_FLAG_BIT
                 )
         ));
+        activeEntity.setComment(cursor.getString(
+                Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
+                        Column.SNAPSHOT_ACTIVITY_ENTITIES_USER_COMMENT
+                )
+        ));
         activeEntity.setA(cursor.getFloat(
                 Table.SNAPSHOT_ACTIVITY_ENTITIES.getColumnIndex(
                         Column.SNAPSHOT_ACTIVITY_ENTITIES_ANGLE
@@ -145,7 +151,7 @@ public class ActiveEntityDataSource {
 
     public void updateEntity(ActiveEntity ae) {
         updateEntity(ae.getPrimaryIDAsStringArray(), ae.getX(), ae.getY(), ae.getTypeID(),
-                ae.getCurrStateID(), 0, 0, ae.getComment());
+                ae.getCurrStateID(), ae.getFlagBit(), 0, ae.getComment());
     }
 
     private void updateEntity(String[] primaryIDAsStringArray, float x, float y, int type,
@@ -155,6 +161,7 @@ public class ActiveEntityDataSource {
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_TYPE.toString(), type);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_STATE.toString(), state);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_FLAG_BIT.toString(), flagbit);
+        values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_USER_COMMENT.toString(), comment);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_ANGLE.toString(), angle);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_X.toString(), x);
         values.put(Column.SNAPSHOT_ACTIVITY_ENTITIES_POS_Y.toString(), y);
